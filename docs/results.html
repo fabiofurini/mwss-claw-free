@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scientific results — Claw-free MWSS</title>
+<meta name="description" content="The three phases of the algorithm, the two contributions of the paper, why bounded stability number gives linear time, what is not claimed, and why the claw-free hypothesis matters (Proposition 22).">
+<meta name="theme-color" content="#faf8f4">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html"><img src="assets/favicon.svg" width="30" height="30" alt="">Claw-free MWSS<span>Weighted stable sets</span></a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav id="nav" aria-label="Main">
+      <a href="index.html">Home</a>
+      <a href="results.html" aria-current="page">Results</a>
+      <a href="index.html#examples">Examples</a>
+      <a href="formalization.html">Lean formalization</a>
+      <a class="nav-box" href="index.html#paper">Paper<span>→</span></a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<section class="wrap page-head">
+  <a class="back" href="index.html">← Home</a>
+  <p class="eyebrow">Scientific results / Sections 1–6 of the paper</p>
+  <h1>Two sources of a logarithm, <em>two</em> structural properties.</h1>
+  <p class="lead">The best previous algorithm, of Nobili and Sassano (2021), runs in \(\OO(n^2\log n)\) time in three phases, and its logarithmic factor comes from two of them. The first contribution removes it from the optimization of the strips of the first kind; the second bounds the cost of the recombination in terms of \(\alpha(G)\).</p>
+  <p class="source">Statements are cited by their numbers in the paper. The running times, phase by phase, are in <a class="inline-link" href="index.html#results">Table 2 on the home page</a>.</p>
+</section>
+
+<section class="wrap section" id="contributions">
+  <div class="section-head">
+    <div><p class="eyebrow">01 / Three phases, two contributions</p><h2>Phase I unchanged, <em>Phases II and III</em> improved.</h2></div>
+    <p>The algorithm decomposes the graph into strips, optimizes each strip, and recombines the strips by one weighted matching.</p>
+  </div>
+    <div class="steps">
+      <div><span class="step-no">PHASE I</span><h3>Decomposition</h3><p>The graph is decomposed into strips: strips whose subproblems have stability number at most three, and \(\{\text{claw},\text{net}\}\)-free strips.</p><p class="bound">\(\OO(n^2)\)<small>unchanged</small></p></div>
+      <div><span class="step-no">PHASE II</span><h3>Strip optimization</h3><p>A constant number of MWSS subproblems is solved on each strip. On the strips of the first kind, a binary search caused a logarithmic factor.</p><p class="bound">\(\OO(m_i\log n_i)\to\OO(n_i+m_i)\)<small>each strip of the first kind</small></p></div>
+      <div><span class="step-no">PHASE III</span><h3>Recombination</h3><p>Each strip is replaced by a gadget, and one maximum-weight matching on a graph with \(\OO(n)\) vertices and edges gives the answer.</p><p class="bound">\(\OO(n^2\log n)\to\OO(n\,\alpha\log n)\)<small>real weights</small></p></div>
+    </div>
+    <div class="contribs" style="margin-top:50px">
+      <div class="contrib">
+        <span class="tag">FIRST CONTRIBUTION · PHASE II</span>
+        <h3>Maximum-weight stable triples in linear time, in every claw-free graph</h3>
+        <p>The problem <em>Max Stable Triple</em> asks for a stable set with three vertices of maximum weight. In a claw-free graph it is solved in \(\OO(n+m)\) time, for arbitrary real weights and any stability number (Theorem 11). An optimal pair is computed first; then one of four candidate triples is optimal, and only one of them needs a search. With the cardinality test of Nobili and Sassano (2017), this solves the MWSS problem in \(\OO(n+m)\) time when \(\alpha(G)\le3\) (Theorem 13).</p>
+        <p>The search rests on a property of claw-free graphs: the adjacency strings of two non-adjacent vertices to a clique sorted by weight differ at every position before their heaviest common non-neighbour. A binary trie, the complementary trie, finds that position for all the pairs in linear total time.</p>
+      </div>
+      <div class="contrib">
+        <span class="tag">SECOND CONTRIBUTION · PHASE III</span>
+        <h3>Every matching of \(H^+\) has at most \(\alpha(G)\) edges</h3>
+        <p>Once the gadget vertices of weight zero are discarded, every recombination matching, optimal or not, has at most \(\alpha(G)\) edges (Corollary 17). The weighted matching algorithm of Galil, Micali and Gabow performs one augmentation per edge of the matching it returns, so the recombination takes \(\OO(n\,\alpha(G)\log n)\) time.</p>
+        <p>The cost of recombining the strips is governed by the stability number of the graph, not by its size. This does not remove the logarithm in general: for arbitrary real weights the bound is \(\OO(n^2+n\,\alpha(G)\log n)\) (Theorem 18), still \(\OO(n^2\log n)\) when \(\alpha(G)=\Theta(n)\). With both contributions, the whole algorithm takes \(\OO(n^2)\) time plus one weighted matching on a graph with \(\OO(n)\) vertices and \(\OO(n)\) edges (Corollary 19).</p>
+      </div>
+    </div>
+</section>
+
+<section class="alt">
+<div class="wrap section" id="implications">
+  <div class="section-head">
+    <div><p class="eyebrow">02 / Implications</p><h2>Linear when \(\alpha(G)\) is <em>bounded.</em></h2></div>
+    <p>“Linear” always means linear in the input size \(n+m\).</p>
+  </div>
+  <div class="panel" style="margin-top:0">
+    <div class="sym">α log α</div>
+    <div>
+      <h3>Why bounded α gives linear time.</h3>
+      <p>Every graph with small stability number is dense, claw-free or not: by the bound of Turán (Lemma 2), \(n^2\le\alpha(G)\,(n+2m)\) for every graph with \(n\ge1\) vertices. Hence the general bound \(\OO(n^2+n\,\alpha\log n)\) of Theorem 18 implies the bound \(\OO\bigl(\alpha\log(\alpha+2)\,(n+m+1)\bigr)\) (Corollary 20): linear in the input size \(n+m\) when \(\alpha(G)\) is bounded by a constant, with a quasi-linear dependence on \(\alpha(G)\) itself. For general claw-free graphs the bound is \(\OO(n^2)\) whenever \(\alpha(G)=\OO(n/\log n)\), and it is not linear in the input size.</p>
+      <p>When the stability number is at most three, the first contribution alone gives the linear bound. When it is bounded but larger than three, both contributions are needed within the decomposition framework that the paper follows; the paper does not claim that every algorithm needs them.</p>
+    </div>
+  </div>
+  <div class="prose" style="margin-top:40px">
+    <h3 style="margin-bottom:12px">Notes on Table 2</h3>
+    <p>Here \(\alpha=\alpha(G)\), the \(i\)-th strip has \(n_i\) vertices and \(m_i\) edges, and integer weights have magnitude at most \(\wmax\). The previous bound in terms of \(\alpha\) and of the size of the input is not stated by Nobili and Sassano (2021): it follows from their \(\OO(n^2\log n)\) bound and the bound of Turán (Lemma 2), \(n^2\le\alpha(G)(n+2m)\), valid for every graph. The bound of Phase III for integer weights is that of the scaling algorithm of Duan, Pettie and Su (2018).</p>
+    <h3 style="margin:28px 0 12px">What the paper does not claim</h3>
+
+    <p>For arbitrary real weights and \(\alpha(G)=\Theta(n)\), the bound is still \(\OO(n^2\log n)\), as before. The remaining logarithm is that of general weighted matching, and no worst-case improvement for weighted matching is claimed: any faster algorithm for weighted matching on sparse graphs would give a faster algorithm for this problem.</p>
+    <p>The \(\OO(n^2)\) bound for polynomially bounded integer weights is not linear in the size of the input, since a claw-free graph can be sparse. It is the cost of the decomposition method, not a lower bound for the problem. No optimality or lower bound is claimed for any of the running times.</p>
+    </div>
+</div>
+</section>
+
+<section class="wrap section" id="claws">
+  <div class="section-head">
+<div><p class="eyebrow">03 / Why claw-free</p><h2>Without the hypothesis, triangles <em>get in the way.</em></h2></div>
+      <p>Sections 4.5 and 6 of the paper. Claw-freeness enters the correctness of the algorithm for stable triples, through the bound of two neighbours in a stable set, and its running time, through the size of neighbourhoods.</p>
+    </div>
+    <div class="prose">
+      <p>On arbitrary graphs with \(\alpha(G)\le3\), deciding whether \(\alpha(G)=3\) in time \(\phi(n)\) would detect triangles in \(\OO(n^2+\phi(3n))\) time (Proposition 22, a standard reduction: three copies of the graph, then complementation). Both classes of graphs are dense, so a running time linear in the size of the input would detect triangles in \(\OO(n^2)\) time, and no such algorithm is known.</p>
+      <p>Proposition 22 is a conditional statement, not a lower bound. It does not prove that the problem needs more than quadratic time on arbitrary graphs. It shows that, without the claw-free hypothesis, a linear bound would require a triangle detection algorithm faster than those currently known.</p>
+    </div>
+  <p class="note"><a href="index.html#examples">Follow the algorithm for stable triples on the examples</a> · <a href="formalization.html">What is verified in Lean</a> · <a href="index.html#paper">Abstract and BibTeX</a></p>
+</section>
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <p>Companion website of the paper “A linear-time algorithm for the maximum-weight stable set problem in claw-free graphs with bounded stability number”, by F. Ciccarelli, F. Furini and P. Nobili. Paper: <a data-link="paper" data-empty="in preparation">paper</a> · Supplementary Information: <a data-link="si" data-empty="in preparation">PDF</a> · Repository: <a data-link="repository" data-empty="in preparation">code and Lean sources</a>.</p>
+    <p>A static site: formulas typeset with KaTeX, served from this site; the interactive checks run in your browser and nothing is uploaded. <a href="results.html">Results</a> · <a href="formalization.html">Lean formalization</a> · <a href="index.html#examples">Examples</a></p>
+  </div>
+</footer>
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/katex/contrib/auto-render.min.js"></script>
+<script src="assets/links.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

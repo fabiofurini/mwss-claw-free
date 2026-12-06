@@ -1,0 +1,102 @@
+/* Page-specific styles of general.html (Example 3: the 14-vertex general example, SI Section S2).
+   Colours of the three classes of the composition: P1 orange, P2 purple, P3 blue (the hues of the site palette). */
+:root{--c-p1:var(--c-s);--c-p1-soft:var(--c-s-soft);--c-p2:var(--c-w);--c-p2-soft:var(--c-w-soft);--c-p3:var(--c-t);--c-p3-soft:var(--c-t-soft)}
+
+/* the stage of this page: the figures are wide, so figure above and explanation below */
+.stage.stage-wide{grid-template-columns:1fr}
+.stage.stage-wide .figure{position:static}
+.stage.stage-wide .figure svg{max-height:none}
+.fig-block{display:flex;flex-direction:column;gap:4px}
+.fig-cap{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);line-height:1.5}
+.fig-cap b{font-weight:600;color:var(--ink)}
+.pre-tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#8a5f17}
+.pre-tag::before{content:'';width:6px;height:6px;border-radius:1px;background:#c9a35a}
+
+/* vertices: extremities coloured by class, local sets and baseline solutions of the reconstruction */
+.gv .g-vertex.v-p1 circle.body{fill:var(--c-p1-soft);stroke:var(--c-p1);stroke-width:1.8}
+.gv .g-vertex.v-p2 circle.body{fill:var(--c-p2-soft);stroke:var(--c-p2);stroke-width:1.8}
+.gv .g-vertex.v-p3 circle.body{fill:var(--c-p3-soft);stroke:var(--c-p3);stroke-width:1.8}
+.gv .g-vertex.v-cls circle.body{stroke-width:2.8}
+.gv .g-vertex.v-zero circle.body{stroke-dasharray:4 3}
+.gv .g-vertex.v-hidden{display:none}
+.gv .g-vertex.v-local circle.body{fill:var(--c-focus-soft);stroke:var(--c-focus);stroke-width:2.4}
+.gv .g-vertex.v-base circle.body{fill:var(--c-sf-soft);stroke:var(--c-sf);stroke-width:2}
+.gv .g-vertex.v-forbid circle.body{stroke-dasharray:3 3}
+.gv .g-vertex.v-forbid text.lab{fill:#a3a59d}
+.gv .g-vertex text.lab tspan.sup{font-size:11px;font-style:normal}
+
+/* edges */
+.gv .g-edge.e-p1{stroke:var(--c-p1);stroke-width:3}
+.gv .g-edge.e-p2{stroke:var(--c-p2);stroke-width:3}
+.gv .g-edge.e-p3{stroke:var(--c-p3);stroke-width:3}
+.gv .g-edge.e-zero{stroke-dasharray:6 5}
+.gv .g-edge.e-sel{stroke:var(--c-sel);stroke-width:4.2}
+.gv .g-edge.e-card{stroke:var(--c-focus);stroke-width:3;stroke-dasharray:8 5}
+.gv .g-edge.e-twin{stroke:var(--muted);stroke-width:1.4;stroke-dasharray:5 4}
+.gv .g-edge.e-twinsel{stroke:var(--c-sel);stroke-width:3.4;stroke-dasharray:7 4}
+.gv .g-edge.e-hidden{display:none}
+
+/* decorations drawn by general.js: class regions of G*, labels of the edges of H, names of the copies */
+.gv .gx-cls{font-family:var(--serif);font-style:italic;font-size:15px;text-anchor:middle;dominant-baseline:central;font-weight:600}
+.gv .gx-cls tspan{font-style:normal;font-size:10.5px}
+.gv .gx-cls.p1{fill:var(--c-p1)}.gv .gx-cls.p2{fill:var(--c-p2)}.gv .gx-cls.p3{fill:var(--c-p3)}
+.gv .gx-region{fill:none;stroke-width:1.4}
+.gv .gx-region.p1{stroke:var(--c-p1);fill:rgba(181,96,42,.05)}
+.gv .gx-region.p2{stroke:var(--c-p2);fill:rgba(110,63,147,.05)}
+.gv .gx-region.p3{stroke:var(--c-p3);fill:rgba(65,107,145,.05)}
+.gv .gx-ew rect{fill:var(--bg);stroke:var(--line);stroke-width:1}
+.gv .gx-ew text{font-family:var(--sans);font-size:12.5px;font-weight:600;text-anchor:middle;dominant-baseline:central;fill:#4a4f49;font-variant-numeric:tabular-nums}
+.gv .gx-ew.sel rect{fill:var(--green-soft);stroke:var(--c-sel)}
+.gv .gx-ew.sel text{fill:var(--c-sel)}
+.gv .gx-ew.zero text{fill:var(--muted)}
+.gv .gx-en{font-family:var(--serif);font-style:italic;font-size:13px;fill:var(--muted);text-anchor:middle;dominant-baseline:central}
+.gv .gx-en tspan{font-style:normal;font-size:9.5px}
+.gv .gx-copy{font-family:var(--serif);font-style:italic;font-size:15px;fill:var(--ink);text-anchor:end;dominant-baseline:central}
+.gv .gx-copy tspan{font-style:normal;font-size:10.5px}
+
+/* legend swatches of this page */
+.legend .sw.p1{background:var(--c-p1-soft);border-color:var(--c-p1)}
+.legend .sw.p2{background:var(--c-p2-soft);border-color:var(--c-p2)}
+.legend .sw.p3{background:var(--c-p3-soft);border-color:var(--c-p3)}
+.legend .sw.local{background:var(--c-focus-soft);border-color:var(--c-focus)}
+.legend .sw.base{background:var(--c-sf-soft);border-color:var(--c-sf)}
+.legend .sw.zero{border-style:dashed}
+.legend .ln.p1{border-top-color:var(--c-p1)}.legend .ln.p2{border-top-color:var(--c-p2)}.legend .ln.p3{border-top-color:var(--c-p3)}
+.legend .ln.sel{border-top:4px solid var(--c-sel)}
+.legend .ln.lcard{border-top:3px dashed var(--c-focus)}
+.legend .ln.zero{border-top:2px dashed var(--edge)}
+
+/* explanation panel: clickable rows of the boundary variants, check list */
+.player-body button.row-btn{border:1px solid #d5d5c9;background:var(--paper);border-radius:3px;font-size:12px;padding:2px 7px;min-height:28px;color:var(--ink)}
+.player-body button.row-btn[aria-pressed=true]{background:var(--green-soft);border-color:var(--c-sel);color:var(--c-sel)}
+.player-body tr.shown td{background:#f6f8f3}
+.player-body .formula-box{border-left:2px solid var(--line);padding:2px 0 2px 12px;margin:6px 0 10px;overflow-x:auto}
+.player-body .how{font-size:12.5px;color:var(--muted);line-height:1.65}
+.checks{list-style:none;padding:0;margin:10px 0 0;font-size:12.5px;line-height:1.55}
+.checks li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:4px;padding:2px 0}
+.checks li::before{content:'✓';color:var(--green);font-weight:700}
+.checks li.bad::before{content:'✗';color:var(--red)}
+.status details summary{cursor:pointer;margin-top:6px;font-size:12.5px}
+.weights.w14{grid-template-columns:repeat(3,minmax(0,1fr))}
+.weights .err{font-size:11px;color:var(--red);line-height:1.3}
+td .st{margin-left:0}
+@media(max-width:760px){
+  .player-body table{font-size:13px}
+  .player-body th,.player-body td{padding:4px 5px}
+  .table-scroll{overflow-x:auto}
+}
+
+
+/* strip boxes (state.boxes of the graph view, kind strip / strip-on / strip-off) */
+.gv .g-box.b-strip,.gv .g-box.b-strip-on,.gv .g-box.b-strip-off{stroke:#a9a79c;stroke-width:1.1;stroke-dasharray:none;rx:4}
+.gv .g-box.b-strip-on{stroke:var(--ink);stroke-width:1.8}
+.gv .g-box.b-strip-off{opacity:.35}
+.gv .g-boxlabel{font-family:var(--serif);font-style:italic;font-size:15px;fill:var(--ink)}
+.gv .g-boxlabel tspan.sub{font-style:normal}
+/* wide figures: on small screens they keep a legible size and scroll horizontally */
+.fig-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.player-body .katex-display{overflow-x:auto;overflow-y:hidden;padding:2px 0}
+@media(max-width:760px){.fig-scroll svg{min-width:600px}}
+.scroll-hint{display:none;font-size:12px;color:var(--muted);margin:0}
+@media(max-width:640px){.scroll-hint{display:block}}
+.legend .sw.ring-amber{background:transparent;border:2.4px solid var(--c-focus)}

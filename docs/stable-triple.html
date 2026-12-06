@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Example 1: the four candidates of a stable triple — Claw-free MWSS</title>
+<meta name="description" content="Step by step, the linear-time algorithm for a maximum-weight stable triple in a claw-free graph, on the 11-vertex example of the Supplementary Information. Edit the weights: every step is recomputed and checked in your browser.">
+<meta name="theme-color" content="#faf8f4">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html"><img src="assets/favicon.svg" width="30" height="30" alt="">Claw-free MWSS<span>Weighted stable sets</span></a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav id="nav" aria-label="Main">
+      <a href="index.html">Home</a>
+      <a href="results.html">Results</a>
+      <a href="index.html#examples" aria-current="page">Examples</a>
+      <a href="formalization.html">Lean formalization</a>
+      <a class="nav-box" href="index.html#paper">Paper<span>→</span></a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<section class="wrap page-head">
+  <a class="back" href="index.html#examples">← All examples</a>
+  <p class="eyebrow">Example 1 / Supplementary Information, Sections S1.1–S1.2</p>
+  <h1>The four candidates of a <em>stable triple.</em></h1>
+  <p class="lead">A stable triple is a set of three pairwise non-adjacent vertices. In a claw-free graph, a heaviest one is found from an optimal pair and four candidate triples. Follow the algorithm on the eleven-vertex example of the Supplementary Information, then change the weights.</p>
+  <p class="source">Statements are cited by their numbers in the paper (<a class="inline-link" data-link="paper" data-empty="in preparation">read the paper</a>) and in its Supplementary Information (<a class="inline-link" data-link="si" data-empty="in preparation">Supplementary Information</a>).</p>
+</section>
+
+<section class="wrap" style="padding-bottom:40px" aria-label="Interactive example">
+  <div class="explorer">
+    <div class="side">
+      <span class="field-label">Vertex weights</span>
+      <div class="weights" id="weights"></div>
+      <div class="btn-row">
+        <button class="btn-sm" type="button" id="w-reset">Paper’s weights</button>
+        <button class="btn-sm" type="button" id="w-int">Random integers</button>
+      </div>
+      <p class="demo-note" style="margin-top:10px">Negative weights are allowed. Click a vertex in the figure to edit its weight.</p>
+      <div id="status" class="status wait" role="status" aria-live="polite">Computing…</div>
+      <div class="counters">
+        <div><b id="k-pair">–</b><span>weight of the optimal pair</span></div>
+        <div><b id="k-triple">–</b><span>weight of the optimal triple</span></div>
+        <div><b id="k-np">–</b><span>stable pairs enumerated</span></div>
+        <div><b id="k-nt">–</b><span>stable triples enumerated</span></div>
+      </div>
+      <p class="demo-note">Every step is computed in your browser from the weights above, by an implementation of the procedures of the paper (Lemma 3, Definition 4, Lemma 5, Definition 6, Algorithm 1, Proposition 7). The result is then compared with the enumeration of all the stable pairs and triples of this small graph. The names of the vertices and their positions are those of the Supplementary Information.</p>
+    </div>
+    <div class="visual">
+      <div class="vis-top"><span>The running example · 11 vertices · 19 edges</span><span class="live-tag">recomputed in your browser</span></div>
+      <div id="controls"></div>
+      <div class="stage">
+        <div class="figure">
+          <svg id="graph"></svg>
+          <div id="legend"></div>
+        </div>
+        <div id="explain"></div>
+      </div>
+      <p class="vis-bottom"><span>Keys ← and → move between the steps.</span></p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" style="padding-bottom:90px" aria-labelledby="compare-title">
+  <div class="section-head" style="margin-bottom:24px">
+    <div><p class="eyebrow">Values of the Supplementary Information</p><h2 id="compare-title">Printed values, <em>recomputed.</em></h2></div>
+    <p>The second column is a fixed copy of the values printed in Sections S1.1–S1.2 and Table S1 of the Supplementary Information. The third column is computed in your browser from the current weights.</p>
+  </div>
+  <div class="table-wrap">
+    <table class="data">
+      <thead><tr><th>Quantity</th><th><span class="si-tag">Supplementary Information</span></th><th><span class="live-tag">Computed now</span></th><th>Comparison</th></tr></thead>
+      <tbody id="compare"></tbody>
+    </table>
+  </div>
+  <p class="note" id="compare-note"></p>
+
+  <details class="help"><summary>What is computed in your browser, and what is fixed</summary><div>
+    <p><strong>Computed live</strong> (recomputed at every change of a weight): the heaviest vertex and the two cases of Lemma 3, the optimal pair, the partition of Definition 4, the cliques of Lemma 5, the four candidates of Definition 6, the two calls of the procedure ComplementaryTrie (Algorithm 1) that compute \(C_4\), the selection of Proposition 7, the claw-freeness test, and the enumeration of all the stable pairs and triples used as a check. The candidate \(C_4\) is also compared with a brute-force search over \(\Wst\times\Fs\times\Ft\).</p>
+    <p><strong>Fixed</strong>: the graph, the names and positions of its vertices (those of the paper), the default weights, the column “Supplementary Information” above, and the references to the statements. Nothing is uploaded.</p>
+  </div></details>
+  <details class="help"><summary>Conventions for ties and for the names of the vertices</summary><div>
+    <p>The paper breaks ties among equal weights arbitrarily. This page takes the first vertex of maximum weight in the order \(s, t, a_1, a_2, b_1, b_2, b_3, c_1, c_2, u, u'\), prefers case (i) of Lemma 3 when the two cases give the same weight, chooses \(\hat a\) as the first bound vertex, and calls \(s\) the heavier vertex of the optimal pair. With other choices the algorithm may return a different triple, of the same weight. When the optimal pair is not \(\{s,t\}\), the vertices keep their names and the figure marks the roles with tags.</p>
+    <p>The figure of the home page shows the same graph with neutral names, numbered from top to bottom and from left to right: \(v_1=b_1\), \(v_2=c_1\), \(v_3=b_2\), \(v_4=a_1\), \(v_5=s\), \(v_6=t\), \(v_7=a_2\), \(v_8=b_3\), \(v_9=c_2\), \(v_{10}=u\), \(v_{11}=u'\).</p>
+  </div></details>
+  <details class="help"><summary>Why the algorithm for stable triples runs in linear time</summary><div>
+    <p>On this graph every step is instantaneous. In every claw-free graph, Lemma 3 finds an optimal pair in \(\OO(n+m)\) time, candidates \(C_1\), \(C_2\), \(C_3\) are elementary scans of local sets, and \(C_4\) takes two calls of ComplementaryTrie, each in \(\OO(n+m)\) time (Proposition 10). Theorem 11 states the resulting \(\OO(n+m)\) bound for Max Stable Triple. The exhaustive check of this page, instead, takes cubic time and is only meant for small graphs.</p>
+  </div></details>
+</section>
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <p>Companion website of the paper “A linear-time algorithm for the maximum-weight stable set problem in claw-free graphs with bounded stability number”, by F. Ciccarelli, F. Furini and P. Nobili. Paper: <a data-link="paper" data-empty="in preparation">paper</a> · Supplementary Information: <a data-link="si" data-empty="in preparation">PDF</a> · Repository: <a data-link="repository" data-empty="in preparation">code and Lean sources</a>.</p>
+    <p>A static site: formulas typeset with KaTeX, served from this site; the interactive checks run in your browser and nothing is uploaded. <a href="results.html">Results</a> · <a href="formalization.html">Lean formalization</a> · <a href="index.html#examples">Examples</a></p>
+  </div>
+</footer>
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/katex/contrib/auto-render.min.js"></script>
+<script src="assets/links.js"></script>
+<script src="assets/site.js"></script>
+<script src="assets/graph.js"></script>
+<script src="assets/player.js"></script>
+<script src="assets/mwss-algorithms.js"></script>
+<script src="assets/data-example1.js"></script>
+<script src="assets/stable-triple.js"></script>
+</body>
+</html>

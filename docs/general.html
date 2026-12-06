@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Example 3: strips, gadgets and the recombination matching — Claw-free MWSS</title>
+<meta name="description" content="Step by step, the composition of strips and the recombination of the algorithm for general claw-free graphs, on the 14-vertex example of the Supplementary Information: baselines, replacement weights, root multigraph, weighted matching, cardinality of recombination matchings and reconstruction. Edit the weights: every weight-dependent step is recomputed and checked in your browser.">
+<meta name="theme-color" content="#faf8f4">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/general.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html"><img src="assets/favicon.svg" width="30" height="30" alt="">Claw-free MWSS<span>Weighted stable sets</span></a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav id="nav" aria-label="Main">
+      <a href="index.html">Home</a>
+      <a href="results.html">Results</a>
+      <a href="index.html#examples" aria-current="page">Examples</a>
+      <a href="formalization.html">Lean formalization</a>
+      <a class="nav-box" href="index.html#paper">Paper<span>→</span></a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<section class="wrap page-head">
+  <a class="back" href="index.html#examples">← All examples</a>
+  <p class="eyebrow">Example 3 / Supplementary Information, Section S2</p>
+  <h1>General claw-free graphs, <em>strip</em> by strip.</h1>
+  <p class="lead">A general claw-free graph is decomposed into strips. Each strip is solved on its own and replaced by a small gadget, and the pieces are put back together by one weighted matching. Follow the composition and the recombination on the fourteen-vertex graph of the Supplementary Information, see why every matching of \(H^+\) has at most \(\alpha(G)\) edges (Lemma 16, Corollary 17), then change the weights.</p>
+  <p class="source">Statements are cited by their numbers in the paper (<a class="inline-link" data-link="paper" data-empty="in preparation">read the paper</a>) and in its Supplementary Information (<a class="inline-link" data-link="si" data-empty="in preparation">Supplementary Information</a>). The strips are those of Section S2: they are chosen by hand to illustrate the composition, and they are not claimed to be the output of the decomposition of Nobili and Sassano.</p>
+</section>
+
+<section class="wrap" style="padding-bottom:40px" aria-label="Interactive example">
+  <div class="explorer">
+    <div class="side">
+      <span class="field-label">Vertex weights</span>
+      <div class="weights w14" id="weights"></div>
+      <div class="btn-row">
+        <button class="btn-sm" type="button" id="w-reset">Paper’s weights</button>
+        <button class="btn-sm" type="button" id="w-int">Random integers</button>
+      </div>
+      <p class="demo-note" style="margin-top:10px">Negative weights are allowed. Click a vertex of \(G\) to edit its weight.</p>
+      <div id="status" class="status wait" role="status" aria-live="polite">Computing…</div>
+      <div class="counters">
+        <div><b id="k-aw">–</b><span>\(\alpha_w(G)\), by enumeration</span></div>
+        <div><b id="k-sum">–</b><span>\(\sum_i\delta_i+\alpha_{w^*}(G^*)\)</span></div>
+        <div><b id="k-nst">–</b><span>stable sets of \(G\) enumerated</span></div>
+        <div><b id="k-card">–</b><span>\(|S^+|\le|S|\le\alpha(G)\)</span></div>
+      </div>
+      <p class="demo-note"><span class="live-tag">Recomputed in your browser</span> at every change of a weight: the optimal values of the boundary variants of the strips, the baselines and replacement weights (Section 5.1), \(G^*\), \(H\), \(G^+\), \(H^+\), the maximum-weight matching, the reconstruction (Proposition 14(vii)), the cardinality bounds (Lemma 16, Corollary 17) and the doubled graph (Section 5.5).</p>
+      <p class="demo-note"><span class="pre-tag">Precomputed</span> the strip decomposition of the Supplementary Information (strips, extremities, classes): it does not depend on the weights and is not computed in the browser.</p>
+    </div>
+    <div class="visual">
+      <div class="vis-top"><span>The running example · 14 vertices · 18 edges · 5 strips</span><span class="live-tag">recomputed in your browser</span></div>
+      <div id="controls"></div>
+      <div class="stage stage-wide">
+        <div class="figure">
+          <div class="fig-block" id="blk-g">
+            <div class="fig-cap"><span><b>The graph \(G\)</b> and its five strips (boxes)</span><span class="pre-tag">strip decomposition of the SI, not computed in the browser</span></div>
+            <div class="fig-scroll"><svg id="svg-g"></svg></div>
+          </div>
+          <div class="fig-block" id="blk-gs" hidden>
+            <div class="fig-cap"><span><b>The replacement graph \(G^*\)</b>: the vertices inside the region of a class are pairwise adjacent</span><span class="pre-tag">structural</span></div>
+            <div class="fig-scroll"><svg id="svg-gs"></svg></div>
+          </div>
+          <div class="fig-block" id="blk-h" hidden>
+            <div class="fig-cap"><span id="cap-h"><b>The root multigraph \(H\)</b>: one edge for each vertex of \(G^*\)</span><span class="live-tag">recomputed</span></div>
+            <div class="fig-scroll"><svg id="svg-h"></svg></div>
+          </div>
+          <div class="fig-block" id="blk-d" hidden>
+            <div class="fig-cap"><span><b>The doubled graph \(\bar H^{\times 2}\)</b>: two copies of \(\bar H=H^+\) joined by twin edges of weight zero</span><span class="live-tag">recomputed</span></div>
+            <div class="fig-scroll"><svg id="svg-d"></svg></div>
+          </div>
+          <p class="scroll-hint">Swipe the figures sideways to see all of them.</p>
+          <div id="legend" class="legend"></div>
+        </div>
+        <div id="explain"></div>
+      </div>
+      <p class="vis-bottom"><span>Keys ← and → move between the steps. In the steps on single strips, the buttons of the table show each boundary variant on the figure.</span></p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" style="padding-bottom:90px" aria-labelledby="compare-title">
+  <div class="section-head" style="margin-bottom:24px">
+    <div><p class="eyebrow">Values of the Supplementary Information</p><h2 id="compare-title">Printed values, <em>recomputed.</em></h2></div>
+    <p>The second column is a fixed copy of the values printed in Section S2 and Table S4 of the Supplementary Information. The third column is computed in your browser from the current weights.</p>
+  </div>
+  <div class="table-wrap">
+    <table class="data">
+      <thead><tr><th>Quantity</th><th><span class="si-tag">Supplementary Information</span></th><th><span class="live-tag">Computed now</span></th><th>Comparison</th></tr></thead>
+      <tbody id="compare"></tbody>
+    </table>
+  </div>
+  <p class="note" id="compare-note"></p>
+
+  <details class="help"><summary>What is computed in your browser, and what is fixed</summary><div>
+    <p><strong>Computed live</strong> (recomputed at every change of a weight): the optimal values and optimal stable sets of all the boundary variants of the five strips; the baselines \(\delta_i\) and the replacement weights \(w^*\) by the formulas of the three replacement cases (Section 5.1); the weighted replacement graph \(G^*\) and its root multigraph \(H\); the graphs \(G^+\) and \(H^+\) without the weight-zero vertices and edges (Lemma 16); a maximum-weight matching of \(H\) and of \(H^+\); the reconstruction of a maximum-weight stable set of \(G\) (FOS14, Lemma 2.8); the inequalities \(|S^+|\le|S|\le\alpha(G)\) (Lemma 16, Corollary 17); the doubled graph and its maximum-weight perfect matching (Section 5.5). Every result is compared with the enumeration of all the stable sets of \(G\).</p>
+    <p><strong>Fixed</strong>: the graph, the five strips with their extremities and the classes \(P_1,P_2,P_3\) of the composition (the strip decomposition is structural: it does not depend on the weights, and the paper takes it from Nobili and Sassano as a black box); the names and positions of the vertices (those of the Supplementary Information); the default weights; the column “Supplementary Information” above; the references to the statements. Nothing is uploaded.</p>
+  </div></details>
+  <details class="help"><summary>How the optimisation steps are solved on this page</summary><div>
+    <p>The page follows the formulas of the paper exactly, but it solves the small optimisation problems by exhaustive enumeration, which is only possible because the graph is tiny. The boundary variants of a strip (at most four vertices) are solved by enumerating all its stable sets; the algorithm of the paper uses Theorem 13 or the algorithm of Nobili and Sassano for claw-free and net-free graphs. The maximum-weight matching of \(H\) is found by enumerating all its matchings; the algorithm of the paper uses the algorithm of Galil, Micali and Gabow, or the perfect-matching algorithm of Duan, Pettie and Su on the doubled graph for integer weights. No animation on this page simulates these algorithms.</p>
+  </div></details>
+  <details class="help"><summary>Conventions for ties</summary><div>
+    <p>When several stable sets or matchings have the same maximum weight, the page shows the first one in a fixed enumeration order, and the reconstruction takes the first optimal local set of each strip, as the reference script of the paper does. The paper allows any choice. The check of Lemma 16(ii) in the status box is run on <em>every</em> maximum-weight stable set of \(G^+\) and on every combination of optimal local sets.</p>
+  </div></details>
+</section>
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <p>Companion website of the paper “A linear-time algorithm for the maximum-weight stable set problem in claw-free graphs with bounded stability number”, by F. Ciccarelli, F. Furini and P. Nobili. Paper: <a data-link="paper" data-empty="in preparation">paper</a> · Supplementary Information: <a data-link="si" data-empty="in preparation">PDF</a> · Repository: <a data-link="repository" data-empty="in preparation">code and Lean sources</a>.</p>
+    <p>A static site: formulas typeset with KaTeX, served from this site; the interactive checks run in your browser and nothing is uploaded. <a href="results.html">Results</a> · <a href="formalization.html">Lean formalization</a> · <a href="index.html#examples">Examples</a></p>
+  </div>
+</footer>
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/katex/contrib/auto-render.min.js"></script>
+<script src="assets/links.js"></script>
+<script src="assets/site.js"></script>
+<script src="assets/graph.js"></script>
+<script src="assets/player.js"></script>
+<script src="assets/general-engine.js"></script>
+<script src="assets/general.js"></script>
+</body>
+</html>

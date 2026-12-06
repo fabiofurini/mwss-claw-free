@@ -1,0 +1,39 @@
+name: verify
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install elan (Lean version manager)
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+            | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Check the links of the documentation to the Lean sources
+        run: python3 scripts/check-links.py README.md FORMALIZATION.md docs/formalization.html
+
+      - name: Verify all Lean proofs
+        run: ./scripts/verify.sh
+
+  js-tests:
+    name: js-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Regression tests of the JavaScript algorithms of docs/
+        run: node tests/run-tests.js

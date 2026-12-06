@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claw-free MWSS — linear time for bounded stability number</title>
+<meta name="description" content="Companion website of the paper “A linear-time algorithm for the maximum-weight stable set problem in claw-free graphs with bounded stability number” by F. Ciccarelli, F. Furini and P. Nobili: results, interactive examples checked in the browser, Lean formalization.">
+<meta name="theme-color" content="#faf8f4">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html"><img src="assets/favicon.svg" width="30" height="30" alt="">Claw-free MWSS<span>Weighted stable sets</span></a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav id="nav" aria-label="Main">
+      <a href="index.html" aria-current="page">Home</a>
+      <a href="results.html">Results</a>
+      <a href="index.html#examples">Examples</a>
+      <a href="formalization.html">Lean formalization</a>
+      <a class="nav-box" href="index.html#paper">Paper<span>→</span></a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<section class="wrap hero">
+  <div>
+    <p class="eyebrow"><span class="tiny-dot"></span>Graphs · Stable sets · Algorithms</p>
+    <h1>Weighted stable sets in claw-free graphs: <em>linear time</em> for bounded stability number.</h1>
+    <p class="hero-authors">Fabio Ciccarelli, Fabio Furini, Paolo Nobili</p>
+    <p class="hero-lead">A set of vertices is stable if no two of them are adjacent; a graph is claw-free if no vertex has three pairwise non-adjacent neighbours. The paper gives faster algorithms for the maximum-weight stable set (MWSS) problem on these graphs, with arbitrary real vertex weights.</p>
+    <div class="callout">
+      <p class="label">The main result</p>
+      <p>On every class of claw-free graphs whose stability number \(\alpha(G)\) is bounded by a constant, the MWSS problem is solved in \(\OO(n+m)\) time, linear in the size of the input.</p>
+    </div>
+    <div class="hero-actions">
+      <a class="button primary" data-link="paper" data-empty="Paper: in preparation">Read the paper <span>→</span></a>
+      <a class="text-link" href="#examples">Interactive examples <span>→</span></a>
+    </div>
+  </div>
+  <figure class="hero-art">
+    <div class="orbit"><svg id="hero-graph"></svg></div>
+    <figcaption><span class="fig-no">FIG. 01</span><span>The running example of the Supplementary Information: a claw-free graph with the weight of each vertex next to it and, ringed, its maximum-weight stable triple \(\{v_2,v_3,v_7\}\). No other stable triple is heavier: <a class="inline-link" href="stable-triple.html">Example 1 checks all 38 stable triples in your browser →</a></span><span class="formula">\(w(v_2)+w(v_3)+w(v_7)=6+7+12=25\)</span></figcaption>
+  </figure>
+</section>
+
+<section class="wrap section section-tight" id="examples">
+  <div class="section-head">
+    <div><p class="eyebrow">01 / Interactive examples</p><h2>The examples of the Supplementary Information, <em>step</em> by step.</h2></div>
+    <p>Change the weights: every step is recomputed and checked exactly in your browser. Nothing is uploaded.</p>
+  </div>
+  <div class="cards">
+    <a class="ex-card" href="stable-triple.html">
+      <div class="card-top"><strong>Example 1</strong><span class="st live">interactive</span></div>
+      <svg class="thumb" id="thumb1" aria-hidden="true"></svg>
+      <p><b>Four candidate triples.</b> An 11-vertex claw-free graph: optimal pair, partition, the four candidates, selection of the optimal triple.</p>
+      <div class="card-bottom"><span>SI Sections S1.1–S1.2 · Lemma 3, Proposition 7</span><span>→</span></div>
+    </a>
+    <a class="ex-card" href="trie.html">
+      <div class="card-top"><strong>Example 2</strong><span class="st live">interactive</span></div>
+      <svg class="thumb" viewBox="0 0 200 150" aria-hidden="true"><g stroke="#b9b5a6" stroke-width="2" fill="none"><path d="M100 22 60 58M100 22 140 58M60 58 38 94M60 58 82 94M140 58 140 94M38 94 38 128M82 94 82 128M140 94 140 128"/></g><path d="M100 22 140 58 140 94" stroke="#992d43" stroke-width="4" fill="none" stroke-linecap="round"/><g fill="#fffefa" stroke="#222923" stroke-width="1.6"><circle cx="100" cy="22" r="7"/><circle cx="60" cy="58" r="7"/><circle cx="140" cy="58" r="7"/><circle cx="38" cy="94" r="7"/><circle cx="82" cy="94" r="7"/><circle cx="140" cy="94" r="7"/><rect x="30" y="121" width="16" height="14"/><rect x="74" y="121" width="16" height="14"/><rect x="132" y="121" width="16" height="14"/></g></svg>
+      <p><b>The complementary trie.</b> Adjacency strings, prefix complementarity and the walks of the procedure ComplementaryTrie on a 12-vertex instance.</p>
+      <div class="card-bottom"><span>SI Sections S1.3–S1.4 · Algorithm 1</span><span>→</span></div>
+    </a>
+    <a class="ex-card" href="general.html">
+      <div class="card-top"><strong>Example 3</strong><span class="st live">interactive</span></div>
+      <svg class="thumb" viewBox="0 0 200 150" aria-hidden="true"><g fill="none" stroke="#b9b5a6" stroke-width="1.4" stroke-dasharray="4 3"><rect x="14" y="40" width="46" height="60" rx="6"/><rect x="74" y="40" width="52" height="60" rx="6"/><rect x="140" y="40" width="46" height="60" rx="6"/></g><g stroke="#b9b5a6" stroke-width="2"><path d="M30 60 44 80M44 80 30 90M92 58 108 82M108 58 92 82M156 70 170 70"/></g><path d="M44 80 92 58M108 82 156 70" stroke="#992d43" stroke-width="3.4" stroke-linecap="round"/><g fill="#fffefa" stroke="#222923" stroke-width="1.6"><circle cx="30" cy="60" r="6"/><circle cx="44" cy="80" r="6"/><circle cx="30" cy="90" r="6"/><circle cx="92" cy="58" r="6"/><circle cx="108" cy="82" r="6"/><circle cx="108" cy="58" r="6"/><circle cx="92" cy="82" r="6"/><circle cx="156" cy="70" r="6"/><circle cx="170" cy="70" r="6"/></g></svg>
+      <p><b>General claw-free graphs.</b> Strips, gadgets and the recombination matching on a 14-vertex graph, and the cardinality of recombination matchings: at most \(\alpha(G)\) edges.</p>
+      <div class="card-bottom"><span>SI Section S2 · Corollary 17</span><span>→</span></div>
+    </a>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap section section-tight" id="results">
+    <div class="section-head">
+      <div><p class="eyebrow">02 / Results</p><h2>Two contributions, <em>faster</em> bounds.</h2></div>
+      <p>The best previous algorithm, of Nobili and Sassano (2021), runs in \(\OO(n^2\log n)\) time; its logarithmic factor comes from two of its three phases.</p>
+    </div>
+    <div class="contribs">
+      <div class="contrib contrib-short">
+        <span class="tag">FIRST CONTRIBUTION · PHASE II</span>
+        <h3>Stable triples in linear time</h3>
+        <p>In every claw-free graph, a maximum-weight stable triple is found in \(\OO(n+m)\) time (Theorem 11). Hence the MWSS problem is solved in linear time when \(\alpha(G)\le3\) (Theorem 13), and the logarithm leaves the optimization of the strips of the first kind.</p>
+        <a class="more" href="results.html#contributions">Details <span>→</span></a>
+      </div>
+      <div class="contrib contrib-short">
+        <span class="tag">SECOND CONTRIBUTION · PHASE III</span>
+        <h3>Recombination governed by \(\alpha(G)\)</h3>
+        <p>Once the gadget vertices of weight zero are discarded, every recombination matching, in particular an optimal one, has at most \(\alpha(G)\) edges (Corollary 17), so the recombination takes \(\OO(n\,\alpha(G)\log n)\) time: linear overall for bounded \(\alpha(G)\), still \(\OO(n^2\log n)\) when \(\alpha(G)=\Theta(n)\).</p>
+        <a class="more" href="results.html#contributions">Details <span>→</span></a>
+      </div>
+    </div>
+    <div class="table-wrap" style="margin-top:28px">
+    <table class="data">
+      <thead><tr><th>Setting</th><th>Previous bound</th><th>This paper</th></tr></thead>
+      <tbody>
+        <tr class="group"><td colspan="3">The two phases that are improved</td></tr>
+        <tr><td>Phase II, each strip of the first kind</td><td>\(\OO(m_i\log n_i)\)</td><td class="new">\(\OO(n_i+m_i)\)</td></tr>
+        <tr><td>Phase III, real weights</td><td>\(\OO(n^2\log n)\)</td><td class="new">\(\OO(n\,\alpha\log n)\)</td></tr>
+        <tr><td>Phase III, integer weights</td><td>\(\OO(n^2\log n)\)</td><td class="new">\(\OO(n^{3/2}\log(n\wmax))\)</td></tr>
+        <tr class="group"><td colspan="3">The MWSS problem in claw-free graphs</td></tr>
+        <tr><td>\(\alpha\le3\), real weights</td><td>\(\OO(m\log n)\)</td><td class="new">\(\OO(n+m)\)</td></tr>
+        <tr class="hl"><td>Bounded \(\alpha\), real weights</td><td>\(\OO(n^2\log n)\)</td><td class="new">\(\OO(n+m)\)</td></tr>
+        <tr class="hl"><td>In terms of \(\alpha\), real weights</td><td>\(\OO(\alpha\,(n+m+1)\log(n+2))\)</td><td class="new">\(\OO(\alpha\log(\alpha+2)\,(n+m+1))\)</td></tr>
+        <tr><td>General, real weights</td><td>\(\OO(n^2\log n)\)</td><td class="new">\(\OO(n^2+n\,\alpha\log n)\)</td></tr>
+        <tr><td>General, integer weights \(\le n^{\OO(1)}\)</td><td>\(\OO(n^2\log n)\)</td><td class="new">\(\OO(n^2)\)</td></tr>
+      </tbody>
+      <caption>Table 2 of the paper. Here \(\alpha=\alpha(G)\), the \(i\)-th strip has \(n_i\) vertices and \(m_i\) edges, and integer weights have magnitude at most \(\wmax\). Previous bounds: Nobili and Sassano (2021), and Nobili and Sassano (2017) for \(\alpha\le3\). <a class="inline-link" href="results.html#implications">Notes and implications →</a></caption>
+    </table>
+  </div>
+  </div>
+</section>
+
+<section class="wrap section section-tight" id="lean">
+  <div class="section-head">
+    <div><p class="eyebrow">03 / Lean formalization</p><h2>Correctness and running times, <em>checked</em> by a proof assistant.</h2></div>
+    <p>Every numbered result of the paper, except Proposition 12, which is a result of the literature, is proved in Lean: the correctness of the algorithms and their running times. The results of earlier papers enter as explicit hypotheses, with exact citations (<a class="inline-link" href="formalization.html">details</a>).</p>
+  </div>
+  <div class="lean-stats">
+    <div><b>Lean 4</b><span>with Mathlib</span></div>
+    <div><b>3003</b><span>declarations, no <code>sorry</code></span></div>
+    <div><b>3 axioms</b><span><code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code></span></div>
+    <div><b>CI</b><span><code>verify.sh</code>: build and axiom audit on every change</span></div>
+  </div>
+  <p class="lean-more"><a class="text-link" href="formalization.html">Results of the paper and their Lean proofs <span>→</span></a></p>
+</section>
+
+<section class="alt">
+  <div class="wrap section section-tight" id="paper">
+    <div class="project">
+      <div>
+        <p class="eyebrow">04 / Paper</p>
+        <h2>Read, check, <em>cite.</em></h2>
+        <p class="intro">A linear-time algorithm for the maximum-weight stable set problem in claw-free graphs with bounded stability number.</p>
+        <ul class="resource-list">
+          <li><span>Paper</span><span><a data-link="paper" data-empty="in preparation">Paper</a></span></li>
+          <li><span>Supplementary Information</span><span><a data-link="si" data-empty="in preparation">Worked examples (PDF)</a></span></li>
+          <li><span>Repository</span><span><a data-link="repository" data-empty="in preparation">Code, Lean formalization and this website</a></span></li>
+        </ul>
+        <details class="help"><summary>Abstract</summary><div class="abstract" style="font-size:17px">
+        <p>The maximum-weight stable set (MWSS) problem asks for a stable set of maximum total weight. A graph is claw-free if no vertex has a stable set of three vertices among its neighbours. The fastest known algorithm for the MWSS problem in claw-free graphs, due to Nobili and Sassano (2021), runs in \(\OO(n^2\log n)\) time, where \(n\) denotes the number of vertices. It decomposes the graph into subgraphs called strips, and its logarithmic factor has two independent sources: the optimization of the strips with stability number at most three and the weighted matching computation that recombines the strips. We address both sources by exploiting two structural properties of claw-free graphs. Our first contribution is an \(\OO(n+m)\)-time algorithm for finding a maximum-weight stable triple in a claw-free graph with arbitrary real vertex weights, where \(m\) denotes the number of edges. This yields a linear-time algorithm for the MWSS problem when the stability number is at most three, which improves the \(\OO(m\log n)\) bound of Nobili and Sassano (2017), and removes the logarithmic factor from the strip optimization phase. Our second contribution establishes a bound on the cardinality of every recombination matching, once the edges of weight zero are discarded, in terms of the stability number \(\alpha(G)\). Combining these two contributions, we obtain an algorithm for arbitrary real vertex weights with running time \(\OO(n^2+n\,\alpha(G)\log n)\). In terms of the size of the input, the same algorithm runs in \(\OO\bigl(\alpha(G)\log(\alpha(G)+2)(n+m)\bigr)\) time: it is linear on every class of claw-free graphs with bounded stability number, with a quasi-linear dependence on the stability number itself. Furthermore, for polynomially bounded integer weights, our first contribution, combined with a scaling algorithm for weighted matching, yields an \(\OO(n^2)\)-time algorithm for general claw-free graphs.</p>
+      </div></details>
+        <details class="help"><summary>How to cite</summary><div>
+          <pre class="cite" id="bibtex" data-bibtex></pre>
+          <button class="btn-sm copy" type="button" data-copy="bibtex">Copy BibTeX</button>
+        </div></details>
+      </div>
+    <div class="authors">
+      <p class="eyebrow">Authors</p>
+      <ul>
+        <li><a href="https://github.com/FabioCiccarelli" rel="noopener">Fabio Ciccarelli</a><sup>1</sup></li>
+        <li><a href="https://fabiofurini.github.io/" rel="noopener">Fabio Furini</a><sup>1</sup></li>
+        <li><a href="https://www.unitus.it/en/personale/docente/paolo-nobili/" rel="noopener">Paolo Nobili</a><sup>2</sup></li>
+      </ul>
+      <ol class="affils">
+        <li><sup>1</sup> Department of Computer, Control and Management Engineering “Antonio Ruberti”, Sapienza University of Rome, Rome, Italy</li>
+        <li><sup>2</sup> Università della Tuscia, Viterbo, Italy</li>
+      </ol>
+    </div>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <p>Companion website of the paper “A linear-time algorithm for the maximum-weight stable set problem in claw-free graphs with bounded stability number”, by F. Ciccarelli, F. Furini and P. Nobili. Paper: <a data-link="paper" data-empty="in preparation">paper</a> · Supplementary Information: <a data-link="si" data-empty="in preparation">PDF</a> · Repository: <a data-link="repository" data-empty="in preparation">code and Lean sources</a>.</p>
+    <p>A static site: formulas typeset with KaTeX, served from this site; the interactive checks run in your browser and nothing is uploaded. <a href="results.html">Results</a> · <a href="formalization.html">Lean formalization</a> · <a href="index.html#examples">Examples</a></p>
+  </div>
+</footer>
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/katex/contrib/auto-render.min.js"></script>
+<script src="assets/links.js"></script>
+<script src="assets/site.js"></script>
+<script>
+// old anchors of the single-page version: the sections moved to results.html
+(() => { const moved = {claws: 'results.html#claws', contributions: 'results.html#contributions'}, h = location.hash.slice(1); if (moved[h]) location.replace(moved[h]); })();
+</script>
+<script src="assets/graph.js"></script>
+<script src="assets/data-example1.js"></script>
+<script>
+// FIG. 01 and the card thumbnail: a fixed display of the running example of the Supplementary Information (Example 1) and of
+// the optimal triple printed there (not computed here). The hero uses neutral names v_1..v_11 (top to bottom, left to
+// right); the SI names are used on stable-triple.html.
+(() => {
+  const M = window.MWSS, D = M.EX1;
+  const order = [...D.vertices].sort((a, b) => b.y - a.y || a.x - b.x).map(v => v.id);
+  const name = Object.fromEntries(order.map((id, k) => [id, 'v_' + (k + 1)]));
+  const heroV = D.vertices.map(v => ({...v, label: name[v.id], w: true}));
+  const hero = M.createGraph(document.getElementById('hero-graph'), {vertices: heroV, edges: D.edges, unit: 54, pad: 16, r: 21, extent: D.extent,
+    title: 'The running example of the Supplementary Information: a claw-free graph with 11 weighted vertices and 19 edges; its maximum-weight stable triple, ringed, has weight 25'});
+  hero.setWeights(D.weights);
+  const ring = D.si.triple;
+  hero.setState({rings: ring, classes: Object.fromEntries(ring.map(id => [id, 'sel']))});
+  const plain = D.vertices.map(v => ({...v, w: null}));
+  const th = M.createGraph(document.getElementById('thumb1'), {vertices: plain, edges: D.edges, unit: 40, pad: 22, r: 15});
+  th.setState({classes: {s: 's', t: 't', a1: 'w', a2: 'w', b1: 'fs', b2: 'fs', b3: 'fs', c1: 'ft', c2: 'ft', u: 'sf', "u'": 'sf'}, rings: ['a2', 'b2', 'c1']});
+})();
+</script>
+</body>
+</html>

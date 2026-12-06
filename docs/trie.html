@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Example 2: the complementary trie — Claw-free MWSS</title>
+<meta name="description" content="Step by step, the procedure ComplementaryTrie (Algorithm 1 of the paper) on the 12-vertex example of the Supplementary Information, and the two calls that compute the candidate C4 of the running example. Edit the weights: every step is recomputed and checked in your browser.">
+<meta name="theme-color" content="#faf8f4">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/trie.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html"><img src="assets/favicon.svg" width="30" height="30" alt="">Claw-free MWSS<span>Weighted stable sets</span></a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav id="nav" aria-label="Main">
+      <a href="index.html">Home</a>
+      <a href="results.html">Results</a>
+      <a href="index.html#examples" aria-current="page">Examples</a>
+      <a href="formalization.html">Lean formalization</a>
+      <a class="nav-box" href="index.html#paper">Paper<span>→</span></a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<section class="wrap page-head">
+  <a class="back" href="index.html#examples">← All examples</a>
+  <p class="eyebrow">Example 2 / Supplementary Information, Sections S1.3–S1.4</p>
+  <h1>The complementary <em>trie.</em></h1>
+  <p class="lead">Given a clique \(Z\) and two sets \(X\) and \(Y\) in a claw-free graph, the procedure ComplementaryTrie (Algorithm 1 of the paper) finds a heaviest stable triple with one vertex in each set without enumerating the pairs of \(X\times Y\). It stores the adjacency strings of \(Y\) in a binary trie and walks down the trie along the complement of each string of \(X\). On the eleven-vertex graph of Example 1 the two calls that compute the candidate \(C_4\) are short (the cliques \(Z_1\) and \(Z_2\) have two vertices and one), so, as in the Supplementary Information, the procedure is first followed on a larger twelve-vertex instance, where adjacency strings, prefix complementarity and the skips of the walks are visible; the second part of the page then returns to the graph of Example 1 and computes \(C_4\).</p>
+  <p class="source">Statements are cited by their numbers in the paper (<a class="inline-link" data-link="paper" data-empty="in preparation">read the paper</a>) and in its Supplementary Information (<a class="inline-link" data-link="si" data-empty="in preparation">Supplementary Information</a>). The notation is that of Section 4 of the paper.</p>
+</section>
+
+<!-- ============================================================ Section S1.3 -->
+<section class="wrap tr-section" aria-labelledby="s13-title">
+  <div class="section-head tr-head">
+    <div><p class="eyebrow">Supplementary Information, Section S1.3</p><h2 id="s13-title">The procedure on a <em>larger instance.</em></h2></div>
+    <p>Twelve vertices and three cliques: \(X=\{x_1,x_2,x_3\}\), \(Y=\{y_1,\dots,y_4\}\) and \(Z=\{z_1,\dots,z_5\}\). The graph has \(37\) edges; the \(19\) edges inside the three sets are not drawn. The \(28\) steps follow Algorithm 1 line by line.</p>
+  </div>
+  <div class="explorer tr-explorer" id="ex13">
+    <div class="side">
+      <span class="field-label">Vertex weights</span>
+      <div id="w13"></div>
+      <div class="btn-row">
+        <button class="btn-sm" type="button" data-w="reset">Paper’s weights</button>
+        <button class="btn-sm" type="button" data-w="int">Random integers</button>
+      </div>
+      <p class="demo-note" style="margin-top:10px">Negative weights are allowed. Click a vertex in the figure to edit its weight. Equal weights are ordered as the vertices are listed.</p>
+      <div class="status wait" id="status13" role="status" aria-live="polite">Computing…</div>
+      <div class="counters">
+        <div><b id="k13-best">–</b><span>weight of the returned triple</span></div>
+        <div><b id="k13-enum">–</b><span>triples of \(X\times Y\times Z\) enumerated</span></div>
+        <div><b id="k13-nodes">–</b><span>nodes of the trie</span></div>
+        <div><b id="k13-skips">–</b><span>skips, against \(e(X,Y)\)</span></div>
+      </div>
+      <div class="tr-pre" id="pre13"></div>
+      <p class="demo-note">Every step is computed in your browser from the weights above, by an implementation of Algorithm 1 that follows the pseudocode line by line (<code>assets/trie-engine.js</code>). The result is then compared with the enumeration of all the triples of \(X\times Y\times Z\), and Lemmas 8 and 9 are checked on every pair and at every position.</p>
+    </div>
+    <div class="visual">
+      <div class="vis-top"><span>Algorithm 1 · \(|X|=3\), \(|Y|=4\), \(\ell=|Z|=5\)</span><span class="live-tag">recomputed in your browser</span></div>
+      <div id="controls13"></div>
+      <div class="stage">
+        <div class="figure">
+          <p class="tr-figcap" id="cap13"></p>
+          <svg id="graph13"></svg>
+          <svg id="trie13" class="tr-trie" hidden></svg>
+          <div id="legend13" class="legend"></div>
+          <div class="tr-strings" id="strings13"></div>
+          <div class="tr-rec" id="rec13"></div>
+        </div>
+        <div class="tr-right">
+          <div id="explain13"></div>
+          <details class="tr-pseudo-box" open><summary>Algorithm 1 of the paper, ComplementaryTrie\((X,Y,Z)\): the lines of the current step are highlighted</summary><ol class="tr-pseudo" id="pseudo13"></ol></details>
+        </div>
+      </div>
+      <p class="vis-bottom"><span>Keys ← and → move between the steps of the example on screen.</span></p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap tr-section" aria-labelledby="pairs-title">
+  <div class="section-head tr-head">
+    <div><p class="eyebrow">Section 4.2 of the paper, Lemma 8 · Table S2</p><h2 id="pairs-title">The twelve pairs of \(X\times Y\), <em>by Lemma 8.</em></h2></div>
+    <p>For a non-adjacent pair, only the first position at which the two strings agree matters. If they agree nowhere, or first agree on \(\mathtt{1}\) (a common neighbour), the pair is not extendable; if they first agree on \(\mathtt{0}\), at position \(i\), then \(k(x,y)=i\) and the vertex at position \(i\) completes the pair.</p>
+  </div>
+  <div class="table-wrap">
+    <table class="data tr-pairs">
+      <thead><tr><th>Pair</th><th>\(x\sim y\)</th><th>\(\chi_x\)</th><th>\(\chi_y\)</th><th class="num">\(i\)</th><th>\(\chi_x(i)=\chi_y(i)\)</th><th>Verdict</th><th>\(z_{k(x,y)}\)</th><th class="num">Weight</th></tr></thead>
+      <tbody id="pairs13"></tbody>
+    </table>
+  </div>
+  <p class="note"><span class="live-tag">computed in your browser</span> from the current weights. In the strings, the positions before the first agreement are underlined (the strings differ there), and the first agreement is boxed, as in Figure S6. The bold value is the maximum weight of an \((X,Y,Z)\)-triple; Algorithm 1 finds it without reading this table.</p>
+</section>
+
+<section class="wrap tr-section" aria-labelledby="cmp13-title">
+  <div class="section-head tr-head">
+    <div><p class="eyebrow">Values of Section S1.3</p><h2 id="cmp13-title">Printed values, <em>recomputed.</em></h2></div>
+    <p>The second column is a fixed copy of the values printed in Section S1.3 of the Supplementary Information (Figures S4–S8, Tables S2–S3). The third column is computed in your browser from the current weights.</p>
+  </div>
+  <div class="table-wrap">
+    <table class="data tr-cmp">
+      <thead><tr><th>Quantity</th><th><span class="si-tag">Supplementary Information</span></th><th><span class="live-tag">Computed now</span></th><th>Comparison</th></tr></thead>
+      <tbody id="cmp13"></tbody>
+    </table>
+  </div>
+  <p class="note" id="cmp13-note"></p>
+</section>
+
+<!-- ============================================================ Section S1.4 -->
+<section class="wrap tr-section" aria-labelledby="s14-title">
+  <div class="section-head tr-head">
+    <div><p class="eyebrow">Supplementary Information, Section S1.4</p><h2 id="s14-title">The candidate \(C_4\) of the <em>running example.</em></h2></div>
+    <p>Back to the eleven-vertex running example of Example 1, with the optimal pair \(T=\{s,t\}\). The bound vertex \(\hat a=a_1\) splits \(\Fs\) into the cliques \(Z_1\) and \(Z_2\) (Lemma 5), and Algorithm 2 calls ComplementaryTrie on \((\Wst,\Ft,Z_1)\) and on \((\Wst,\Ft,Z_2)\).</p>
+  </div>
+  <div class="explorer tr-explorer" id="ex14">
+    <div class="side">
+      <span class="field-label">Weights of \(\Wst\cup\Fs\cup\Ft\)</span>
+      <div id="w14"></div>
+      <div class="btn-row">
+        <button class="btn-sm" type="button" data-w="reset">Paper’s weights</button>
+        <button class="btn-sm" type="button" data-w="int">Random integers</button>
+      </div>
+      <p class="demo-note" style="margin-top:10px">The other vertices keep the weights of the paper: \(s\) 11, \(t\) 10, \(u\) 2, \(u'\) 1. They play no role in the two calls.</p>
+      <div class="status wait" id="status14" role="status" aria-live="polite">Computing…</div>
+      <div class="counters">
+        <div><b id="k14-c4">–</b><span>weight of \(C_4\)</span></div>
+        <div><b id="k14-enum">–</b><span>triples of \(\Wst\times\Fs\times\Ft\) enumerated</span></div>
+      </div>
+      <div class="tr-pre" id="pre14"></div>
+      <p class="demo-note">The sets \(\Wst=\{a_1,a_2\}\), \(\Fs=\{b_1,b_2,b_3\}\), \(\Ft=\{c_1,c_2\}\), the vertex \(\hat a=a_1\) and the cliques \(Z_1\), \(Z_2\) are those of the Supplementary Information, computed from the optimal pair \(T=\{s,t\}\) of the paper’s weights; they are kept fixed here (with edited weights the optimal pair may change, which is the subject of <a class="inline-link" href="stable-triple.html">Example 1</a>). Everything else is computed in your browser: the two calls of Algorithm 1, and \(C_4\), compared with the enumeration of \(\Wst\times\Fs\times\Ft\).</p>
+    </div>
+    <div class="visual">
+      <div class="vis-top"><span>Algorithm 2, lines 14–19 · two calls of Algorithm 1</span><span class="live-tag">recomputed in your browser</span></div>
+      <div id="controls14"></div>
+      <div class="stage">
+        <div class="figure">
+          <p class="tr-figcap" id="cap14"></p>
+          <svg id="graph14"></svg>
+          <svg id="trie14" class="tr-trie" hidden></svg>
+          <div id="legend14" class="legend"></div>
+          <div class="tr-strings" id="strings14"></div>
+          <div class="tr-rec" id="rec14"></div>
+        </div>
+        <div class="tr-right">
+          <div id="explain14"></div>
+          <details class="tr-pseudo-box" open><summary>Algorithm 1 of the paper, ComplementaryTrie\((X,Y,Z)\): the lines of the current step are highlighted</summary><ol class="tr-pseudo" id="pseudo14"></ol></details>
+        </div>
+      </div>
+      <p class="vis-bottom"><span>Keys ← and → move between the steps of the example on screen.</span></p>
+    </div>
+  </div>
+  <div class="table-wrap" style="margin-top:34px">
+    <table class="data tr-cmp">
+      <thead><tr><th>Quantity</th><th><span class="si-tag">Supplementary Information</span></th><th><span class="live-tag">Computed now</span></th><th>Comparison</th></tr></thead>
+      <tbody id="cmp14"></tbody>
+    </table>
+  </div>
+  <p class="note" id="cmp14-note"></p>
+</section>
+
+<section class="wrap" style="padding-bottom:90px" aria-label="Notes">
+  <details class="help"><summary>What is computed in your browser, and what is fixed</summary><div>
+    <p><strong>Computed live</strong> (recomputed at every change of a weight, by <code>assets/trie-engine.js</code>): the order of \(Z\) and of \(Y\), the adjacency strings, the table of the pairs with the verdicts of Lemma 8, the trie with its lists, the walks with their queries, skips, records, moves and stops, the recorded triples and the returned triple, every explanation of the step player, the column “Computed now” of the comparison tables, the precondition test (disjointness, clique, claw-freeness), and the checks: the enumeration of all the triples of \(X\times Y\times Z\), Lemma 8 on every non-adjacent pair, Lemma 9 at every position of every walk, the lists of the trie and the bound on the skips of Proposition 10. In Section S1.4, the two calls and \(C_4\), compared with the enumeration of \(\Wst\times\Fs\times\Ft\).</p>
+    <p><strong>Fixed</strong>: the graphs, the names and positions of the vertices (the coordinates of the figures of the Supplementary Information), the sets \(X\), \(Y\), \(Z\) and, in Section S1.4, \(\Wst\), \(\Fs\), \(\Ft\), \(\hat a\), \(Z_1\), \(Z_2\); the default weights; the column “Supplementary Information” of the comparison tables; the references to the statements. When the trie has the shape of Figure S7 (or S9), its nodes are drawn at the coordinates of that figure; for other weights the trie may have another shape, and it is then laid out automatically. Nothing is uploaded.</p>
+  </div></details>
+  <details class="help"><summary>Why the precondition holds for every choice of weights</summary><div>
+    <p>Algorithm 1 requires \(X\), \(Y\) and \(Z\) to be pairwise disjoint, \(Z\) to be a clique and the graph to be claw-free (locality only bounds the running time). These are properties of the graph and of the three sets, not of the weights: since the graph is fixed on this page, the precondition holds whatever weights you enter. It is nevertheless re-tested in your browser, by checking every vertex for three pairwise non-adjacent neighbours. When the weights change, the order of \(Z\) and of \(Y\) changes, hence the strings, the trie and the walks change, and the procedure is still correct by Proposition 10.</p>
+  </div></details>
+  <details class="help"><summary>Conventions for ties</summary><div>
+    <p>The paper breaks ties among equal weights arbitrarily. This page sorts \(Z\) and \(Y\) stably: vertices of equal weight keep the order \(z_1,\dots,z_5\), \(y_1,\dots,y_4\) (or \(b_1,b_2,b_3\) and \(c_1,c_2\)). Line 30 returns the first recorded triple of maximum weight. With other choices the procedure may return a different triple, of the same weight, and the exhaustive check compares weights.</p>
+  </div></details>
+  <details class="help"><summary>Why this takes linear time in general</summary><div>
+    <p>By Proposition 10, excluding the preprocessing of lines 1–4, Algorithm 1 runs in \(\OO\bigl((|X|+|Y|)(|Z|+1)+e(X,Y)\bigr)\) time: every vertex of \(Y\) appears in \(\ell+1\) lists, every walk has at most \(\ell\) positions, and every edge between \(X\) and \(Y\) causes at most one skip, because the subtrees queried by a walk are pairwise disjoint. When \(X\), \(Y\) and \(Z\) are local sets of a claw-free graph and \(Z\) is a clique, this is \(\OO(m+1)\) by Lemma 1, and the whole procedure takes \(\OO(n+m)\) time. The exhaustive check of this page, instead, enumerates all the triples of \(X\times Y\times Z\), and is only meant for small examples.</p>
+  </div></details>
+</section>
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <p>Companion website of the paper “A linear-time algorithm for the maximum-weight stable set problem in claw-free graphs with bounded stability number”, by F. Ciccarelli, F. Furini and P. Nobili. Paper: <a data-link="paper" data-empty="in preparation">paper</a> · Supplementary Information: <a data-link="si" data-empty="in preparation">PDF</a> · Repository: <a data-link="repository" data-empty="in preparation">code and Lean sources</a>.</p>
+    <p>A static site: formulas typeset with KaTeX, served from this site; the interactive checks run in your browser and nothing is uploaded. <a href="results.html">Results</a> · <a href="formalization.html">Lean formalization</a> · <a href="index.html#examples">Examples</a></p>
+  </div>
+</footer>
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/katex/contrib/auto-render.min.js"></script>
+<script src="assets/links.js"></script>
+<script src="assets/site.js"></script>
+<script src="assets/graph.js"></script>
+<script src="assets/player.js"></script>
+<script src="assets/trie-engine.js"></script>
+<script src="assets/trie.js"></script>
+</body>
+</html>

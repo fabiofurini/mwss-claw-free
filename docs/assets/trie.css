@@ -1,0 +1,127 @@
+/* Page-specific styles of trie.html (Example 2), additive to style.css. Colours: X purple (as W_T(s,t)), Y blue (as
+   F_T(t)), Z orange (as F_T(s)), walks purple, recorded vertices green, skipped vertices red (dashed), as in the SI. */
+.tr-section{padding-top:64px}
+.tr-head{margin-bottom:0}
+.tr-explorer{margin-top:30px}
+.tr-figcap{margin:0;font-size:13px;color:var(--muted);line-height:1.5}
+.tr-right{display:flex;flex-direction:column;gap:14px;min-width:0}
+.tr-pre{font-size:12.5px;line-height:1.7;color:var(--muted);border-top:1px solid var(--line);padding-top:14px;margin-top:16px}
+.tr-pre ul{list-style:none;padding:0;margin:4px 0 0}
+.tr-pre li::before{content:'✓ ';color:var(--green);font-weight:600}
+.tr-pre li.bad::before{content:'✗ ';color:var(--red)}
+.tr-wgroup{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:2px 0 4px}
+
+/* trie view */
+.tr-trie{width:100%;height:auto;overflow:visible;margin:0 auto}
+.tr-trie .t-edge{stroke:var(--edge);stroke-width:1.8;stroke-linecap:round}
+.tr-trie .t-edge.ins{stroke:var(--c-t);stroke-width:3.2}
+.tr-trie .t-edge.walk{stroke:var(--c-w);stroke-width:5.5}
+.tr-trie .t-bit{font-family:var(--mono);font-size:13px;fill:var(--muted);text-anchor:middle;dominant-baseline:central}
+.tr-trie .t-node{fill:var(--paper);stroke:var(--ink);stroke-width:1.5}
+.tr-trie .t-node.fresh{fill:var(--c-t-soft);stroke:var(--c-t);stroke-width:2.4}
+.tr-trie .t-node.cur{fill:var(--c-w);stroke:var(--c-w)}
+.tr-trie .t-node.nu{fill:var(--c-focus-soft);stroke:var(--c-focus);stroke-width:2.4}
+.tr-trie .t-leaf{fill:var(--c-t-soft);stroke:var(--c-t);stroke-width:1.6}
+.tr-trie .t-leaf.fresh{stroke-width:2.6}
+.tr-trie .t-leaf.rec{fill:var(--green-soft);stroke:var(--c-sel);stroke-width:3.6}
+.tr-trie .t-leaf.skip{fill:var(--red-soft);stroke:var(--c-conf);stroke-width:2;stroke-dasharray:5 4}
+.tr-trie .t-leaf.end{fill:var(--c-w-soft);stroke:var(--c-w);stroke-width:2.6}
+.tr-trie .t-leaflab{font-family:var(--serif);font-style:italic;font-size:19px;text-anchor:middle;dominant-baseline:central;fill:var(--ink)}
+.tr-trie tspan.sub{font-size:13px;font-style:normal}
+.tr-trie .t-str{font-family:var(--mono);font-size:14px;fill:var(--muted);text-anchor:middle}
+.tr-trie .t-list{font-family:var(--serif);font-style:italic;font-size:16px;fill:#4a4f49;dominant-baseline:central}
+.tr-trie .t-list.on{fill:var(--ink);font-weight:600}
+.tr-trie .t-list.dim{opacity:.45}
+.tr-trie tspan.hl{fill:var(--c-t);font-weight:700}
+.tr-trie tspan.rec{fill:var(--c-sel);font-weight:700}
+.tr-trie tspan.skip{fill:var(--c-conf);font-weight:400;opacity:.8}
+.tr-trie .t-level{font-family:var(--sans);font-size:13.5px;fill:var(--muted);dominant-baseline:central}
+.tr-trie .t-level.on{fill:var(--c-w);font-weight:700}
+.tr-trie .t-levelline{stroke:var(--line);stroke-width:1;stroke-dasharray:2 4}
+.tr-trie .t-levelline.on{stroke:var(--c-w);stroke-dasharray:none;opacity:.35;stroke-width:24}
+.tr-trie .t-qbox{fill:none;stroke:var(--c-w);stroke-width:1.5;stroke-dasharray:6 4;rx:8}
+.tr-trie .t-qbox.now{stroke-width:2.6;fill:rgba(110,63,147,.06)}
+.tr-trie .t-qlab{font-family:var(--sans);font-size:13px;font-weight:600;fill:var(--c-w);text-anchor:middle}
+.tr-trie .t-ghost{fill:var(--paper);stroke:var(--ink);stroke-width:1.5;stroke-dasharray:4 3}
+.tr-trie .t-ghostedge{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:4 3}
+.tr-trie .t-stop{font-family:var(--sans);font-size:13px;font-weight:600;fill:var(--c-conf);text-anchor:middle}
+.tr-trie .t-anim{animation:gvin .4s ease-out both}
+
+/* strings grid (Figure S5) */
+.tr-strings{overflow-x:auto}
+.tr-strings table{border-collapse:separate;border-spacing:3px;font-size:13px;margin:0 auto}
+.tr-strings th{font-weight:400;color:var(--muted);font-size:12px;text-align:center;padding:0 2px;line-height:1.3}
+.tr-strings th.col.on{color:var(--c-w);font-weight:700}
+.tr-strings td.bit{width:30px;height:28px;text-align:center;font-family:var(--mono);font-size:14px;border:1px solid #9b9a90;background:var(--paper);color:var(--ink);border-radius:2px}
+.tr-strings td.bit.one{background:#4a4f49;color:#fff;border-color:#4a4f49}
+.tr-strings td.bit.pending{opacity:.25}
+.tr-strings td.bit.col{box-shadow:0 0 0 2px var(--c-w)}
+.tr-strings td.rowname{padding-right:6px;text-align:right;white-space:nowrap}
+.tr-strings td.wt{padding-left:6px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tr-strings tr.x td.rowname{color:var(--c-w)}
+.tr-strings tr.y td.rowname{color:var(--c-t)}
+.tr-strings tr.sep td{height:4px;padding:0}
+.tr-strings tr.on td.rowname{font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.tr-strings tr.on td.bit{border-color:var(--c-w);border-width:2px}
+.tr-strings tr.ins td.bit{border-color:var(--c-t);border-width:2px}
+.tr-strings tr.rec td.rowname{color:var(--c-sel);font-weight:700}
+.tr-strings tr.skip td.rowname{color:var(--c-conf);text-decoration:line-through}
+.tr-strings .cap{font-size:12px;color:var(--muted);text-align:center;margin:2px 0 0}
+
+/* recorded triples */
+.tr-rec{font-size:13px;color:var(--muted);line-height:1.7;border-top:1px solid var(--line);padding-top:8px}
+.tr-rec b{color:var(--ink);font-weight:600}
+.tr-rec .r{display:inline-block;margin:0 10px 0 0;white-space:nowrap}
+.tr-rec .r.best{color:var(--green);font-weight:600}
+.tr-rec .r.new{background:var(--green-soft);border-radius:3px;padding:0 4px}
+
+/* pseudocode of Algorithm 1 */
+.tr-pseudo-box{border:1px solid var(--line);border-radius:5px;background:var(--paper)}
+.tr-pseudo-box summary{cursor:pointer;font-size:12.5px;color:var(--muted);padding:9px 12px;line-height:1.5}
+.tr-pseudo{list-style:none;margin:0;padding:4px 0 10px;font-size:13px;line-height:1.5;color:#3d433d}
+.tr-pseudo li{display:grid;grid-template-columns:30px minmax(0,1fr);padding:1px 10px 1px 0;border-left:3px solid transparent}
+.tr-pseudo li .no{font-family:var(--mono);font-size:11px;color:var(--muted);text-align:right;padding-right:8px;padding-top:2px}
+.tr-pseudo li .tx .cm{color:var(--muted);font-size:12px}
+.tr-pseudo li.head .tx{color:var(--muted)}
+.tr-pseudo li.on{background:var(--c-w-soft);border-left-color:var(--c-w)}
+.tr-pseudo li.on .no{color:var(--c-w);font-weight:700}
+.tr-pseudo .katex{font-size:1.02em}
+
+/* pairs table (Table S2, Figure S6) */
+.tr-pairs td{white-space:nowrap}
+.tr-pairs .bits{font-family:var(--mono);font-size:14px;letter-spacing:.06em}
+.tr-pairs .bits .d{text-decoration:underline;text-decoration-color:var(--muted);text-underline-offset:4px}
+.tr-pairs .bits .a{outline:1.6px solid var(--ink);outline-offset:1px;border-radius:1px}
+.tr-pairs tr.ext td{background:#f6f8f3}
+.tr-pairs tr.best td{color:var(--green);font-weight:600}
+.tr-pairs tr.adj td{color:var(--muted)}
+.tr-cmp td{font-size:14px}
+.tr-cmp td:nth-child(2),.tr-cmp td:nth-child(3){font-size:13.5px}
+.tr-cmp code{font-size:13px}
+
+.legend .sw.tr-rec{border-radius:3px;background:var(--green-soft);border:3px solid var(--c-sel)}
+.legend .sw.tr-skip{border-radius:3px;background:var(--red-soft);border:2px dashed var(--c-conf)}
+.legend .sw.tr-leaf{border-radius:3px;background:var(--c-t-soft);border:1.6px solid var(--c-t)}
+.legend .sw.tr-ghost{border:1.6px dashed var(--ink)}
+.legend .ln.tr-walk{border-top:5px solid var(--c-w)}
+.legend .sw.tr-q{border-radius:3px;border:1.6px dashed var(--c-w);background:transparent}
+
+@media(max-width:1100px){.tr-right{gap:12px}}
+@media(max-width:760px){
+.tr-section{padding-top:44px}
+.tr-strings td.bit{width:24px;height:24px;font-size:12px}
+.tr-pseudo{font-size:12px}
+.tr-pseudo li{grid-template-columns:24px minmax(0,1fr)}
+}
+.tr-strings th.rh{text-align:right;padding-right:6px}
+.tr-boxes tspan.sub{font-size:12px}
+.tr-nw{white-space:nowrap}
+/* narrow screens: the trie is scaled down to about half its size, so its small text is enlarged (the labels are
+   measured and placed when the step is drawn) */
+@media(max-width:760px){
+.tr-trie .t-bit{font-size:18px}
+.tr-trie .t-level{font-size:19px}
+.tr-trie .t-str{font-size:18px}
+.tr-trie .t-qlab,.tr-trie .t-stop{font-size:17px}
+.tr-trie .t-list{font-size:20px}
+}
