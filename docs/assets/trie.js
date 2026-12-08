@@ -720,7 +720,7 @@
       const SIv = SI13;
       const rows = [
         ['Order of \\(Z\\), with the weights (line 1)', F.order(SIv.zOrder), F.order(L.zOrder), sameJSON(SIv.zOrder, L.zOrder)],
-        ['Insertion order of \\(Y\\) (line 2)', F.order(SIv.yOrder), F.order(L.yOrder), sameJSON(SIv.yOrder, L.yOrder)],
+        ['Insertion order of \\(Y\\) (line 1)', F.order(SIv.yOrder), F.order(L.yOrder), sameJSON(SIv.yOrder, L.yOrder)],
         ...Object.keys(SIv.strings).map(v => [`\\(\\chi_{${tn(v)}}\\) (Figure S5)`, `<code>${SIv.strings[v]}</code>`, `<code>${L.strings[v]}</code>`, SIv.strings[v] === L.strings[v]]),
         ['Pairs: adjacent / not extendable / extendable', SIv.counts.join(' / '), L.counts.join(' / '), sameJSON(SIv.counts, L.counts)],
         ['Extendable pairs: \\(z_{k(x,y)}\\), weight (Table S2)', F.extendable(SIv.extendable), F.extendable(L.extendable), sameJSON(SIv.extendable, L.extendable)],
@@ -730,7 +730,7 @@
         ['Lists of the trie (Figure S7)', F.lists(SIv.lists), F.lists(L.lists), sameJSON(Object.entries(SIv.lists).sort(), Object.entries(L.lists).sort())],
         ...Object.keys(SIv.walks).map(x => [`Walk of \\(${tn(x)}\\) (Figure S8, Table S3)`, F.walk(SIv.walks[x]), L.walks[x] ? F.walk(L.walks[x]) : '–', sameJSON(SIv.walks[x], L.walks[x])]),
         ['Skips / \\(e(X,Y)\\)', SIv.skips.join(' / '), L.skips.join(' / '), sameJSON(SIv.skips, L.skips)],
-        ['Returned triple (line 30)', F.triple(SIv.result), F.triple(L.result), sameJSON(SIv.result, L.result)]
+        ['Returned triple (line 29)', F.triple(SIv.result), F.triple(L.result), sameJSON(SIv.result, L.result)]
       ];
       compareTable($('cmp13'), $('cmp13-note'), rows, isDefault);
     }
