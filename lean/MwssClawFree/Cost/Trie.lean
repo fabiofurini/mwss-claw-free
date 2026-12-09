@@ -26,18 +26,18 @@ local adjacency matrix of line `tr:adj`, built by the caller), each read of whic
 * `walkM`, `queryIfM`, `queryM`, `scanM`, `walksM` (lines `tr:R`–`tr:endwalks`): the walk of `x`
   reads `χ_x(i)` from `M`, queries the `0`-child if `χ_x(i) = 0` (the scan reads `M[x][y]` for
   each scanned `y` and stops at the first `y ≁ x`), then follows the main-path pointer or stops.
-  Recorded triples are consed to the record list `𝓡`.
-* `revM`, `argmaxM` (lines `tr:out`–`tr:end`): `𝓡` is reversed into the order of recording and
-  scanned once (`List.argmax`, which keeps the first of equally heavy triples).
+  Each recorded triple replaces the heaviest recorded triple `R` if it is strictly heavier
+  (`argmaxStepM`, line `tr:record`), so the first of equally heavy triples is kept.
+* Lines `tr:out`–`tr:end` return `R` (`none` reports that no triple exists).
 
 ## What each step charges
 
 One `step` (or `steps k`, `k ≤ 11`) for: one read of `M` (`readM`); following or testing one
 child pointer; one cons together with the write of a node; one list cell visited by a scan or a
-reversal; one iteration of the final scan of `𝓡` (`argmaxStepM`, `steps 11`: the two triple
+reversal; one update of `R` at line `tr:record` (`argmaxStepM`, `steps 11`: the two triple
 weights are recomputed, six weight reads and four additions, plus one comparison); setting `β` to
 the root at the start of a walk. Every loop (insertion levels, insertions, positions of a walk,
-scans, reversals, walks, final scan) is an explicit recursion or fold in `TimeM` that charges
+scans, reversals, walks) is an explicit recursion or fold in `TimeM` that charges
 every iteration. The weight type `W` is used only through additions and comparisons (real RAM).
 
 ## Main results
@@ -55,7 +55,7 @@ every iteration. The weight type `W` is used only through additions and comparis
 
 ## The amortization of the skips
 
-`time_walkM_le` bounds the walk of `x` from a node `β` by `5` steps per position plus the
+`time_walkM_le` bounds the walk of `x` from a node `β` by `15` steps per position plus the
 potential `|{y in the list of β : y ∼ x}|`. A query at `β` scans the list of the `0`-child
 `β0` and skips only neighbours of `x`, and the walk continues into the `1`-child `β1`; the lists of
 `β0` and `β1` are disjoint and contained in the list of `β` (`nodeList_children_le`), so the
@@ -365,9 +365,37 @@ end TrieCorrect
 
 section Walk
 
-universe u
+universe u v
 
-variable {V : Type u}
+variable {V : Type u} {W : Type v} [AddCommGroup W] [LinearOrder W]
+
+/-- Line `tr:record`: `R ← {x, ŷ, z_i}` if `R = ∅` or `w({x, ŷ, z_i}) > w(R)`. The heaviest
+recorded triple so far `R` (`none` for `R = ∅`) is replaced by the new triple `t` only if `t` is
+strictly heavier, so the earlier one is kept in case of ties (as `List.argmax`). The weights are
+recomputed, not stored: `tripleWt` of each of the two triples costs three weight reads and two
+additions, and the comparison one more step, `11` steps in all. -/
+def argmaxStepM (w : V → W) (o : Option (V × V × V)) (t : V × V × V) :
+    TimeM (Option (V × V × V)) :=
+  match o with
+  | none => step (some t)
+  | some c => steps 11 (if tripleWt w c < tripleWt w t then some t else some c)
+
+/-- The value computed by `argmaxStepM`. -/
+def bestStep (w : V → W) (o : Option (V × V × V)) (t : V × V × V) : Option (V × V × V) :=
+  (argmaxStepM w o t).ret
+
+theorem time_argmaxStepM_le (w : V → W) (o : Option (V × V × V)) (t : V × V × V) :
+    (argmaxStepM w o t).time ≤ 11 := by
+  cases o <;> simp [argmaxStepM]
+
+/-- Keeping the heaviest recorded triple along a list of triples, starting from `R = ∅`, gives
+`List.argmax`: `List.argmax` is by definition this left fold. -/
+theorem foldl_bestStep_none (w : V → W) (l : List (V × V × V)) :
+    l.foldl (bestStep w) none = l.argmax (tripleWt w) := by
+  rw [List.argmax]
+  congr 1
+  funext o t
+  cases o <;> rfl
 
 /-- Line `tr:scan`: scan the list `L` in order, skipping the vertices adjacent to `x` (one read of
 `M` per scanned vertex); return the first vertex non-adjacent to `x`, if any. -/
@@ -393,47 +421,49 @@ theorem time_scanM_le (M : V → V → Bool) (x : V) (L : List V) :
 
 /-- Lines `tr:query`–`tr:record` (when `χ_x(i) = 0`): if the `0`-child `ν` of the current node
 exists, scan its list (line `tr:scan`) and, if a vertex `ŷ` non-adjacent to `x` is reached, record
-the triple `(x, ŷ, z_i)` by consing it to the record list `R` (line `tr:record`). -/
-def queryM (M : V → V → Bool) (x z : V) (ν : Trie V) (R : List (V × V × V)) :
-    TimeM (List (V × V × V)) :=
+the triple `(x, ŷ, z_i)`: it replaces the heaviest recorded triple `R` if it is strictly heavier
+(line `tr:record`, `argmaxStepM`). -/
+def queryM (M : V → V → Bool) (w : V → W) (x z : V) (ν : Trie V) (R : Option (V × V × V)) :
+    TimeM (Option (V × V × V)) :=
   match ν with
   | .empty => step R                      -- the current node has no `0`-child
   | .node L _ _ => do
     let o ← scanM M x L                   -- tr:scan
     match o with
     | none => step R                      -- no vertex reached
-    | some yh => step ((x, yh, z) :: R)   -- record `{x, ŷ, z_i}` (tr:record)
+    | some yh => argmaxStepM w R (x, yh, z)   -- record `{x, ŷ, z_i}` (tr:record)
 
 /-- Line `tr:query`: if `χ_x(i) = b` is `0`, query the `0`-child of the current node `u`
 (`queryM`); otherwise do nothing. -/
-def queryIfM (M : V → V → Bool) (x z : V) (b : Bool) (u : Trie V) (R : List (V × V × V)) :
-    TimeM (List (V × V × V)) :=
-  if b then pure R else queryM M x z (u.child false) R
+def queryIfM (M : V → V → Bool) (w : V → W) (x z : V) (b : Bool) (u : Trie V)
+    (R : Option (V × V × V)) : TimeM (Option (V × V × V)) :=
+  if b then pure R else queryM M w x z (u.child false) R
 
 /-- The walk of `x` (lines `tr:start`–`tr:stop`), at the current node `u` (the walk starts at the
 root, line `tr:start`), over the remaining vertices `z_i, z_{i+1}, …` of `Z` (the loop of line
-`tr:pos`), consing the recorded triples to `R`. At each position: read `χ_x(i)` from the matrix;
+`tr:pos`), keeping in `R` the heaviest recorded triple. At each position: read `χ_x(i)` from the matrix;
 if it is `0`, query the `0`-child (lines `tr:query`–`tr:record`); then follow the pointer to the
 main-path child (the child with bit `≠ χ_x(i)`, line `tr:test`), and move to it (line `tr:move`)
 or stop if it is `empty` (line `tr:stop`). -/
-def walkM (M : V → V → Bool) (x : V) : Trie V → List V → List (V × V × V) →
-    TimeM (List (V × V × V))
+def walkM (M : V → V → Bool) (w : V → W) (x : V) : Trie V → List V → Option (V × V × V) →
+    TimeM (Option (V × V × V))
   | _, [], R => pure R
   | u, z :: rest, R => do
     let b ← readM M x z                                          -- `χ_x(i)` (tr:query)
-    let R' ← queryIfM M x z b.down u R                           -- tr:query–tr:record
+    let R' ← queryIfM M w x z b.down u R                           -- tr:query–tr:record
     let c ← step (u.child (!b.down))                             -- main-path child (tr:test)
     match c with
     | .empty => pure R'                                          -- stop (tr:stop)
-    | .node L c0 c1 => walkM M x (.node L c0 c1) rest R'         -- move (tr:move)
+    | .node L c0 c1 => walkM M w x (.node L c0 c1) rest R'         -- move (tr:move)
 
-/-- Lines `tr:R`–`tr:endwalks`: `𝓡 ← ∅` (line `tr:R`), then the walk of every `x ∈ X` (line
-`tr:walk`), in the order of `xs`, from the root `t`. The record list is built by consing, so it
-is returned in reverse order of recording. -/
-def walksM (M : V → V → Bool) (xs zs : List V) (t : Trie V) : TimeM (List (V × V × V)) :=
+/-- Lines `tr:R`–`tr:endwalks`: `R ← ∅` (line `tr:R`), then the walk of every `x ∈ X` (line
+`tr:walk`), in the order of `xs`, from the root `t`. The result is the heaviest recorded triple
+`R`, the first one in order of recording in case of ties (`none` if nothing is recorded). -/
+def walksM (M : V → V → Bool) (w : V → W) (xs zs : List V) (t : Trie V) :
+    TimeM (Option (V × V × V)) :=
   xs.foldlM (fun R x => do
     let β ← step t              -- `β ←` the root (tr:start)
-    walkM M x β zs R) []
+    walkM M w x β zs R) none
 
 end Walk
 
@@ -441,9 +471,10 @@ end Walk
 
 section WalkCorrect
 
-universe u
+universe u v
 
-variable {V : Type u} {G : SimpleGraph V} [DecidableRel G.Adj]
+variable {V : Type u} {W : Type v} [AddCommGroup W] [LinearOrder W]
+  {G : SimpleGraph V} [DecidableRel G.Adj]
 
 theorem Trie.get_append_singleton (t : Trie V) (β : List Bool) (b : Bool) :
     t.get (β ++ [b]) = ((t.sub β).child b).get [] := by
@@ -458,11 +489,11 @@ theorem find?_congr' {α : Type*} {p q : α → Bool} :
 
 /-- One query of the concrete walk (lines `tr:query`–`tr:record`) records what `trieQuery`
 records. -/
-theorem ret_query (M : V → V → Bool) (x z : V) (t0 : Trie V)
+theorem ret_query (M : V → V → Bool) (w : V → W) (x z : V) (t0 : Trie V)
     (hT : ∀ γ L, t0.get γ = some L → ∀ y ∈ L, M x y = decide (G.Adj x y))
-    (hxz : M x z = decide (G.Adj x z)) (i : ℕ) (β : List Bool) (R : List (V × V × V)) :
-    (queryIfM M x z (M x z) (t0.sub β) R).ret =
-      ((trieQuery G t0.get x i β z).map fun r => (x, r.2.1, r.2.2)).reverse ++ R := by
+    (hxz : M x z = decide (G.Adj x z)) (i : ℕ) (β : List Bool) (R : Option (V × V × V)) :
+    (queryIfM M w x z (M x z) (t0.sub β) R).ret =
+      ((trieQuery G t0.get x i β z).map fun r => (x, r.2.1, r.2.2)).foldl (bestStep w) R := by
   rw [hxz, queryIfM]
   by_cases hadj : G.Adj x z
   · simp [hadj, trieQuery]
@@ -476,27 +507,27 @@ theorem ret_query (M : V → V → Bool) (x z : V) (t0 : Trie V)
       have hf : L.find? (fun y => !M x y) = L.find? (fun y => !decide (G.Adj x y)) :=
         find?_congr' fun y hy => by rw [hT _ L hL y hy]
       simp only [queryM, ret_bind, ret_scanM, hf, Trie.get_node_nil]
-      cases L.find? (fun y => !decide (G.Adj x y)) <;> simp
+      cases L.find? (fun y => !decide (G.Adj x y)) <;> simp [bestStep]
 
 /-- **The concrete walk of `x` performs the walk of Algorithm 1**: started at the node `β` (the
-subtrie `t0.sub β`) over the remaining vertices of `Z`, it conses to `R` the triples `(x, ŷ, z_i)`
-of the entries `(i, ŷ, z_i)` recorded by `trieWalk` on the abstract trie `t0.get`, in reverse
-order. -/
-theorem ret_walkM (M : V → V → Bool) (x : V) (t0 : Trie V)
+subtrie `t0.sub β`) over the remaining vertices of `Z`, it records, one after the other, the
+triples `(x, ŷ, z_i)` of the entries `(i, ŷ, z_i)` recorded by `trieWalk` on the abstract trie
+`t0.get`, keeping in `R` the heaviest one. -/
+theorem ret_walkM (M : V → V → Bool) (w : V → W) (x : V) (t0 : Trie V)
     (hT : ∀ γ L, t0.get γ = some L → ∀ y ∈ L, M x y = decide (G.Adj x y)) (rest : List V)
     (hrest : ∀ z ∈ rest, M x z = decide (G.Adj x z)) (i : ℕ) (β : List Bool)
-    (R : List (V × V × V)) :
-    (walkM M x (t0.sub β) rest R).ret =
-      ((trieWalk G t0.get x i β rest).map fun r => (x, r.2.1, r.2.2)).reverse ++ R := by
+    (R : Option (V × V × V)) :
+    (walkM M w x (t0.sub β) rest R).ret =
+      ((trieWalk G t0.get x i β rest).map fun r => (x, r.2.1, r.2.2)).foldl (bestStep w) R := by
   induction rest generalizing i β R with
   | nil => simp [walkM, trieWalk]
   | cons z rest ih =>
     have hxz := hrest z (by simp)
     have hrest' : ∀ z ∈ rest, M x z = decide (G.Adj x z) :=
       fun z' hz' => hrest z' (List.mem_cons_of_mem _ hz')
-    have hq := ret_query M x z t0 hT hxz i β R
+    have hq := ret_query M w x z t0 hT hxz i β R
     simp only [walkM, trieWalk, ret_bind, ret_readM, ret_step] at hq ⊢
-    rw [List.map_append, List.reverse_append, List.append_assoc, ← hq, ← hxz,
+    rw [List.map_append, List.foldl_append, ← hq, ← hxz,
       Trie.get_append_singleton]
     cases hc : (t0.sub β).child (!M x z) with
     | empty => simp
@@ -512,9 +543,9 @@ end WalkCorrect
 
 section WalkTime
 
-universe u
+universe u v
 
-variable {V : Type u}
+variable {V : Type u} {W : Type v} [AddCommGroup W] [LinearOrder W]
 
 /-- If two Boolean predicates `p`, `q` are disjoint and both imply `r`, the elements of a list
 satisfying `p` and those satisfying `q` are together at most those satisfying `r`. -/
@@ -573,14 +604,15 @@ theorem nodeList_child_le (str : V → List Bool) (ys : List V) (β : List Bool)
 theorem nodeList_nil (str : V → List Bool) (ys : List V) : CTrie.nodeList str ys [] = ys := by
   simp [CTrie.nodeList]
 
-/-- The cost of a query at the node `β` (lines `tr:query`–`tr:record`): at most three steps plus
-one step per skipped vertex, and the skipped vertices are vertices of the list of the `0`-child
-`β ++ [0]` adjacent to `x`. -/
-theorem time_queryM_le (M : V → V → Bool) (x z : V) (str : V → List Bool) (ys : List V)
+/-- The cost of a query at the node `β` (lines `tr:query`–`tr:record`): at most thirteen steps
+plus one step per skipped vertex, and the skipped vertices are vertices of the list of the
+`0`-child `β ++ [0]` adjacent to `x`. -/
+theorem time_queryM_le (M : V → V → Bool) (w : V → W) (x z : V) (str : V → List Bool)
+    (ys : List V)
     (t0 : Trie V) (hT : ∀ γ L, t0.get γ = some L → L = CTrie.nodeList str ys γ) (β : List Bool)
-    (R : List (V × V × V)) :
-    (queryM M x z ((t0.sub β).child false) R).time ≤
-      ((CTrie.nodeList str ys (β ++ [false])).filter fun y => M x y).length + 3 := by
+    (R : Option (V × V × V)) :
+    (queryM M w x z ((t0.sub β).child false) R).time ≤
+      ((CTrie.nodeList str ys (β ++ [false])).filter fun y => M x y).length + 13 := by
   cases hν : (t0.sub β).child false with
   | empty => simp [queryM]
   | node L c0 c1 =>
@@ -589,20 +621,24 @@ theorem time_queryM_le (M : V → V → Bool) (x z : V) (str : V → List Bool) 
     have hs := time_scanM_le M x L
     subst hL
     simp only [queryM, time_bind]
-    split <;> simp <;> omega
+    split
+    · simp; omega
+    · rename_i yh _
+      have := time_argmaxStepM_le w R (x, yh, z)
+      simp; omega
 
 /-- **Amortized cost of a walk.** Let `t0` be a concrete trie whose lists are those of the
 abstract trie of the strings `str y`, `y ∈ ys` (`hT`). The walk of `x` started at the node `β`
-over `rest` costs at most `5` steps per position plus the number of vertices of the list of `β`
+over `rest` costs at most `15` steps per position plus the number of vertices of the list of `β`
 adjacent to `x`. The second term is a potential: a query at `β` (when `χ_x(i) = 0`) scans the
 list of the `0`-child `β ++ [0]` and skips only vertices adjacent to `x`, while the walk continues
 into the `1`-child `β ++ [1]`, whose list is disjoint from that of the `0`-child
 (`nodeList_children_le`); so every vertex adjacent to `x` is skipped at most once. -/
-theorem time_walkM_le (M : V → V → Bool) (x : V) (str : V → List Bool) (ys : List V)
-    (t0 : Trie V) (hT : ∀ γ L, t0.get γ = some L → L = CTrie.nodeList str ys γ)
-    (rest : List V) (β : List Bool) (R : List (V × V × V)) :
-    (walkM M x (t0.sub β) rest R).time ≤
-      5 * rest.length + ((CTrie.nodeList str ys β).filter fun y => M x y).length := by
+theorem time_walkM_le (M : V → V → Bool) (w : V → W) (x : V) (str : V → List Bool)
+    (ys : List V) (t0 : Trie V) (hT : ∀ γ L, t0.get γ = some L → L = CTrie.nodeList str ys γ)
+    (rest : List V) (β : List Bool) (R : Option (V × V × V)) :
+    (walkM M w x (t0.sub β) rest R).time ≤
+      15 * rest.length + ((CTrie.nodeList str ys β).filter fun y => M x y).length := by
   induction rest generalizing β R with
   | nil => simp [walkM]
   | cons z rest ih =>
@@ -621,38 +657,17 @@ theorem time_walkM_le (M : V → V → Bool) (x : V) (str : V → List Bool) (ys
         simp only
         omega
     | false =>
-      have hq := time_queryM_le M x z str ys t0 hT β R
+      have hq := time_queryM_le M w x z str ys t0 hT β R
       simp only [queryIfM, Bool.false_eq_true, if_false, Bool.not_false]
       cases hc : (t0.sub β).child true with
       | empty => simp; omega
       | node L c0 c1 =>
         have hsub : t0.sub (β ++ [true]) = .node L c0 c1 := by
           rw [Trie.sub_append_singleton, hc]
-        have := ih (β ++ [true]) (queryM M x z ((t0.sub β).child false) R).ret
+        have := ih (β ++ [true]) (queryM M w x z ((t0.sub β).child false) R).ret
         rw [hsub] at this
         simp only
         omega
-
-/-- At most one record per position: the walk conses at most `|rest|` triples to `R`. -/
-theorem length_walkM_le (M : V → V → Bool) (x : V) (u : Trie V) (rest : List V)
-    (R : List (V × V × V)) : (walkM M x u rest R).ret.length ≤ R.length + rest.length := by
-  induction rest generalizing u R with
-  | nil => simp [walkM]
-  | cons z rest ih =>
-    have hq : ∀ b, (queryIfM M x z b u R).ret.length ≤ R.length + 1 := by
-      intro b
-      unfold queryIfM
-      split
-      · simp
-      · unfold queryM
-        split
-        · simp
-        · simp only [ret_bind]; split <;> simp
-    simp only [walkM, ret_bind, ret_readM, ret_step, List.length_cons]
-    split
-    · have := hq (M x z); simp only [ret_pure]; omega
-    · rename_i L c0 c1 _
-      have := hq (M x z); have := ih (.node L c0 c1) (queryIfM M x z (M x z) u R).ret; omega
 
 /-- **The disjointness argument of the paper** (proof of Proposition 10, running time), stated on
 the abstract trie: for a fixed `x`, if `χ_x(i) = 0`, then the list queried at position `i` (the
@@ -686,47 +701,19 @@ universe u v
 
 variable {V : Type u} {W : Type v} [AddCommGroup W] [LinearOrder W]
 
-/-- One iteration of the scan of `𝓡` of line `tr:best`: compare the weight of the new triple `t`
-with that of the best triple so far, keeping the earlier one in case of ties (as `List.argmax`).
-The weights are recomputed, not stored: `tripleWt` of each of the two triples costs three weight
-reads and two additions, and the comparison one more step, `11` steps in all. -/
-def argmaxStepM (w : V → W) (o : Option (V × V × V)) (t : V × V × V) :
-    TimeM (Option (V × V × V)) :=
-  match o with
-  | none => step (some t)
-  | some c => steps 11 (if tripleWt w c < tripleWt w t then some t else some c)
-
-/-- Lines `tr:out`–`tr:end`: report that no triple exists if `𝓡 = ∅` (the result `none`), and
-otherwise return a triple of maximum weight in `𝓡`, by one scan of the list `𝓡`. -/
-def argmaxM (w : V → W) (l : List (V × V × V)) : TimeM (Option (V × V × V)) :=
-  l.foldlM (argmaxStepM w) none
-
-theorem ret_argmaxM (w : V → W) (l : List (V × V × V)) :
-    (argmaxM w l).ret = l.argmax (tripleWt w) := by
-  rw [argmaxM, ret_foldlM, List.argmax]
-  congr 1
-  funext o t
-  cases o <;> rfl
-
-theorem time_argmaxM_le (w : V → W) (l : List (V × V × V)) :
-    (argmaxM w l).time ≤ 11 * l.length := by
-  refine time_foldlM_le _ _ _ _ fun o t _ => ?_
-  cases o <;> simp [argmaxStepM]
-
 /-- **Algorithm 1** (`alg:trie`) in `TimeM`, excluding the sorting of lines `tr:sortZ`–`tr:sortY`
 (the lists `ys`, `zs` are inputs, sorted by the caller) and the preparation of the adjacency tests
 of line `tr:adj` (the matrix `M` is an input):
 * lines `tr:strings` (for `Y`) and `tr:root`–`tr:lists`: `buildM`, then `revAllM` puts every
   node list in insertion order;
-* lines `tr:R`–`tr:endwalks`: `walksM` (the strings `χ_x` are read from `M` during the walks);
-* lines `tr:out`–`tr:end`: `revM` puts `𝓡` in the order of recording, and `argmaxM` scans it. -/
+* lines `tr:R`–`tr:endwalks`: `walksM` (the strings `χ_x` are read from `M` during the walks),
+  which keeps the heaviest recorded triple `R`;
+* lines `tr:out`–`tr:end`: return `R` (`none` reports that no triple exists). -/
 def complementaryTrieM (M : V → V → Bool) (w : V → W) (xs ys zs : List V) :
     TimeM (Option (V × V × V)) := do
   let t ← buildM M ys zs          -- lines tr:strings (for Y), tr:root–tr:lists
   let t ← revAllM t               -- every node list in insertion order
-  let rs ← walksM M xs zs t       -- lines tr:R–tr:endwalks
-  let rs ← revM rs []             -- 𝓡 in the order of recording
-  argmaxM w rs                    -- lines tr:out–tr:end
+  walksM M w xs zs t              -- lines tr:R–tr:end
 
 /-- If the iteration on `d` of a monadic left fold costs at most `g d`, the fold costs at most
 `∑ g d`. -/
@@ -755,32 +742,20 @@ theorem CTrie.eq_nodeList_of_build {str : V → List Bool} {ys : List V} {γ : L
   split_ifs at h
   exact (Option.some.inj h).symm
 
-theorem ret_walksM {G : SimpleGraph V} [DecidableRel G.Adj] (M : V → V → Bool) (t0 : Trie V)
-    (zs : List V) :
+theorem ret_walksM {G : SimpleGraph V} [DecidableRel G.Adj] (M : V → V → Bool) (w : V → W)
+    (t0 : Trie V) (zs : List V) :
     ∀ (xs : List V), (∀ x ∈ xs, ∀ z ∈ zs, M x z = decide (G.Adj x z)) →
       (∀ x ∈ xs, ∀ γ L, t0.get γ = some L → ∀ y ∈ L, M x y = decide (G.Adj x y)) →
-      ∀ acc, (xs.foldl (fun r x => (walkM M x t0 zs r).ret) acc) =
-        (trieRecords G t0.get xs zs).reverse ++ acc
+      ∀ acc, (xs.foldl (fun r x => (walkM M w x t0 zs r).ret) acc) =
+        (trieRecords G t0.get xs zs).foldl (bestStep w) acc
   | [], _, _, acc => by simp [trieRecords]
   | x :: xs, h1, h2, acc => by
-    rw [List.foldl_cons, ret_walksM M t0 zs xs (fun x hx => h1 x (List.mem_cons_of_mem _ hx))
+    rw [List.foldl_cons, ret_walksM M w t0 zs xs (fun x hx => h1 x (List.mem_cons_of_mem _ hx))
       (fun x hx => h2 x (List.mem_cons_of_mem _ hx))]
-    have := ret_walkM (G := G) M x t0 (h2 x (by simp)) zs (h1 x (by simp)) 0 [] acc
+    have := ret_walkM (G := G) M w x t0 (h2 x (by simp)) zs (h1 x (by simp)) 0 [] acc
     simp only [Trie.sub] at this
     rw [this]
-    simp [trieRecords, List.flatMap_cons]
-
-theorem length_foldl_walkM_le (M : V → V → Bool) (t0 : Trie V) (zs : List V) :
-    ∀ (xs : List V) (acc : List (V × V × V)),
-      (xs.foldl (fun r x => (walkM M x t0 zs r).ret) acc).length ≤
-        acc.length + xs.length * zs.length
-  | [], acc => by simp
-  | x :: xs, acc => by
-    rw [List.foldl_cons]
-    have h1 := length_foldl_walkM_le M t0 zs xs (walkM M x t0 zs acc).ret
-    have h2 := length_walkM_le M x t0 zs acc
-    simp only [List.length_cons]
-    nlinarith
+    simp [trieRecords, List.flatMap_cons, List.foldl_append]
 
 variable {G : SimpleGraph V} [DecidableRel G.Adj]
 
@@ -792,10 +767,10 @@ theorem ret_complementaryTrieM {M : V → V → Bool} {U : Set V}
     (hxs : ∀ v ∈ xs, v ∈ U) (hys : ∀ v ∈ ys, v ∈ U) (hzs : ∀ v ∈ zs, v ∈ U) (w : V → W) :
     (complementaryTrieM M w xs ys zs).ret = complementaryTrie G w xs ys zs := by
   have hget := get_builtTrie (G := G) hM hys hzs
-  simp only [complementaryTrieM, ret_bind, ret_revAllM, ret_revM, ret_argmaxM, walksM, ret_foldlM,
-    ret_step]
-  rw [ret_walksM (G := G) M _ zs xs (fun x hx z hz => hM x (hxs x hx) z (hzs z hz)) ?_ [], hget]
-  · simp [complementaryTrie]
+  simp only [complementaryTrieM, ret_bind, ret_revAllM, walksM, ret_foldlM, ret_step]
+  rw [ret_walksM (G := G) M w _ zs xs (fun x hx z hz => hM x (hxs x hx) z (hzs z hz)) ?_ none,
+    hget]
+  · simp [complementaryTrie, foldl_bestStep_none]
   · intro x hx γ L hL y hy
     rw [hget] at hL
     have := CTrie.eq_nodeList_of_build hL
@@ -825,15 +800,15 @@ theorem time_complementaryTrieM {M : V → V → Bool} {U : Set V}
     have := sz_foldl_ins_le str zs.length (fun y => by simp [hstr]) ys Trie.root
     simpa [Trie.root, Trie.sz] using this
   -- the walks
-  have hw : (walksM M xs zs t0).time ≤
-      (xs.map fun x => (5 * zs.length + 1) + (ys.filter fun y => M x y).length).sum := by
+  have hw : (walksM M w xs zs t0).time ≤
+      (xs.map fun x => (15 * zs.length + 1) + (ys.filter fun y => M x y).length).sum := by
     refine time_foldlM_le_sum _ _ _ _ fun r x _ => ?_
-    have := time_walkM_le M x str ys t0 hT zs [] r
+    have := time_walkM_le M w x str ys t0 hT zs [] r
     simp only [Trie.sub, nodeList_nil] at this
     simp only [time_bind, time_step, ret_step]
     omega
-  have hsum : (xs.map fun x => (5 * zs.length + 1) + (ys.filter fun y => M x y).length).sum =
-      (5 * zs.length + 1) * xs.length +
+  have hsum : (xs.map fun x => (15 * zs.length + 1) + (ys.filter fun y => M x y).length).sum =
+      (15 * zs.length + 1) * xs.length +
         (xs.flatMap fun x => ys.filter fun y => G.Adj x y).length := by
     rw [List.sum_map_add, List.length_flatMap, List.map_const', List.sum_replicate, smul_eq_mul]
     congr 1
@@ -842,13 +817,7 @@ theorem time_complementaryTrieM {M : V → V → Bool} {U : Set V}
       refine List.map_congr_left fun x hx => ?_
       congr 1
       exact List.filter_congr fun y hy => hM x (hxs x hx) y (hys y hy)
-  -- the records
-  have hR : (walksM M xs zs t0).ret.length ≤ xs.length * zs.length := by
-    have := length_foldl_walkM_le M t0 zs xs []
-    simpa [walksM, ret_foldlM, ret_bind, ret_step] using this
-  have ha := time_argmaxM_le w ((walksM M xs zs t0).ret.reverse ++ [])
-  simp only [List.length_append, List.length_reverse, List.length_nil, add_zero] at ha
-  simp only [complementaryTrieM, time_bind, time_revAllM, time_revM, ret_revAllM, ret_revM]
+  simp only [complementaryTrieM, time_bind, time_revAllM, ret_revAllM]
   rw [← ht0]
   nlinarith
 

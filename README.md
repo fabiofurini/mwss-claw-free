@@ -63,10 +63,10 @@ axioms `propext`, `Classical.choice` and `Quot.sound`. There is no `sorry`, `adm
 | Lemma 3, time O(n + m) | [`lemma3_time_optPairM`](lean/MwssClawFree/Cost/PairAndCandidates.lean#L203) | none |
 | Lemma 5 (structure of the partition) | [`lemma5_structure`](lean/MwssClawFree/Partition.lean#L107) | none |
 | Proposition 7 (four candidate triples) | [`prop7_completeness`](lean/MwssClawFree/Candidates.lean#L300) | none |
-| Lemma 8 (prefix complementarity) | [`lemma8_prefix`](lean/MwssClawFree/ComplementaryTrie.lean#L269) | none |
-| Lemma 9 (walks in the trie) | [`lemma9_walk`](lean/MwssClawFree/ComplementaryTrie.lean#L724) | none |
-| Proposition 10 (Algorithm 1), correctness | [`prop10_trie`](lean/MwssClawFree/ComplementaryTrie.lean#L851) | none |
-| Proposition 10, time | [`time_complementaryTrieM`](lean/MwssClawFree/Cost/Trie.lean#L810), [`time_complementaryTrieM_linear`](lean/MwssClawFree/Cost/Trie.lean#L860) | none |
+| Lemma 8 (prefix complementarity) | [`lemma8_prefix`](lean/MwssClawFree/ComplementaryTrie.lean#L271) | none |
+| Lemma 9 (walks in the trie) | [`lemma9_walk`](lean/MwssClawFree/ComplementaryTrie.lean#L728) | none |
+| Proposition 10 (Algorithm 1), correctness | [`prop10_trie`](lean/MwssClawFree/ComplementaryTrie.lean#L855) | none |
+| Proposition 10, time | [`time_complementaryTrieM`](lean/MwssClawFree/Cost/Trie.lean#L785), [`time_complementaryTrieM_linear`](lean/MwssClawFree/Cost/Trie.lean#L829) | none |
 | Theorem 11 (Algorithm 2), correctness | [`thm11_maxStableTriple`](lean/MwssClawFree/MaxStableTriple.lean#L252) | none |
 | Theorem 11, time O(n + m) | [`thm11_maxStableTripleM`](lean/MwssClawFree/Cost/MaxStableTriple.lean#L477) | none |
 | Proposition 12 (Nobili and Sassano 2017) | result of the literature: hypothesis [`NS17Spec`](lean/MwssClawFree/Cost/Components.lean#L443) | NS17, Theorem 2.1 |

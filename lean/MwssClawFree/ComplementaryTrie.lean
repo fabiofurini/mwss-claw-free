@@ -47,7 +47,9 @@ literally (add the missing prefixes of `χ_y`, append `y` to the list of every p
 the paper: the nodes are the root and the prefixes of the strings `χ_y`, and the list of a node
 `β` is the sublist of `ys` of the vertices `y` with `β` a prefix of `χ_y`. What is abstracted is
 only the pointer structure (children pointers, constant-time child access), which matters only
-for the running time. The record set `𝓡` is a list, and line `tr:best` is `List.argmax`.
+for the running time. The heaviest recorded triple `R` of lines `tr:R`, `tr:record` and `tr:best`
+is `List.argmax` of the list of the recorded triples, in order of recording: `List.argmax` is by
+definition the left fold that replaces the current triple only by a strictly heavier one.
 The sorting of lines `tr:sortZ`–`tr:sortY` is the responsibility of the caller (the lists `zs`,
 `ys` are inputs); `complementaryTrieFinset` is a wrapper that sorts the three finsets itself
 (using a linear order on `V` to enumerate them).
@@ -476,8 +478,8 @@ def trieWalk (T : CTrie V) (x : V) : ℕ → List Bool → List V → List (ℕ 
       | some _ => trieWalk T x (i + 1) (β ++ [!decide (G.Adj x z)]) rest   -- move (tr:move)
       | none => []                                        -- stop (tr:stop)
 
-/-- The record list `𝓡` after lines `tr:R`–`tr:endwalks`: the triples `(x, ŷ, z_i)` recorded by
-the walks of all `x ∈ X` (enumerated by `xs`). -/
+/-- The triples `(x, ŷ, z_i)` recorded at line `tr:record` by the walks of all `x ∈ X`
+(enumerated by `xs`), in order of recording. -/
 def trieRecords (T : CTrie V) (xs zs : List V) : List (V × V × V) :=
   xs.flatMap fun x => (trieWalk G T x 0 [] zs).map fun r => (x, r.2.1, r.2.2)
 
@@ -488,8 +490,10 @@ def tripleWt (w : V → R) (t : V × V × V) : R := w t.1 + w t.2.1 + w t.2.2
 `zs` is `Z` indexed by non-increasing weight (line `tr:sortZ`), `ys` is `Y` sorted by
 non-increasing weight (line `tr:sortY`), and `xs` enumerates `X`. The strings are `adjString G zs`
 (line `tr:strings`), the trie is `CTrie.build` (lines `tr:root`–`tr:lists`), the walks give
-`trieRecords` (lines `tr:R`–`tr:endwalks`), and the result is `none` (no `(X,Y,Z)`-triple,
-line `tr:none`) if `𝓡 = ∅`, and a triple of maximum weight in `𝓡` otherwise (line `tr:best`). -/
+`trieRecords` (lines `tr:walk`–`tr:endwalks`), and the result `R` is the heaviest recorded
+triple, kept by the left fold `List.argmax` (lines `tr:R`, `tr:record`): `none` (no
+`(X,Y,Z)`-triple, line `tr:none`) if no triple is recorded, and the first recorded triple of
+maximum weight otherwise (line `tr:best`). -/
 def complementaryTrie (w : V → R) (xs ys zs : List V) : Option (V × V × V) :=
   (trieRecords G (CTrie.build (adjString G zs) ys) xs zs).argmax (tripleWt w)
 
