@@ -134,7 +134,7 @@
       <p class="demo-note">The sets \(\Wst=\{a_1,a_2\}\), \(\Fs=\{b_1,b_2,b_3\}\), \(\Ft=\{c_1,c_2\}\), the vertex \(\hat a=a_1\) and the cliques \(Z_1\), \(Z_2\) are those of the Supplementary Information, computed from the optimal pair \(T=\{s,t\}\) of the paper’s weights; they are kept fixed here (with edited weights the optimal pair may change, which is the subject of <a class="inline-link" href="stable-triple.html">Example 1</a>). Everything else is computed in your browser: the two calls of Algorithm 1, and \(C_4\), compared with the enumeration of \(\Wst\times\Fs\times\Ft\).</p>
     </div>
     <div class="visual">
-      <div class="vis-top"><span>Algorithm 2, lines 14–19 · two calls of Algorithm 1</span><span class="live-tag">recomputed in your browser</span></div>
+      <div class="vis-top"><span>Algorithm 2, lines 13–18 · two calls of Algorithm 1</span><span class="live-tag">recomputed in your browser</span></div>
       <div id="controls14"></div>
       <div class="stage">
         <div class="figure">
@@ -171,10 +171,10 @@
     <p>Algorithm 1 requires \(X\), \(Y\) and \(Z\) to be pairwise disjoint, \(Z\) to be a clique and the graph to be claw-free (locality only bounds the running time). These are properties of the graph and of the three sets, not of the weights: since the graph is fixed on this page, the precondition holds whatever weights you enter. It is nevertheless re-tested in your browser, by checking every vertex for three pairwise non-adjacent neighbours. When the weights change, the order of \(Z\) and of \(Y\) changes, hence the strings, the trie and the walks change, and the procedure is still correct by Proposition 10.</p>
   </div></details>
   <details class="help"><summary>Conventions for ties</summary><div>
-    <p>The paper breaks ties among equal weights arbitrarily. This page sorts \(Z\) and \(Y\) stably: vertices of equal weight keep the order \(z_1,\dots,z_5\), \(y_1,\dots,y_4\) (or \(b_1,b_2,b_3\) and \(c_1,c_2\)). Line 29 returns the first recorded triple of maximum weight. With other choices the procedure may return a different triple, of the same weight, and the exhaustive check compares weights.</p>
+    <p>The paper breaks ties among equal weights arbitrarily. This page sorts \(Z\) and \(Y\) stably: vertices of equal weight keep the order \(z_1,\dots,z_5\), \(y_1,\dots,y_4\) (or \(b_1,b_2,b_3\) and \(c_1,c_2\)). Line 28 returns the first recorded triple of maximum weight. With other choices the procedure may return a different triple, of the same weight, and the exhaustive check compares weights.</p>
   </div></details>
   <details class="help"><summary>Why this takes linear time in general</summary><div>
-    <p>By the proof of Proposition 10, excluding the preprocessing of lines 1–3, Algorithm 1 runs in \(\OO\bigl((|X|+|Y|)(|Z|+1)+e(X,Y)\bigr)\) time: every vertex of \(Y\) appears in \(\ell+1\) lists, every walk has at most \(\ell\) positions, and every edge between \(X\) and \(Y\) causes at most one skip, because the subtrees queried by a walk are pairwise disjoint. When \(X\), \(Y\) and \(Z\) are local sets of a claw-free graph and \(Z\) is a clique, this is \(\OO(m+1)\) by Lemma 1, and the whole procedure takes \(\OO(n+m)\) time. The exhaustive check of this page, instead, enumerates all the triples of \(X\times Y\times Z\), and is only meant for small examples.</p>
+    <p>By the proof of Proposition 10, excluding the preprocessing of lines 1–2, Algorithm 1 runs in \(\OO\bigl((|X|+|Y|)(|Z|+1)+e(X,Y)\bigr)\) time: every vertex of \(Y\) appears in \(\ell+1\) lists, every walk has at most \(\ell\) positions, and every edge between \(X\) and \(Y\) causes at most one skip, because the subtrees queried by a walk are pairwise disjoint. When \(X\), \(Y\) and \(Z\) are local sets of a claw-free graph and \(Z\) is a clique, this is \(\OO(m+1)\) by Lemma 1, and the whole procedure takes \(\OO(n+m)\) time. The exhaustive check of this page, instead, enumerates all the triples of \(X\times Y\times Z\), and is only meant for small examples.</p>
   </div></details>
 </section>
 </main>
