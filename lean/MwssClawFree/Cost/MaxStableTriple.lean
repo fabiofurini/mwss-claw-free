@@ -9,7 +9,7 @@ functions of `MwssClawFree.MaxStableTriple`, in the cost model of `MwssClawFree.
 
 * Lines `mt:c4`–`mt:endstep2` of **Algorithm 2** (the candidate `C_4`): `cand4TrieM` runs the
   preparation `c4PrepM` (`W_T(s,t)`, `â`, `F_T(s)`, sorted `F_T(t)`, sorted `Z_1`, `Z_2`), the
-  list `U = W_T(s,t) ++ F_T(s) ++ F_T(t)`, the local adjacency matrix of `G[U]` (Section 2.2,
+  list `U = W_T(s,t) ++ F_T(s) ++ F_T(t)`, the local adjacency matrix of `G[U]` (realizing the constant-time adjacency tests of Section 2.1,
   `localMatrixM`), the two calls `ComplementaryTrie(W_T(s,t), F_T(t), Z_j)` of line `mt:calls`
   (Algorithm 1 in `TimeM`, `complementaryTrieM`), the sets of the returned triples and the heavier
   one. `ret_cand4TrieM`: its value is exactly `cand4Trie G w I.vs s t`; `time_cand4TrieM_le`: on a
@@ -238,8 +238,8 @@ variable {R : Type} [AddCommGroup R] [LinearOrder R]
 
 /-- Lines `mt:calls`–`mt:c4get` of **Algorithm 2**, given the lists `W = W_T(s,t)`,
 `Fs = F_T(s)`, `Ft = F_T(t)` (sorted), `Z₁`, `Z₂` (sorted) computed by `c4PrepM`: the list
-`U = W ++ Fs ++ Ft` (two list copies), the local adjacency matrix of `G[U]` (line `tr:adj` of
-Algorithm 1, Section 2.2), the two calls `ComplementaryTrie(W, Ft, Z_j)` of line `mt:calls`
+`U = W ++ Fs ++ Ft` (two list copies), the local adjacency matrix of `G[U]` (the constant-time
+adjacency tests of Section 2.1), the two calls `ComplementaryTrie(W, Ft, Z_j)` of line `mt:calls`
 (Algorithm 1 in `TimeM`, `complementaryTrieM`), the sets of the two returned triples (`3` steps
 each) and the heavier of them (`bestOfM`, the weight of each set computed by `wtM`). -/
 def cand4CoreM (I : AdjList G) (w : V → R) (W Fs Ft Z₁ Z₂ : List V) :
@@ -374,7 +374,7 @@ theorem time_cand4CoreM_le (I : AdjList G) (w : V → R) {W Fs Ft Z₁ Z₂ : Li
 `cand4Trie G w I.vs s t`, `ret_cand4TrieM`) performs at most `800 (n + m + 1)` steps, for any
 `s, t`. This is the `O(n + m)` bound of the proof of Theorem 11 for lines `mt:c4`–`mt:endstep2`:
 the preparation (`O(n + m)`, `time_c4PrepM_le`), the local adjacency matrix on
-`W_T(s,t) ∪ F_T(s) ∪ F_T(t)` (Section 2.2 with Lemma 1), and the two calls of Algorithm 1, each
+`W_T(s,t) ∪ F_T(s) ∪ F_T(t)` (constant-time adjacency tests, Section 2.1, built in linear time by Lemma 1), and the two calls of Algorithm 1, each
 `O((|X| + |Y|)(|Z| + 1) + e(X, Y)) = O(n + m)` by Proposition 10 with Lemma 1 and
 `e(W_T(s,t), F_T(t)) ≤ m`. -/
 theorem time_cand4TrieM_le (hG : ClawFree G) (I : AdjList G) (w : V → R) (s t : V) :

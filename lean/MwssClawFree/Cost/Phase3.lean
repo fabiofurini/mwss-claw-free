@@ -65,7 +65,7 @@ def MatchCorrect (mat : MatchAlg R) : Prop :=
     Γ.H.IsMaxWeightMatchingOn c Γ.es.toFinset (mat Γ c).ret
 
 /-- **Literature hypothesis: (P1)–(P4) of [GMG86]** for all vertex and edge types
-(`GMG86Spec`, Section 5.3), with weights in `R`. For `R = ℝ`, the real RAM of the paper, it is the
+(`GMG86Spec`, Section 5.3), with weights in `R`. For `R = ℝ`, the real weights of the paper, it is the
 statement of Section 5.3. For integer weights the algorithm performs halvings, so
 Theorem 21 uses instead `GMG86SpecEven`, on the doubled weights (Section 5.5). -/
 def GMG86SpecAll (mat : MatchAlg R) (c : ℕ) : Prop :=

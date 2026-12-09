@@ -43,7 +43,7 @@ The algorithm only adds, subtracts and compares weights; the integers it forms a
   edges).
 * Identifiers: the keys of the bucket sort of `removeParallelM` are `rootKey x < kc + k ≤ 3n`
   (`rootKey_lt`); the other indices and counters are vertex identifiers, list positions and step
-  counts of `O(log n)` bits, as in the real RAM.
+  counts of `O(log n)` bits, as in the unit-cost RAM.
 
 The weight of the returned stable set is not computed by the algorithm.
 

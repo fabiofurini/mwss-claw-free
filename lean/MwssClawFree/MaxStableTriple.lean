@@ -27,7 +27,7 @@ Running times are proved in `MwssClawFree.Cost.MaxStableTriple`.
 
 * As in `MwssClawFree.StablePair`, the vertices are given as a list `vs` with `∀ v, v ∈ vs`
   (repetitions allowed). The sets of Definition 4 are obtained by filtering `vs`.
-* Lines `tr:sortZ`–`tr:sortY` of Algorithm 1 (sorting `Z_j` and `F_T(t)` by non-increasing
+* Line `tr:sort` of Algorithm 1 (sorting `Z_j` and `F_T(t)` by non-increasing
   weight) are performed here by `sortByWeightList` (duplicate removal and a merge sort); the
   correctness theorem of Algorithm 1 (`prop10_trie`) holds for every such order, so the
   tie-breaking is irrelevant.
@@ -50,7 +50,7 @@ section Sorting
 
 variable {V' : Type*} [DecidableEq V']
 
-/-- A list sorted by non-increasing weight, without repetitions (lines `tr:sortZ`–`tr:sortY`
+/-- A list sorted by non-increasing weight, without repetitions (line `tr:sort`
 of Algorithm 1). -/
 def sortByWeightList (w : V' → R) (l : List V') : List V' :=
   l.dedup.mergeSort fun a b => decide (w b ≤ w a)

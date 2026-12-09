@@ -50,7 +50,7 @@ only the pointer structure (children pointers, constant-time child access), whic
 for the running time. The heaviest recorded triple `R` of lines `tr:R`, `tr:record` and `tr:best`
 is `List.argmax` of the list of the recorded triples, in order of recording: `List.argmax` is by
 definition the left fold that replaces the current triple only by a strictly heavier one.
-The sorting of lines `tr:sortZ`–`tr:sortY` is the responsibility of the caller (the lists `zs`,
+The sorting of line `tr:sort` is the responsibility of the caller (the lists `zs`,
 `ys` are inputs); `complementaryTrieFinset` is a wrapper that sorts the three finsets itself
 (using a linear order on `V` to enumerate them).
 
@@ -117,7 +117,7 @@ end Setting
 
 /-- `l` lists the finite set `S` by non-increasing weight: no repetitions, the elements of `S`,
 and `w(l₀) ≥ w(l₁) ≥ ⋯` (ties in any order). This models the indexing `z_1, …, z_ℓ` of `Z` at
-line `tr:sortZ` and the sorted `Y` of line `tr:sortY`. -/
+line `tr:sort` and the sorted `Y` of line `tr:sort`. -/
 structure IsWeightOrder (w : V → R) (S : Finset V) (l : List V) : Prop where
   nodup : l.Nodup
   mem_iff : ∀ v, v ∈ l ↔ v ∈ S
@@ -487,8 +487,8 @@ def trieRecords (T : CTrie V) (xs zs : List V) : List (V × V × V) :=
 def tripleWt (w : V → R) (t : V × V × V) : R := w t.1 + w t.2.1 + w t.2.2
 
 /-- **Algorithm 1** (alg:trie), `ComplementaryTrie(X, Y, Z)`, with the orders as inputs:
-`zs` is `Z` indexed by non-increasing weight (line `tr:sortZ`), `ys` is `Y` sorted by
-non-increasing weight (line `tr:sortY`), and `xs` enumerates `X`. The strings are `adjString G zs`
+`zs` is `Z` indexed by non-increasing weight (line `tr:sort`), `ys` is `Y` sorted by
+non-increasing weight (line `tr:sort`), and `xs` enumerates `X`. The strings are `adjString G zs`
 (line `tr:strings`), the trie is `CTrie.build` (lines `tr:root`–`tr:lists`), the walks give
 `trieRecords` (lines `tr:walk`–`tr:endwalks`), and the result `R` is the heaviest recorded
 triple, kept by the left fold `List.argmax` (lines `tr:R`, `tr:record`): `none` (no
@@ -861,7 +861,7 @@ theorem prop10_trie [DecidableEq V] (hG : ClawFree G) {X Y Z : Finset V}
   ⟨prop10_trie_eq_none_iff hG hXYZ hxs hys hzs,
     fun _ _ _ h => prop10_trie_eq_some hG hXYZ hxs hys hzs h⟩
 
-/-! ## A wrapper that sorts the three sets (lines `tr:sortZ`–`tr:sortY`) -/
+/-! ## A wrapper that sorts the three sets (line `tr:sort`) -/
 
 section Sorting
 
@@ -886,7 +886,7 @@ theorem isWeightOrder_sortByWeight (w : V → R) (S : Finset V) :
     simpa using this
 
 variable (G) in
-/-- Algorithm 1 on finsets: lines `tr:sortZ`–`tr:sortY` are performed by `sortByWeight`, and
+/-- Algorithm 1 on finsets: line `tr:sort` are performed by `sortByWeight`, and
 `X` is enumerated increasingly for the linear order of `V`. -/
 def complementaryTrieFinset (w : V → R) (X Y Z : Finset V) : Option (V × V × V) :=
   complementaryTrie G w (X.sort (· ≤ ·)) (sortByWeight w Y) (sortByWeight w Z)

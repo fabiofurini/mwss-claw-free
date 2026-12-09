@@ -3,7 +3,7 @@ import MwssClawFree.Auxiliary.Turan
 import MwssClawFree.StablePair
 
 /-!
-# Local sets, neighbourhood marks and the local adjacency matrix (Section 2.2)
+# Local sets (Section 2.2), neighbourhood marks and the local adjacency matrix
 
 This file covers the following objects of the paper (Section 2.2, `sec:local`):
 
@@ -24,7 +24,7 @@ This file covers the following objects of the paper (Section 2.2, `sec:local`):
   adjacency list of `v` (`ret_nbrMarksM`: it is `fun u => decide (G.Adj v u)`; cost
   `n + deg(v)`), with a reuse/reset variant (`marksM`, `unmarksM`) for an already allocated
   all-false array (cost `deg(v)` each).
-* **Local adjacency matrix** (the preprocessing of Section 2.2): `localMatrixM I U` returns
+* **Local adjacency matrix** (it realizes the constant-time adjacency tests assumed in Section 2.1): `localMatrixM I U` returns
   `M : V → V → Bool` with `M u v = decide (G.Adj u v)` for all `u, v ∈ U`
   (`localMatrixM_spec`), in at most `n + 2|U| + |U|² + 2 ∑_{u ∈ U} deg(u)` steps
   (`time_localMatrixM`), hence at most `3n + |U|² + 4m` steps for a duplicate-free `U`
@@ -411,7 +411,7 @@ def pairTestM (M : V → V → Bool) (p : V × V) : TimeM Bool := do
   step (decide (p.1 ≠ p.2) && !b)
 
 /-- `heaviestPair G w l` in the cost model, with the adjacency tests read from a matrix `M` that
-agrees with `G` on the vertices of `l` (the local adjacency matrix of Section 2.2): the pairs of
+agrees with `G` on the vertices of `l` (the local adjacency matrix): the pairs of
 `l` are listed (`pairsOfM`), the stable ones are kept (`tfilter` with one matrix read per pair),
 and the first heaviest one is selected (`targmax`). This is the scan of the pairs of a local set of
 the proof of Lemma 3 and of lines `mt:c2`–`mt:c3` of Algorithm 2. -/
@@ -501,7 +501,7 @@ theorem time_unmarksM_le (A : V → Bool) (l : List V) : (unmarksM A l).time ≤
   have := time_foldlM_le (fun A u => Arr.write A u false) A l 1 (fun _ _ _ => le_of_eq rfl)
   simpa [unmarksM] using this
 
-/-- **Neighbourhood marks** (Section 2.2 and the proofs of Lemma 3 and Theorem 11): the Boolean
+/-- **Neighbourhood marks** (the proofs of Lemma 3 and Theorem 11): the Boolean
 array of `N(v)`, built by allocating an all-false array on the vertices (`n` steps) and scanning
 the adjacency list of `v` (one write per neighbour). Afterwards each test `u ∈ N(v)` is one read. -/
 def nbrMarksM (I : AdjList G) (v : V) : TimeM (V → Bool) := do
@@ -531,7 +531,7 @@ theorem ret_unmarksM_adj (I : AdjList G) (v : V) :
 
 end Marks
 
-/-! ## The local adjacency matrix (Section 2.2) -/
+/-! ## The local adjacency matrix (constant-time adjacency tests, Section 2.1) -/
 
 section Matrix
 
@@ -626,7 +626,7 @@ def rowsM (I : AdjList G) (idx : V → Option (Fin n)) : List V → (Fin n → F
       rowsM I idx L C'
     | none => rowsM I idx L C
 
-/-- The preprocessing of **Section 2.2** (sec:local) for a list `U` of vertices, as in the RAM:
+/-- The local adjacency matrix (constant-time adjacency tests, Section 2.1) for a list `U` of vertices, as in the RAM:
 an index array on the vertices (allocated in `n` steps), in which every vertex of `U` receives a
 position in `{0, …, |U| - 1}` (`|U|` writes); a `|U| × |U|` Boolean array, indexed by these
 positions, whose `|U|²` cells are initialized to `false`; and the scan of the adjacency list of
@@ -706,7 +706,7 @@ theorem time_rowsM_le (I : AdjList G) (idx : V → Option (Fin n)) (L : List V)
       have := ih (rowM idx i (I.adj u) C).ret
       omega
 
-/-- **Correctness of the preprocessing of Section 2.2**: the returned function answers every
+/-- **Correctness of the local adjacency matrix**: the returned function answers every
 adjacency test between two vertices of `U`. -/
 theorem localMatrixM_spec (I : AdjList G) (U : List V) :
     ∀ u ∈ U, ∀ v ∈ U, (localMatrixM I U).ret u v = decide (G.Adj u v) := by
@@ -754,7 +754,7 @@ theorem sum_degree_le_of_nodup {U : List V} (hU : U.Nodup) :
 theorem length_le_card_of_nodup {U : List V} (hU : U.Nodup) : U.length ≤ Fintype.card V := by
   rw [← List.toFinset_card_of_nodup hU]; exact card_le_univ _
 
-/-- **Cost of the preprocessing of Section 2.2**: for a duplicate-free list `U`, at most
+/-- **Cost of the local adjacency matrix**: for a duplicate-free list `U`, at most
 `3n + |U|² + 4m` steps; hence `O(n + m)` when `|U|² = O(m + 1)`, e.g. for a union of a constant
 number of local sets of a claw-free graph (Lemma 1). -/
 theorem time_localMatrixM_le (I : AdjList G) {U : List V} (hU : U.Nodup) :

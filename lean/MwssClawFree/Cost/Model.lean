@@ -3,7 +3,7 @@ import MwssClawFree.Basic
 /-!
 # The cost model
 
-The running times of the paper are stated in the real RAM (Section 2.1, `sec:notation`): integers
+The running times of the paper are stated in the usual unit-cost RAM (implicit in the paper, whose Section 2.1 assumes adjacency lists and constant-time adjacency tests): integers
 of `O(log n)` bits (vertex identifiers, indices, counters) are handled by unit-cost word
 operations, every real weight occupies one cell, and additions, subtractions and comparisons of
 weights cost one step. For integer weights (Section 5.5) the word RAM with `O(log(n w_max))`-bit

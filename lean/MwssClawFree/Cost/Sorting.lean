@@ -2,7 +2,7 @@ import MwssClawFree.Cost.Model
 import MwssClawFree.MaxStableTriple
 
 /-!
-# Cost of sorting by weight (lines `tr:sortZ`–`tr:sortY` of Algorithm 1)
+# Cost of sorting by weight (line `tr:sort` of Algorithm 1)
 
 The verified algorithm sorts a list of vertices by non-increasing weight with
 `sortByWeightList w l = l.dedup.mergeSort (fun a b => decide (w b ≤ w a))`
@@ -243,7 +243,7 @@ theorem time_mergeSortM_cons_cons (le : α → α → Bool) (a b : α) (xs : Lis
   omega
 
 /-- **Running time of the merge sort**: at most `10 k ⌈log₂ k⌉ + 1` steps on a list of length
-`k` (an `O(k log k)` comparison sort, as in lines `tr:sortZ`–`tr:sortY`). -/
+`k` (an `O(k log k)` comparison sort, as in line `tr:sort`). -/
 theorem time_mergeSortM_le (le : α → α → Bool) (l : List α) :
     (mergeSortM le l).time ≤ 10 * l.length * Nat.clog 2 l.length + 1 := by
   match l with
@@ -294,7 +294,7 @@ section Weight
 
 variable {R : Type} [AddCommGroup R] [LinearOrder R] [IsOrderedAddMonoid R]
 
-/-- Lines `tr:sortZ`–`tr:sortY` of **Algorithm 1** (alg:trie) in the cost model: the list sorted by
+/-- Line `tr:sort` of **Algorithm 1** (alg:trie) in the cost model: the list sorted by
 non-increasing weight, without repetitions, computed exactly as `sortByWeightList` (duplicate
 removal, then the merge sort with the comparison `w b ≤ w a`). -/
 def sortByWeightListM (w : α → R) (l : List α) [DecidableEq α] : TimeM (List α) := do

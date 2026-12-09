@@ -18,7 +18,7 @@ The paper fixes the model of computation once (Section 2.1): *the graph is given
 lists*. Section 6 does not change it, so the input graph `J` is given as an `AdjList J`, and the
 algorithm for the promise problem receives its input graph `G` as an `AdjList G` as well. The
 adjacency matrix of `J` used to build `G` is computed by the algorithm, with the preprocessing of
-Section 2.2 (`localMatrixM` applied to the list of all vertices), and is charged.
+the constant-time adjacency tests assumed in Section 2.1 (`localMatrixM` applied to the list of all vertices), and is charged.
 
 ## The algorithm (`prop22M`)
 

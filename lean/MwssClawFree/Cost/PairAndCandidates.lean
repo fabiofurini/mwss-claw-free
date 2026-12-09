@@ -14,11 +14,11 @@ functions of `MwssClawFree.StablePair`, `MwssClawFree.Candidates` and
   `60 (n + m + 1)` steps on a claw-free graph (`lemma3_time_optPairM`).
 * **Algorithm 2** (alg:maxtriple), lines `mt:u`, `mt:c1`–`mt:c3` and the proof of Theorem 11
   ("`C_1` costs `O(1)`", "`C_2` and `C_3` cost `O(m + 1)`", after the `O(n)` marking of `N(s)`,
-  `N(t)` and the `O(n + m)` preprocessing of Section 2.2): `cand1M`, `cand2M`, `cand3M` return
+  `N(t)` and the `O(n + m)` local adjacency matrix): `cand1M`, `cand2M`, `cand3M` return
   exactly `cand1`, `cand2`, `cand3` (`ret_cand1M`, `ret_cand2M`, `ret_cand3M`) in at most
   `11 (n + m + 1)` resp. `60 (n + m + 1)` steps (`time_cand1M_le`, `time_cand2M_le`,
   `time_cand3M_le`), for any two vertices `s, t` of a claw-free graph.
-* Lines `mt:partition`, `mt:split` of Algorithm 2 and lines `tr:sortZ`–`tr:sortY` of the two calls
+* Lines `mt:partition`, `mt:split` of Algorithm 2 and line `tr:sort` of the two calls
   of Algorithm 1 made by `cand4Trie`: `c4PrepM` computes `â`, `W_T(s,t)`, `F_T(s)`, the sorted
   `F_T(t)`, `Z_1`, `Z_2` exactly as in `cand4Trie`/`cand4TrieAt` (`ret_c4PrepM`,
   `cand4Trie_eq_of_c4PrepM`) in at most `150 (n + m + 1)` steps (`time_c4PrepM_le`), the two calls
@@ -33,7 +33,7 @@ functions of `MwssClawFree.StablePair`, `MwssClawFree.Candidates` and
 
 * Every membership test in `N(h)`, `N(s)`, `N(t)`, `N(â)` is one read of a mark array built by
   `nbrMarksM` (cost `n + deg`), and every adjacency test inside a local set is one read of the
-  local adjacency matrix built by `localMatrixM` (Section 2.2). No other adjacency test is made.
+  local adjacency matrix built by `localMatrixM` (the constant-time adjacency tests of Section 2.1). No other adjacency test is made.
 * A weight is read with `Arr.read w v` (one step); a comparison or addition of weights is one
   step; a comparison of vertex identifiers combined with Boolean operations is one step.
 * Building the returned set `{s, t, u}` or `{s, c, c'}` of three vertices is charged `3` steps.
@@ -120,7 +120,7 @@ theorem degree_le_card (v : V) : G.degree v ≤ Fintype.card V := (G.degree_lt_c
 
 /-- The proof of **Lemma 3** (lem:pair), after the choice of a heaviest vertex `h`: the mark array
 of `N(h)` (`O(n)`), a scan for a heaviest vertex `h'` of `V ∖ N[h]` (`O(n)`), the list of `N(h)`
-(`O(n)`), the adjacency matrix of the local set `N(h)` (Section 2.2, `O(n + m)`), the scan of the
+(`O(n)`), the adjacency matrix of the local set `N(h)` (`O(n + m)`), the scan of the
 pairs of `N(h)` for a heaviest stable one (`O(|N(h)|²) = O(m + 1)` by Lemma 1), and the heavier of
 the two candidates. -/
 def optPairAtM (I : AdjList G) (w : V → R) (h : V) : TimeM (Option (V × V)) := do
@@ -238,7 +238,7 @@ def cand2CoreM (M : V → V → Bool) (ft : List V) (w : V → R) (s : V) :
   steps 3 ((op.map fun p => ({p.1, p.2} : Finset V)).map (insert s))
 
 /-- Candidate `C_2` in the cost model: the mark arrays of `N(s)`, `N(t)`, the list of `F_T(t)` by
-a scan of the vertices, the adjacency matrix of the local set `F_T(t) ⊆ N(t)` (Section 2.2), and
+a scan of the vertices, the adjacency matrix of the local set `F_T(t) ⊆ N(t)`, and
 `cand2CoreM`. -/
 def cand2M (I : AdjList G) (w : V → R) (s t : V) : TimeM (Option (Finset V)) := do
   let As ← nbrMarksM I s
@@ -328,9 +328,9 @@ theorem time_cand3M_le (hG : ClawFree G) (I : AdjList G) (w : V → R) (s t : V)
     (cand3M I w s t).time ≤ 60 * (Fintype.card V + G.edgeFinset.card + 1) :=
   time_cand2M_le hG I w t s
 
-/-! ## The preparation of `C_4` (lines `mt:partition`, `mt:split`, `tr:sortZ`–`tr:sortY`) -/
+/-! ## The preparation of `C_4` (lines `mt:partition`, `mt:split`, `tr:sort`) -/
 
-/-- After the choice of `â` (lines `mt:split` of Algorithm 2 and `tr:sortZ`–`tr:sortY` of the two
+/-- After the choice of `â` (lines `mt:split` of Algorithm 2 and `tr:sort` of the two
 calls of Algorithm 1): the mark array of `N(â)`, the lists of `F_T(s)` and `F_T(t)` by scans of
 the vertices, `Z_1 = F_T(s) ∩ N(â)` and `Z_2 = F_T(s) ∖ N(â)` by scans of `F_T(s)`, and the sorts
 of `F_T(t)`, `Z_1`, `Z_2` by non-increasing weight. -/
@@ -347,7 +347,7 @@ def c4PrepAtM (I : AdjList G) (w : V → R) (As At : V → Bool) (W : List V) (a
   pure (some (a, W, Fs, Ft, Z₁, Z₂))
 
 /-- The preparation of the two calls of `ComplementaryTrie` made by `cand4Trie` (lines
-`mt:partition`, `mt:c4`, `mt:split` of **Algorithm 2** and lines `tr:sortZ`–`tr:sortY` of
+`mt:partition`, `mt:c4`, `mt:split` of **Algorithm 2** and line `tr:sort` of
 **Algorithm 1**): the mark arrays of `N(s)`, `N(t)`, the list `W` of `W_T(s,t)` by a scan of the
 vertices; if it is empty, `C_4` is undefined (`none`); otherwise `â` is its first vertex (as in
 `cand4Trie`) and `c4PrepAtM` returns `(â, W, F_T(s), sorted F_T(t), sorted Z_1, sorted Z_2)`. -/
@@ -494,9 +494,9 @@ theorem c4_union_length_sq_le (hG : ClawFree G) (I : AdjList G) (w : V → R) (s
   nlinarith
 
 omit [AddCommGroup R] [IsOrderedAddMonoid R] in
-/-- The adjacency matrix of `U = W ++ F_T(s) ++ F_T(t)` (line `tr:adj` of Algorithm 1 for the two
-calls of line `mt:calls`, or line `mt:adj` of Algorithm 2) costs at most `3n + 20m` steps on a
-claw-free graph (Section 2.2 with Lemma 1). -/
+/-- The adjacency matrix of `U = W ++ F_T(s) ++ F_T(t)` (the constant-time adjacency
+tests of Section 2.1, for the two calls of lines `mt:calls`–`mt:calls2` of Algorithm 2) costs at most `3n + 20m` steps on a
+claw-free graph (by Lemma 1). -/
 theorem time_localMatrixM_c4_union_le (hG : ClawFree G) (I : AdjList G) (w : V → R) (s t : V) :
     (localMatrixM I (I.vs.filter (· ∈ WT G s t) ++ I.vs.filter (· ∈ FT G s t) ++
       sortByWeightList w (I.vs.filter (· ∈ FT G t s)))).time ≤

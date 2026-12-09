@@ -4,8 +4,8 @@ import MwssClawFree.ComplementaryTrie
 /-!
 # Running time of Algorithm 1 (`ComplementaryTrie`, Proposition 10)
 
-Cost part of Proposition 10 (`prop:trie`): excluding the sorting of lines `tr:sortZ`–`tr:sortY`
-and the preparation of the adjacency tests of line `tr:adj` (both done by the caller), Algorithm 1
+Cost part of Proposition 10 (`prop:trie`): excluding the sorting of line `tr:sort`
+and the preparation of the constant-time adjacency tests assumed in Section 2.1 (both done by the caller), Algorithm 1
 runs in `O((|X| + |Y|)(|Z| + 1) + e(X, Y))` time. The cost model is `MwssClawFree.Cost.Model`.
 
 ## The algorithm
@@ -14,7 +14,7 @@ runs in `O((|X| + |Y|)(|Z| + 1) + e(X, Y))` time. The cost model is `MwssClawFre
 trie** `Trie V` (`empty` = null pointer, `node L c0 c1` = a node with list `L` and child pointers
 `c0`, `c1`). Its inputs are the orders `xs` (any enumeration of `X`), `ys` (`Y` sorted by
 non-increasing weight), `zs` (`z_1, …, z_ℓ`), and the adjacency oracle `M : V → V → Bool` (the
-local adjacency matrix of line `tr:adj`, built by the caller), each read of which costs one step.
+local adjacency matrix built by the caller), each read of which costs one step.
 
 * `insM`, `buildM` (lines `tr:strings` for `Y`, `tr:root`–`tr:lists`): `y` is inserted in the
   order of `ys`; the bits `χ_y(i)` are read from `M` while descending (this computes the string
@@ -38,7 +38,7 @@ reversal; one update of `R` at line `tr:record` (`argmaxStepM`, `steps 11`: the 
 weights are recomputed, six weight reads and four additions, plus one comparison); setting `β` to
 the root at the start of a walk. Every loop (insertion levels, insertions, positions of a walk,
 scans, reversals, walks) is an explicit recursion or fold in `TimeM` that charges
-every iteration. The weight type `W` is used only through additions and comparisons (real RAM).
+every iteration. The weight type `W` is used only through additions and comparisons (unit-cost RAM).
 
 ## Main results
 
@@ -211,7 +211,7 @@ universe u
 
 variable {V : Type u}
 
-/-- One read of the adjacency oracle `M` (the local adjacency matrix of line `tr:adj`): one step.
+/-- One read of the adjacency oracle `M` (the local adjacency matrix built by the caller): one step.
 The bit is wrapped in `ULift` only so that it lives in the universe of `V` (the bind of `TimeM`
 is within one universe). -/
 def readM (M : V → V → Bool) (u v : V) : TimeM (ULift.{u} Bool) := step ⟨M u v⟩
@@ -701,9 +701,9 @@ universe u v
 
 variable {V : Type u} {W : Type v} [AddCommGroup W] [LinearOrder W]
 
-/-- **Algorithm 1** (`alg:trie`) in `TimeM`, excluding the sorting of lines `tr:sortZ`–`tr:sortY`
-(the lists `ys`, `zs` are inputs, sorted by the caller) and the preparation of the adjacency tests
-of line `tr:adj` (the matrix `M` is an input):
+/-- **Algorithm 1** (`alg:trie`) in `TimeM`, excluding the sorting of line `tr:sort`
+(the lists `ys`, `zs` are inputs, sorted by the caller) and the preparation of the constant-time
+adjacency tests of Section 2.1 (the matrix `M` is an input):
 * lines `tr:strings` (for `Y`) and `tr:root`–`tr:lists`: `buildM`, then `revAllM` puts every
   node list in insertion order;
 * lines `tr:R`–`tr:endwalks`: `walksM` (the strings `χ_x` are read from `M` during the walks),
@@ -778,8 +778,8 @@ theorem ret_complementaryTrieM {M : V → V → Bool} {U : Set V}
     simp only [CTrie.nodeList, List.mem_filter] at hy
     exact hM x (hxs x hx) y (hys y hy.1)
 
-/-- **Proposition 10, running time** (excluding the sorting of lines `tr:sortZ`–`tr:sortY` and
-the preparation of the matrix at line `tr:adj`, done by the caller): Algorithm 1 performs at most
+/-- **Proposition 10, running time** (excluding the sorting of line `tr:sort` and
+the preparation of the adjacency matrix, done by the caller): Algorithm 1 performs at most
 `17 ((|X| + |Y|) (|Z| + 1) + e(X, Y) + 1)` steps, where `e(X, Y)` is the number of adjacent pairs
 `(x, y) ∈ xs × ys` (counted with multiplicity in the lists). -/
 theorem time_complementaryTrieM {M : V → V → Bool} {U : Set V}
@@ -822,8 +822,8 @@ theorem time_complementaryTrieM {M : V → V → Bool} {U : Set V}
   nlinarith
 
 /-- **Proposition 10, running time, in terms of two parameters `K` and `m`**: if the three lists
-have `(|X| + |Y| + |Z|)² ≤ K (m + 1)` and `e(X, Y) ≤ m`, then Algorithm 1 (excluding lines
-`tr:sortZ`–`tr:adj`) performs at most `17 (2K + 1)(m + 1)` steps. Here `m` is any number with these
+have `(|X| + |Y| + |Z|)² ≤ K (m + 1)` and `e(X, Y) ≤ m`, then Algorithm 1 (excluding line
+`tr:sort` and the adjacency matrix) performs at most `17 (2K + 1)(m + 1)` steps. Here `m` is any number with these
 properties; the algorithm of Theorem 11 uses `time_complementaryTrieM` directly, with `m` the
 number of edges of the input graph (`time_cand4CoreM_le`). -/
 theorem time_complementaryTrieM_linear {M : V → V → Bool} {U : Set V}
