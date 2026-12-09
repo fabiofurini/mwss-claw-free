@@ -372,19 +372,18 @@
     h += `<tr class="sep"><td colspan="${ell + 2}"></td></tr>`;
     (st.phase === 'pre' ? Y : run.Ys).forEach(v => { h += row(v, 'y'); });
     h += '</tbody></table>';
-    h += `<p class="cap">Adjacency strings (Figure S5): row \\(\\chi_v\\), column \\(i\\) headed by the vertex at position \\(i\\) and its weight; dark cells are bits equal to \\(\\mathtt{1}\\), and the weight of \\(v\\) is on the right${pending ? '. The strings are computed at line 4' : ''}.</p>`;
+    h += `<p class="cap">Adjacency strings (Figure S5): row \\(\\chi_v\\), column \\(i\\) headed by the vertex at position \\(i\\) and its weight; dark cells are bits equal to \\(\\mathtt{1}\\), and the weight of \\(v\\) is on the right${pending ? '. The strings are computed at line 2' : ''}.</p>`;
     return h.replace(/\\\((.*?)\\\)/g, (_, t) => tx(t));
   }
   function recHTML(c, st, label) {
     const R = st.R || [];
     if (st.phase === 'pre' || st.phase === 'trie') return '';
     const cur = st.cur || {};
-    const items = R.map(r => {
-      const isNew = cur.kind === 'query' && cur.rec === r.y && st.x === r.x && cur.i === r.i;
-      const best = st.phase === 'end' && st.best && st.best === r || (st.phase === 'end' && st.best && st.best.x === r.x && st.best.y === r.y && st.best.z === r.z);
-      return `<span class="r${isNew ? ' new' : ''}${best ? ' best' : ''}">${tx(setTex([r.x, r.y, r.z].map(v => c.inst.ids[v])))} ${f(r.weight)}</span>`;
-    });
-    return `<b>Recorded triples</b> ${tx('\\mathcal{R}')}${label ? ' (' + label + ')' : ''}: ${items.length ? items.join('') : tx('\\emptyset')}`;
+    const r = R.reduce((b, t) => (b === null || t.weight > b.weight ? t : b), null);
+    const lab = `<b>Heaviest recorded triple</b>${label ? ' (' + label + ')' : ''}: `;
+    if (r === null) return lab + tx('R=\\emptyset');
+    const isNew = cur.kind === 'query' && cur.rec === r.y && st.x === r.x && cur.i === r.i;
+    return lab + `<span class="r best${isNew ? ' new' : ''}">${tx('R=' + setTex([r.x, r.y, r.z].map(v => c.inst.ids[v])))} ${f(r.weight)}</span>`;
   }
 
   // ------------------------------------------------------------------ pseudocode
@@ -540,7 +539,7 @@
     trie: 'With the paper’s weights, the final trie is Figure S7 of the Supplementary Information.',
     walkstart: 'With the paper’s weights, this is the trie of Figure S7 of the Supplementary Information.',
     walk: 'With the paper’s weights, this walk is drawn in Figure S8, and its queries are listed in Table S3 of the Supplementary Information.',
-    end: 'With the paper’s weights, these are the recorded triples of Table S3 and the heaviest triple of Table S2 of the Supplementary Information.'}[ph]);
+    end: 'With the paper’s weights, the returned triple is the heaviest triple of Table S2, recorded by the walk of x1 in Table S3 of the Supplementary Information.'}[ph]);
   const live13 = (inst, run, ver) => {
     const id = v => inst.ids[v];
     const P = ver.pairs;

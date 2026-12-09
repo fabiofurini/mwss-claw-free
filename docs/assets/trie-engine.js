@@ -32,14 +32,14 @@ window.TrieEngine = (() => {
     [6, 1, 'append \\(y\\) to the list of every prefix of \\(\\chi_y\\)', 'from the root to a leaf'],
     [7, 0, '<b>end for</b>'],
     [null, 0, '<em>The walks</em>'],
-    [8, 0, '\\(\\mathcal{R}\\gets\\emptyset\\)', 'the recorded triples'],
+    [8, 0, '\\(R\\gets\\emptyset\\)', 'the heaviest recorded triple'],
     [9, 0, '<b>for all</b> \\(x\\in X\\) <b>do</b>'],
     [10, 1, '\\(\\beta\\gets\\) the root of \\(\\mathcal{T}\\)', 'the walk of \\(x\\)'],
     [11, 1, '<b>for</b> \\(i=1,2,\\dots,\\ell\\) <b>do</b>', '\\(\\beta\\) has depth \\(i-1\\)'],
     [12, 2, '<b>if</b> \\(\\chi_x(i)=\\mathtt{0}\\) and \\(\\beta\\) has a \\(\\mathtt{0}\\)-child \\(\\nu\\) <b>then</b>', 'query'],
     [13, 3, 'scan the list of \\(\\nu\\) in order, skipping the vertices adjacent to \\(x\\)'],
     [14, 3, '<b>if</b> a vertex \\(\\hat y\\) with \\(x\\not\\sim\\hat y\\) is reached <b>then</b>', 'the scan stops at \\(\\hat y\\)'],
-    [15, 4, '\\(\\mathcal{R}\\gets\\mathcal{R}\\cup\\bigl\\{\\{x,\\hat y,z_i\\}\\bigr\\}\\)', 'record'],
+    [15, 4, '\\(R\\gets\\{x,\\hat y,z_i\\}\\) if \\(R=\\emptyset\\) or \\(w(\\{x,\\hat y,z_i\\})>w(R)\\)', 'record'],
     [16, 3, '<b>end if</b>'],
     [17, 2, '<b>end if</b>'],
     [18, 2, '<b>if</b> \\(\\beta\\) has a main-path child <b>then</b>', 'its child with bit \\(\\ne\\chi_x(i)\\)'],
@@ -49,10 +49,10 @@ window.TrieEngine = (() => {
     [22, 2, '<b>end if</b>'],
     [23, 1, '<b>end for</b>'],
     [24, 0, '<b>end for</b>'],
-    [25, 0, '<b>if</b> \\(\\mathcal{R}=\\emptyset\\) <b>then</b>'],
+    [25, 0, '<b>if</b> \\(R=\\emptyset\\) <b>then</b>'],
     [26, 1, '<b>return</b> “no \\((X,Y,Z)\\)-triple exists”'],
     [27, 0, '<b>else</b>'],
-    [28, 1, '<b>return</b> a triple of maximum weight in \\(\\mathcal{R}\\)'],
+    [28, 1, '<b>return</b> \\(R\\)'],
     [29, 0, '<b>end if</b>']
   ];
 
@@ -192,7 +192,7 @@ window.TrieEngine = (() => {
     let skips = 0;
     push('tr:R', 'Start the walks', 'Algorithm 1, line 8 · Section 4.3',
       `The trie has ${order.length} nodes, and its lists contain \\(|Y|\\,(\\ell+1)=${Y.length}\\cdot${ell + 1}=${entries}\\) entries in total. ` +
-      `The set \\(\\mathcal{R}\\) of the recorded triples is empty. For each \\(x\\in X\\), the walk of \\(x\\) goes down the trie along the path whose bits are opposite to those of \\(\\chi_x\\), the <em>main path</em>, and at each position \\(i\\) with \\(\\chi_x(i)=\\mathtt{0}\\) it <em>queries</em> the \\(\\mathtt{0}\\)-child of the current node before moving.`,
+      `The heaviest recorded triple \\(R\\) is empty: \\(R=\\emptyset\\). For each \\(x\\in X\\), the walk of \\(x\\) goes down the trie along the path whose bits are opposite to those of \\(\\chi_x\\), the <em>main path</em>, and at each position \\(i\\) with \\(\\chi_x(i)=\\mathtt{0}\\) it <em>queries</em> the \\(\\mathtt{0}\\)-child of the current node before moving.`,
       {phase: 'walkstart', trie: trieFinal, R: []});
     const childOf = (b, bit) => (nodes.has(b + bit) ? b + bit : null);
     X.forEach(x => {
@@ -220,10 +220,14 @@ window.TrieEngine = (() => {
           skips += skipped.length; W.skips += skipped.length;
           const q = {i, node: nu, list: list.slice(), skipped: skipped.slice(), rec, z: zi, weight: rec === null ? null : tw(w, x, rec, zi)};
           W.queries.push(q); rows.push({x, ...q, absent: false});
+          const prev = R.reduce((b, r) => (b === null || r.weight > b.weight ? r : b), null);
           if (rec !== null) R.push({x, y: rec, z: zi, i, weight: q.weight});
+          const upd = rec === null ? '' : (prev === null ? `It becomes \\(R\\), the first recorded triple. `
+            : q.weight > prev.weight ? `It replaces \\(R=${triTex(prev.x, prev.y, prev.z)}\\), of weight \\(${fmt(prev.weight)}\\), as the heaviest recorded triple. `
+            : `It is not heavier than \\(R=${triTex(prev.x, prev.y, prev.z)}\\), of weight \\(${fmt(prev.weight)}\\), so \\(R\\) is unchanged. `);
           qtxt = head + `Since \\(\\chi_{${T(x)}}(${i})=\\mathtt{0}\\) and the \\(\\mathtt{0}\\)-child \\(\\nu=${bits(nu)}\\) exists, the walk queries \\(\\nu\\) (line 12). It scans the list ${listTex(list)} of \\(\\nu\\) (line 13)` +
             (skipped.length ? `, skips ${skipped.map(y => `\\(${T(y)}\\)`).join(', ')}, adjacent to \\(${T(x)}\\)` + (rec !== null ? ',' : '') : '') +
-            (rec !== null ? ` and stops at \\(\\hat y=${T(rec)}\\), the first vertex non-adjacent to \\(${T(x)}\\). It records \\(${triTex(x, rec, zi)}\\), of weight \\(${fmt(w[x])}+${fmt(w[rec])}+${fmt(w[zi])}=${fmt(q.weight)}\\) (line 15). ` +
+            (rec !== null ? ` and stops at \\(\\hat y=${T(rec)}\\), the first vertex non-adjacent to \\(${T(x)}\\). It records \\(${triTex(x, rec, zi)}\\), of weight \\(${fmt(w[x])}+${fmt(w[rec])}+${fmt(w[zi])}=${fmt(q.weight)}\\) (line 15). ` + upd +
               `By Lemma 9, the vertices of this list that are non-adjacent to \\(${T(x)}\\) are exactly the vertices of \\(Y_{${i}}(${T(x)})\\), those \\(y\\) for which \\((${T(x)},y)\\) is extendable with \\(k(${T(x)},y)=${i}\\); since the list is sorted by non-increasing weight, \\(${T(rec)}\\) is a heaviest of them.`
               : `, and reaches the end of the list without finding a vertex non-adjacent to \\(${T(x)}\\), so nothing is recorded (line 14): \\(Y_{${i}}(${T(x)})=\\emptyset\\).`);
           const mp = childOf(beta, '1');
@@ -266,8 +270,7 @@ window.TrieEngine = (() => {
     R.forEach(r => { if (best === null || r.weight > best.weight) best = r; });
     const eXY = X.reduce((s, x) => s + Y.filter(y => has(x, y)).length, 0);
     push(best ? 'tr:best' : 'tr:none', best ? 'Return the heaviest recorded triple' : 'No triple exists', best ? 'Algorithm 1, lines 25–28 · Proposition 10' : 'Algorithm 1, lines 25–26 · Proposition 10',
-      (R.length ? `The walks recorded ${R.length} triple${R.length > 1 ? 's' : ''}: ` + R.map(r => `\\(${triTex(r.x, r.y, r.z)}\\) (${fmt(r.weight)})`).join(', ') +
-        `. The procedure returns \\(${triTex(best.x, best.y, best.z)}\\), of weight \\(${fmt(best.weight)}\\), which is an \\((X,Y,Z)\\)-triple of maximum weight by Proposition 10. `
+      (best ? `The procedure returns \\(R=${triTex(best.x, best.y, best.z)}\\), of weight \\(${fmt(best.weight)}\\), which is an \\((X,Y,Z)\\)-triple of maximum weight by Proposition 10. `
         : `No triple was recorded, so the procedure reports that no \\((X,Y,Z)\\)-triple exists, which is correct by Proposition 10. `) +
       `The walks made ${skips} skip${skips === 1 ? '' : 's'}, against \\(e(X,Y)=${eXY}\\): as in the proof of Proposition 10, every edge between \\(X\\) and \\(Y\\) causes at most one skip, since the subtrees queried by a walk are pairwise disjoint.`,
       {phase: 'end', trie: trieFinal, R: R.map(r => ({...r})), best}, [LINE['tr:out'], LINE['tr:endwalks']]);
