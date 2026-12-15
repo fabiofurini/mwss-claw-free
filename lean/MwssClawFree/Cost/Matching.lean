@@ -2,22 +2,26 @@ import MwssClawFree.Cost.Model
 import MwssClawFree.LineGraph
 
 /-!
-# Weighted matching with few augmentations (Section 5.3) and the removal of parallel edges
+# Weighted matching with few augmentations (opening of Section 5.3) and the removal of parallel edges
 
-Paper objects covered:
+Paper objects covered (Section 5.3, `sec:proof-real`):
 
 * the graphs `Γ` on which the weighted matching algorithm is run, given by a vertex list and an
   edge list (`EdgeListGraph`), with `n_Γ` vertices and `m_Γ` edges, simple (`EdgeListGraph.Simple`);
 * **the algorithm of Galil, Micali and Gabow [GMG86]** as an abstract stage-based process
-  (`GMGTrace`), and its four properties (P1)–(P4) of Section 5.3 (`sec:stages`) as the explicit
-  literature hypothesis `GMG86Spec`;
+  (`GMGTrace`), and its four properties (P1)–(P4) of Section 5.3 as the explicit literature
+  hypothesis `GMG86Spec`;
 * **the count of Section 5.3**: the number of augmentations equals the cardinality of the returned
   matching (`GMGTrace.numAug_eq_card_result`), hence, if every maximum-weight matching of `Γ` has at
   most `r` edges, at most `r` augmentations and `r + 1` stages are performed
   (`GMG86Spec.numAug_le`, `GMG86Spec.numStages_le`) and the running time is
   `O(n_Γ + m_Γ + (r + 1)(n_Γ + m_Γ log n_Γ))` (`GMG86Spec.time_le`). This is **proved** from
   (P1)–(P4);
-  no hypothesis bounds the number of augmentations;
+  no hypothesis bounds the number of augmentations. The paper recalls this count as a standard
+  property of the matching algorithms that proceed by successive augmentations ([Tar83]:
+  R. E. Tarjan, *Data Structures and Network Algorithms*, SIAM, 1983, Section 9.2), and repeats
+  the analysis of [GMG86, Section 6] with the cardinality of the returned matching in place of the
+  number of vertices; here it is proved from (P1)–(P4), without [Tar83];
 * **the removal of parallel edges** of the proof of Theorem 18 (`thm:global-real`): for each pair of
   end vertices, one edge of maximum weight is kept, in `O(n + m)` time (`removeParallelM`,
   `removeParallelM_keepsHeaviest`, `removeParallelM_time_le`); the maximum-weight matchings of the
@@ -189,7 +193,7 @@ variable [AddCommGroup R] [LinearOrder R] [IsOrderedAddMonoid R]
 /-- **Literature hypothesis: properties (P1)–(P4) of the algorithm of Galil, Micali and Gabow**
 ([GMG86]: Z. Galil, S. Micali and H. Gabow, *An `O(EV log V)` algorithm for finding a maximal
 weighted matching in general graphs*, SIAM J. Comput. 15 (1986) 120–130, as read off in Section 5.3
-of the paper, `sec:stages`). `alg Γ w` is the algorithm run on the graph `Γ` with edge weights `w`,
+of the paper, `sec:proof-real`). `alg Γ w` is the algorithm run on the graph `Γ` with edge weights `w`,
 written in the cost model, and `c` is the constant of (P4). For every simple graph `Γ`, there is a
 run of the algorithm, recorded stage by stage, such that the value and the running time of
 `alg Γ w` are the result and the time of the run, and:

@@ -5,20 +5,31 @@ import MwssClawFree.LineGraph
 
 Paper objects covered (Section 5):
 
-* Proposition 14 (`prop:pipeline`, NS21/FOS14), items (iv), (v) and (vii), the only items used by
-  Lemma 16 and Corollary 17. In this file, which works for an arbitrary graph `G*`, they enter as
-  the explicit hypotheses `FOS14Replacement`, `CompositionIdentity` and `IsLineGraphRoot`. For the
-  composition built by the algorithm they are proved (`StripComposition.isLineGraphRoot`,
+* Proposition 14 (`prop:pipeline`, NS21/FOS14), the parts of items (i), (iv) and (v) used here: the
+  gadgets are cliques of `G*` (item (i)), `G*` is the line graph of `H` (item (iv)), and the
+  composition identity and the reconstruction (item (v)). In this file, which works for an
+  arbitrary graph `G*`, they enter as the explicit hypotheses `FOS14Replacement`,
+  `CompositionIdentity` and `IsLineGraphRoot`. For the composition built by the algorithm they are
+  proved (`StripComposition.gadget_clique`, `StripComposition.isLineGraphRoot`,
   `StripComposition.compositionIdentity`, and `StripComposition.recon_isMWSS` for the
-  reconstruction), so the final theorems of `MwssClawFree.Cost.Main` do not assume them. Items
-  (i)–(iii) and the running times are in `MwssClawFree.Cost`; item (vi) is replaced by the explicit
-  formulas of `MwssClawFree.Replacement`, which are proved, not assumed.
-* Lemma 16 (`lem:positive-charge`): `lemma16_i`, `lemma16_ii`, `lemma16`, together with the
-  intermediate claims `lemma16_isMWSS` and `lemma16_composition`.
-* Corollary 17 (`cor:matching-cardinality`): `cor17_matching_cardinality` (maximum-weight matchings
-  of the positive root `H⁺`), `cor17_filter_of_isMaxWeightMatching` (maximum-weight matchings of
-  `H`, after their edges of weight zero are discarded), and `isMaxWeightMatching_of_pos`
-  (a maximum-weight matching of `H⁺` is a maximum-weight matching of `H`).
+  reconstruction), so the final theorems of `MwssClawFree.Cost.Main` do not assume them. Item (ii)
+  is proved for every composition in `MwssClawFree.Composition` (`StripComposition.prop14_ii`),
+  from the explicit formulas of `MwssClawFree.Replacement`; item (iii) and the running times are in
+  `MwssClawFree.Cost`.
+* Lemma 16 (`lem:positive-charge`): `lemma16`, with its two parts `lemma16_i` (same optimal value)
+  and `lemma16_isMWSS` (every maximum-weight stable set of `G⁺` is one of `G*`). No hypothesis.
+* Corollary 17 (`cor:matching-cardinality`), for an arbitrary `G*` satisfying the interface:
+  `cor17_matching_cardinality` (maximum-weight matchings of the positive root `H⁺`),
+  `cor17_filter_of_isMaxWeightMatching` (maximum-weight matchings of `H`, after their edges of
+  weight zero are discarded), and `isMaxWeightMatching_of_pos` (a maximum-weight matching of `H⁺`
+  is a maximum-weight matching of `H`). The proof of the paper, for every stable set of `G⁺` and
+  with no hypothesis, is `StripComposition.card_le_alpha_of_isStable` in
+  `MwssClawFree.Composition`; the versions of this file go through the reconstruction.
+* A Lean extra, Lemma 16 (ii) of the paper until version 21 and removed in version 22 (both of
+  15 December 2026): every maximum-weight stable set `S⁺` of `G⁺` is converted by the reconstruction of FOS14 into a
+  maximum-weight stable set `S` of `G` with `|S⁺| ≤ |S| ≤ α(G)` (`reconstruction_card_le`,
+  `reconstruction_card_bound`, with the counting step `card_le_card_of_local`, and the composition
+  step `lemma16_composition`).
 * An example (`Cor17Example`) showing that the words "after the root edges of weight zero are
   discarded" in Corollary 17 cannot be dropped: a maximum-weight matching of `H` itself may have
   more than `α(G)` edges. It also shows that the hypotheses `FOS14Replacement`,
@@ -39,18 +50,18 @@ expressed by `IsMWSSOn`.
 The root multigraph `H` is a loopless multigraph (`Multigraph`, possibly with parallel edges) with
 a bijection `φ` between the replacement vertices and the edges of `H` that is an isomorphism from
 `G*` onto the line graph `L(H)` (`IsLineGraphRoot`). The weight of a root edge `e` is the weight
-`w*(φ⁻¹ e)` of the corresponding replacement vertex (`rootWeight`), as stated after the three
-replacement cases in Section 5.1. The positive root `H⁺` is `H` without the edges of weight zero
-(`posEdges`).
+`w*(φ⁻¹ e)` of the corresponding replacement vertex (`rootWeight`), as stated in the description of
+`H` after Proposition 14 in Section 5.1. The positive root `H⁺` is `H` without the edges of weight
+zero (`posEdges`).
 
 ## Use of FOS14 and NS21
 
-Lemma 16 is stated in the paper for an arbitrary composition of strips, and so is its Lean
-version in this file: the hypotheses come from FOS14 only, and NS21 is not involved. The final
-theorems do not use this interface. For the composition built by the algorithm
-(`MwssClawFree.Composition`, with the strips of NS21 by `MwssClawFree.NS21.Spec`), the three
-hypotheses are proved, and Lemma 16 (ii) is proved for the reconstruction used by the algorithm
-(`StripComposition.recon_lemma16`).
+Lemma 16 is stated in the paper for an arbitrary composition of strips; its Lean version in this
+file needs no hypothesis at all. The interface `FOS14Replacement` is used only by the extra
+`reconstruction_card_bound` and by the versions of Corollary 17 of this file; the final theorems
+do not use it. For the composition built by the algorithm (`MwssClawFree.Composition`, with the
+strips of NS21 by `MwssClawFree.NS21.Spec`), the three hypotheses are proved, and the extra is
+proved for the reconstruction used by the algorithm (`StripComposition.recon_card_bound`).
 -/
 
 namespace MwssClawFree
@@ -96,32 +107,33 @@ def IsReconstruction (G : SimpleGraph V) (Sstar : Finset (ReplVertex strips)) (S
     Prop :=
   IsMWSS G w S ∧ ∀ x ∈ Sstar, wt w (S ∩ (strips x.1).verts) = (strips x.1).localValue w x.2
 
-/-- **Hypothesis of Lemma 16** (FOS14, Definition 2.3, Section 2.1 and Lemma 2.8 iterated over the
-strips as on p. 20:10; items (v) and (vii) of Proposition 14 of the paper): `G` is the composition
+/-- **Interface for the reconstruction** (FOS14, Definition 2.3, Section 2.1 and Lemma 2.8 iterated
+over the strips as on p. 20:10; items (i) and (v) of Proposition 14 of the paper): `G` is the composition
 of the vertex-disjoint strips `strips i`, `Gstar` is the graph `G*` obtained by replacing every
 strip with its gadget, and the reconstruction of FOS14, Lemma 2.8, turns every maximum-weight
 stable set of `(G*, w*)` into a maximum-weight stable set of `(G, w)`. The final theorems do not
 assume it: for the composition built by the algorithm, the fields `verts_disjoint` and
 `gadget_clique` are proved (`StripComposition.fos14Replacement`), and the reconstruction used by the
-algorithm is proved (`StripComposition.recon_isMWSS`, `StripComposition.recon_lemma16`).
+algorithm is proved (`StripComposition.recon_isMWSS`, `StripComposition.recon_card_bound`).
 
-Only the three properties used by the proof of Lemma 16 are recorded. They are properties of the
-FOS14 construction for an arbitrary composition of strips.
+Only the three properties used by `reconstruction_card_le` are recorded. They are properties of the
+FOS14 construction for an arbitrary composition of strips. Lemma 16 does not use this interface.
 
 In this file `G` and `Gstar` are parameters constrained by this interface; the composition and the
 replacement graph are constructed in `MwssClawFree.Composition`. The field `reconstruction` includes, from FOS14,
 Lemma 2.8, the conclusion that the reconstructed set is a maximum-weight stable set of `G`; it does
-not include any cardinality bound, which is what Lemma 16 and Corollary 17 prove from it. -/
+not include any cardinality bound, which is what `reconstruction_card_le` and the versions of
+Corollary 17 of this file prove from it. -/
 structure FOS14Replacement (G : SimpleGraph V) (Gstar : SimpleGraph (ReplVertex strips)) :
     Prop where
   /-- The strips are vertex-disjoint (FOS14, Definition 2.3; for NS21 the strips are connected
   components of the ungluing `G_S`, NS21, Definition 4.4). -/
   verts_disjoint : Pairwise fun i j => Disjoint (strips i).verts (strips j).verts
   /-- Every gadget is a clique of `G*` (FOS14, Section 2.1: the gadget is `K_1` or `K_3`;
-  Proposition 14(v)). -/
+  Proposition 14 (i)). -/
   gadget_clique : ∀ i (g g' : Fin (strips i).kind.gadgetCard), g ≠ g' → Gstar.Adj ⟨i, g⟩ ⟨i, g'⟩
   /-- The reconstruction (FOS14, Lemma 2.8 and its proof, iterated over the strips; Proposition
-  14(vii)). In FOS14 the reconstruction replaces a selected gadget vertex `g` of the strip `G_i` by
+  14 (v)). In FOS14 the reconstruction replaces a selected gadget vertex `g` of the strip `G_i` by
   a maximum-weight stable set `S_i` of the boundary variant represented by `g` (`G_i`,
   `G_i \ A₂`, `G_i \ A₁`, or in case (ii) the graph `Ĝ_i` whose optimum is the maximum of the three
   displayed values), so that `S ∩ V(G_i) = S_i` and `w(S_i) = δ_i + w*(g)`; only this weight is
@@ -129,15 +141,14 @@ structure FOS14Replacement (G : SimpleGraph V) (Gstar : SimpleGraph (ReplVertex 
   reconstruction : ∀ Sstar, IsMWSS Gstar (wstarFn strips w) Sstar →
     ∃ S, IsReconstruction strips w G Sstar S
 
-/-- **Hypothesis of Lemma 16** (FOS14, Lemma 2.8 iterated over the strips, p. 20:10; Proposition
-14(vii)): the composition identity `α_w(G) = ∑_i δ_i + α_{w*}(G*)`. For the composition built by
+/-- **The composition identity** (FOS14, Lemma 2.8 iterated over the strips, p. 20:10; Proposition
+14 (v)): the composition identity `α_w(G) = ∑_i δ_i + α_{w*}(G*)`. For the composition built by
 the algorithm it is proved (`StripComposition.compositionIdentity`).
 
 FOS14 proves it for an arbitrary composition of strips. For the strips of NS21 it presupposes that
-`G` is their FOS14 composition, which is not stated in NS21 and is derived in the paper after
-Proposition 14. Lemma 16 does not need it, because
-`FOS14Replacement.reconstruction` already yields a maximum-weight stable set of `G`; it is used only
-in `lemma16_composition`. -/
+`G` is their FOS14 composition, which is not explicit in NS21 and is derived in Section S3 of the
+Supplementary Information (`app:ns21`), as stated after Proposition 14. Lemma 16 does not need it;
+it is used only in `lemma16_composition`. -/
 def CompositionIdentity (G : SimpleGraph V) [DecidableRel G.Adj]
     (Gstar : SimpleGraph (ReplVertex strips)) [DecidableRel Gstar.Adj] : Prop :=
   alphaW G w univ = ∑ i, (strips i).delta w + alphaW Gstar (wstarFn strips w) univ
@@ -145,7 +156,8 @@ def CompositionIdentity (G : SimpleGraph V) [DecidableRel G.Adj]
 variable {strips w}
 
 omit [Fintype V] [Fintype ι] in
-/-- **The counting step of Lemma 16** (proof of Lemma 16, last two paragraphs). Let `S⁺` be a
+/-- **The counting step of the extra `reconstruction_card_le`** (the proof of Lemma 16 (ii) in the
+paper until version 21, 15 December 2026). Let `S⁺` be a
 stable set of `G*` whose vertices have positive weight, and let `S` be a set that meets, for every
 `⟨i, g⟩ ∈ S⁺`, the vertex set of the strip `G_i` in a set of weight `δ_i + w*(g)`. Then
 `|S⁺| ≤ |S|`. Each such set has positive weight, because `δ_i ≥ 0` and `w*(g) > 0`, hence it is
@@ -191,9 +203,9 @@ variable (G : SimpleGraph V) [DecidableRel G.Adj] (Gstar : SimpleGraph (ReplVert
   [DecidableRel Gstar.Adj]
 
 omit [Fintype V] [IsOrderedAddMonoid R] in
-/-- **Lemma 16 (i)** (lem:positive-charge): the graph `G⁺`, obtained from `G*` by deleting every
-replacement vertex of weight zero, has the same maximum weight of a stable set as `G*`. No external
-hypothesis is needed. -/
+/-- **Lemma 16, first part** (lem:positive-charge): the graph `G⁺`, obtained from `G*` by deleting
+every replacement vertex of weight zero, has the same maximum weight of a stable set as `G*`. No
+external hypothesis is needed. -/
 theorem lemma16_i :
     alphaW Gstar (wstarFn strips w) (posVerts strips w) =
       alphaW Gstar (wstarFn strips w) univ :=
@@ -202,16 +214,27 @@ theorem lemma16_i :
 variable {strips w G Gstar}
 
 omit [Fintype V] [IsOrderedAddMonoid R] in
-/-- **Lemma 16, first step of the proof** (lem:positive-charge): every maximum-weight stable set
-of `G⁺` is a maximum-weight stable set of `G*`. -/
+/-- **Lemma 16, second part** (lem:positive-charge): every maximum-weight stable set of `G⁺` is a
+maximum-weight stable set of `G*`. -/
 theorem lemma16_isMWSS {Splus : Finset (ReplVertex strips)}
     (hS : IsMWSSOn Gstar (wstarFn strips w) (posVerts strips w) Splus) :
     IsMWSS Gstar (wstarFn strips w) Splus := by
   rw [isMWSSOn_iff, lemma16_i] at hS
   exact (isMWSS_iff _ _).2 ⟨hS.2.1, hS.2.2⟩
 
+variable (strips w Gstar) in
+omit [Fintype V] [IsOrderedAddMonoid R] in
+/-- **Lemma 16** (lem:positive-charge), in the form of the paper: `G⁺` has the same maximum weight
+of a stable set as `G*`, and every maximum-weight stable set of `G⁺` is a maximum-weight stable set
+of `G*`. No hypothesis: the statement holds for every graph `G*` on the replacement vertices. -/
+theorem lemma16 :
+    alphaW Gstar (wstarFn strips w) (posVerts strips w) = alphaW Gstar (wstarFn strips w) univ ∧
+      ∀ Splus, IsMWSSOn Gstar (wstarFn strips w) (posVerts strips w) Splus →
+        IsMWSS Gstar (wstarFn strips w) Splus :=
+  ⟨lemma16_i strips w Gstar, fun _ hS => lemma16_isMWSS hS⟩
+
 omit [IsOrderedAddMonoid R] in
-/-- **Lemma 16, composition step** (lem:positive-charge, proof): with the composition identity,
+/-- **Composition step of the extra `reconstruction_card_bound`**: with the composition identity,
 every maximum-weight stable set `S⁺` of `G⁺` satisfies `α_w(G) = ∑_i δ_i + w*(S⁺)`. -/
 theorem lemma16_composition (hcomp : CompositionIdentity strips w G Gstar)
     {Splus : Finset (ReplVertex strips)}
@@ -219,10 +242,13 @@ theorem lemma16_composition (hcomp : CompositionIdentity strips w G Gstar)
     alphaW G w univ = ∑ i, (strips i).delta w + wt (wstarFn strips w) Splus := by
   rw [hcomp, ((isMWSS_iff _ _).1 (lemma16_isMWSS hS)).2]
 
-/-- **Lemma 16 (ii)** (lem:positive-charge), in a strengthened form: every maximum-weight stable
-set `S⁺` of `G⁺` is converted by the reconstruction of FOS14 into a maximum-weight stable set `S`
-of `G`, and **every** such reconstruction satisfies `|S⁺| ≤ |S| ≤ α(G)`. -/
-theorem lemma16_ii (hF : FOS14Replacement strips w G Gstar) {Splus : Finset (ReplVertex strips)}
+/-- **Lean extra: the former Lemma 16 (ii)** (in the paper until version 21, 15 December 2026,
+removed there because no proof used it and Corollary 17 supersedes it), in a strengthened form:
+every maximum-weight stable set `S⁺` of `G⁺` is converted by the reconstruction of FOS14 into a
+maximum-weight stable set `S` of `G`, and **every** such reconstruction satisfies
+`|S⁺| ≤ |S| ≤ α(G)`. -/
+theorem reconstruction_card_le (hF : FOS14Replacement strips w G Gstar)
+    {Splus : Finset (ReplVertex strips)}
     (hS : IsMWSSOn Gstar (wstarFn strips w) (posVerts strips w) Splus) :
     (∃ S, IsReconstruction strips w G Splus S) ∧
       ∀ S, IsReconstruction strips w G Splus S → Splus.card ≤ S.card ∧ S.card ≤ alpha G := by
@@ -231,18 +257,19 @@ theorem lemma16_ii (hF : FOS14Replacement strips w G Gstar) {Splus : Finset (Rep
       (fun x hx => (mem_posVerts_iff strips w).1 (hS.1 hx)) hrec.2
   · exact card_le_alpha G hrec.1.1
 
-/-- **Lemma 16** (lem:positive-charge), in the form of the paper: (i) `G⁺` and `G*` have the same
-maximum weight of a stable set; (ii) every maximum-weight stable set `S⁺` of `G⁺` can be converted
-into a maximum-weight stable set `S` of `G` with `|S⁺| ≤ |S| ≤ α(G)`. This version, for an
-arbitrary graph `G*`, takes the interface `FOS14Replacement` as a hypothesis for (ii); for the
-composition built by the algorithm, (ii) is proved without it (`StripComposition.recon_lemma16`). -/
-theorem lemma16 (hF : FOS14Replacement strips w G Gstar) :
+/-- **Lean extra: Lemma 16 with the former item (ii)** (the statement of the paper until
+version 21, 15 December 2026): `G⁺` and `G*` have the same maximum weight of a stable set, and every
+maximum-weight stable set `S⁺` of `G⁺` can be converted into a maximum-weight stable set `S` of `G`
+with `|S⁺| ≤ |S| ≤ α(G)`. This version, for an arbitrary graph `G*`, takes the interface
+`FOS14Replacement` as a hypothesis; for the composition built by the algorithm, the bound is proved
+without it (`StripComposition.recon_card_bound`). -/
+theorem reconstruction_card_bound (hF : FOS14Replacement strips w G Gstar) :
     alphaW Gstar (wstarFn strips w) (posVerts strips w) = alphaW Gstar (wstarFn strips w) univ ∧
     ∀ Splus, IsMWSSOn Gstar (wstarFn strips w) (posVerts strips w) Splus →
       ∃ S, IsReconstruction strips w G Splus S ∧ IsMWSS G w S ∧
         Splus.card ≤ S.card ∧ S.card ≤ alpha G := by
   refine ⟨lemma16_i strips w Gstar, fun Splus hS => ?_⟩
-  obtain ⟨⟨S, hrec⟩, hall⟩ := lemma16_ii hF hS
+  obtain ⟨⟨S, hrec⟩, hall⟩ := reconstruction_card_le hF hS
   exact ⟨S, hrec, hrec.1, hall S hrec⟩
 
 end Replacement
@@ -253,11 +280,11 @@ section Root
 
 variable {X E W : Type*} [DecidableEq X]
 
-/-- **Hypothesis of Lemma 16** (FOS14, Corollary 2.9, built on Lemma 2.1 (Krausz); Proposition
-14(iv) of the paper): `G*` is the line graph of the root multigraph `H`, the bijection `φ` between
+/-- **The root multigraph** (FOS14, Corollary 2.9, built on Lemma 2.1 (Krausz); Proposition
+14 (iv) of the paper): `G*` is the line graph of the root multigraph `H`, the bijection `φ` between
 the replacement vertices and the root edges being a graph isomorphism from `G*` onto `L(H)`. For
 the composition built by the algorithm it is proved (`StripComposition.isLineGraphRoot`); the
-paper describes `H` explicitly after Figure `fig:rc-cases`. -/
+paper describes `H` explicitly after Proposition 14. -/
 structure IsLineGraphRoot (Gstar : SimpleGraph W) (H : Multigraph X E) (φ : W ≃ E) : Prop where
   /-- `φ` is an isomorphism from `G*` onto `L(H)`. -/
   adj_iff : ∀ a b, Gstar.Adj a b ↔ H.lineGraph.Adj (φ a) (φ b)
@@ -287,7 +314,7 @@ theorem wt_map_equiv (φ : W ≃ E) (c : W → R) (S : Finset W) :
 variable [Fintype E] (strips : ι → Strip V) [∀ i, DecidableRel (strips i).graph.Adj] (w : V → R)
 
 /-- The weight of a root edge: the weight of the corresponding replacement vertex
-(Section 5.1, after the three replacement cases). -/
+(Section 5.1, description of `H` after Proposition 14). -/
 def rootWeight (φ : ReplVertex strips ≃ E) (e : E) : R := wstarFn strips w (φ.symm e)
 
 /-- The edges of the positive root `H⁺`: the root edges of nonzero weight. -/
@@ -301,8 +328,9 @@ variable {strips w} {G : SimpleGraph V} [DecidableRel G.Adj]
 discarded, every maximum-weight matching of the root multigraph has at most `α(G)` edges. Here `M`
 is a maximum-weight matching of the positive root `H⁺`, that is, of `H` restricted to
 `posEdges`. This version, for an arbitrary graph `G*`, takes `FOS14Replacement` and
-`IsLineGraphRoot` as hypotheses; for the composition built by the algorithm, the statement is proved
-without hypotheses (`StripComposition.cor17_matching_cardinality`). -/
+`IsLineGraphRoot` as hypotheses and goes through the reconstruction; for every composition of
+strips, the statement is proved without hypotheses, by the proof of the paper
+(`StripComposition.cor17_matching_cardinality`). -/
 theorem cor17_matching_cardinality (hF : FOS14Replacement strips w G Gstar)
     (hroot : IsLineGraphRoot Gstar H φ) {M : Finset E}
     (hM : H.IsMaxWeightMatchingOn (rootWeight strips w φ) (posEdges strips w φ) M) :
@@ -330,7 +358,7 @@ theorem cor17_matching_cardinality (hF : FOS14Replacement strips w G Gstar)
       have hrw : rootWeight strips w φ = fun e => wstarFn strips w (φ.symm e) := rfl
       rw [hrw, wt_map_equiv, ← hback, wt_map_equiv] at h2
       exact h2
-  obtain ⟨⟨S, hrec⟩, hall⟩ := lemma16_ii hF hS
+  obtain ⟨⟨S, hrec⟩, hall⟩ := reconstruction_card_le hF hS
   have := hall S hrec
   rw [hSplus, card_map] at this
   exact this.1.trans this.2

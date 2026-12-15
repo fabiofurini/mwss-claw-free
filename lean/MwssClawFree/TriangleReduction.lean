@@ -1,9 +1,15 @@
 import MwssClawFree.Basic
 
 /-!
-# Stable triple detection in general graphs (Section 6)
+# Stable triple detection in general graphs (Lean extra: Section 6 of version 18 of the paper)
 
-Formalization of the combinatorial core of Section 6 (sec:barrier) of the paper.
+**Lean extra.** Section 6 (`sec:barrier`) and its Proposition 22 (`prop:triangle`) were in the
+paper until version 18 (15 December 2026) and were removed in version 19; they are kept here as an
+extra, and the section, statement and equation labels below are those of version 18
+(`history/paper-proposal-v18-2026-12-15-con-sezione-6.tex` in the research repository). No result
+of the current paper depends on them.
+
+Formalization of the combinatorial core of Section 6 (sec:barrier) of version 18 of the paper.
 
 * **Proposition 22** (prop:triangle): the reduction of triangle detection to the promise problem
   "given `G` with `α(G) ≤ 3`, decide whether `α(G) = 3`" (eq:promise). Given a graph `J` on `V`,
@@ -23,7 +29,7 @@ Formalization of the combinatorial core of Section 6 (sec:barrier) of the paper.
 
 The running time `O(n² + φ(3n))` (construction plus one call of the algorithm for the promise
 problem) is proved in the cost model in `MwssClawFree.Cost.TriangleReduction` (`prop22_time`). The
-remarks of Section 6 about the known algorithms for triangle detection and Boolean matrix
+remarks of that Section 6 about the known algorithms for triangle detection and Boolean matrix
 multiplication are statements about the literature, not results of the paper, and are not
 formalized.
 -/

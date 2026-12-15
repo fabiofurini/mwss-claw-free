@@ -6,34 +6,43 @@ import MwssClawFree.Recombination
 Paper objects covered (Section 5.1, `sec:fos`, and Section 5.2, `sec:charging`):
 
 * the composition `G` of a family of vertex-disjoint strips with respect to a partition of their
-  extremities (FOS14, Definitions 2.2 and 2.3, recalled in the first paragraph of Section 5.1):
+  extremities (FOS14, Definitions 2.2 and 2.3, recalled in the second paragraph of Section 5.1):
   `StripComposition` and `StripComposition.graph`;
-* the replacement graph `G*` (Section 5.1, paragraph after Figure `fig:rc-cases`: "the vertices of
-  each class are pairwise adjacent, and each gadget `K_3` contributes the further clique
-  `{g^i_1, g^i_2}`"): `StripComposition.replGraph`;
-* the root multigraph `H` (same paragraph: one vertex for each class and one private vertex for
-  each gadget; a gadget `K_1` is a pendant edge at the vertex of its class; a gadget `K_3` is a
-  triangle on the vertices of its two classes and its private vertex, `g^i_3` being the edge that
-  joins the two classes): `StripComposition.root`;
-* Proposition 14 (v) (every gadget is a clique of `G*`): `StripComposition.gadget_clique`, and
-  Proposition 14 (iv) (`G*` is the line graph of `H`): `StripComposition.isLineGraphRoot`, both
-  proved from the construction;
+* the union `U_i` of the extremities of a strip and the set `U_i(g)` associated with a replacement
+  vertex `g` (third paragraph of Section 5.1): `StripKind.extUnion`, `StripKind.otherExt`, and the
+  definition of the paper in terms of the classes, `StripKind.otherExt_spec`;
+* the replacement graph `G*` (Section 5.1 and Proposition 14 (i): two distinct replacement
+  vertices are adjacent if and only if they lie in the same gadget or belong to a common class):
+  `StripComposition.replGraph`, `StripComposition.replGraph_adj_iff_fos14`;
+* the root multigraph `H` (Section 5.1, paragraph after Proposition 14: one vertex for each class
+  and one private vertex for each gadget; a replacement vertex that belongs to two classes is an
+  edge joining their vertices, one that belongs to one class is an edge joining the vertex of this
+  class to the private vertex of its gadget): `StripComposition.root`;
+* Proposition 14 (i) (the gadgets, the classes to which their vertices belong, and the adjacency
+  of `G*`): `StripKind.gadgetClasses`, `StripComposition.replGraph_adj_iff_fos14`,
+  `StripComposition.gadget_clique`; Proposition 14 (ii) (baselines and replacement weights as
+  optimal values over the stable sets of `G` contained in `V(G_i) \ U_i` and `V(G_i) \ U_i(g)`):
+  `StripComposition.prop14_ii`; Proposition 14 (iv) (`G*` is the line graph of `H`):
+  `StripComposition.isLineGraphRoot`; all proved from the construction, for every composition of
+  strips;
 * **Corollary 17** (`cor:matching-cardinality`): every stable set of `G*` made of
   replacement vertices of positive weight, that is, every stable set of `G⁺` and not only the
   maximum-weight ones, has at most `α(G)` vertices
   (`StripComposition.card_le_alpha_of_isStable`); equivalently, every matching of `H⁺` has at most
-  `α(G)` edges (`StripComposition.card_le_alpha_of_isMatching`). The proof uses neither the
-  optimality of the stable set nor the reconstruction of FOS14, Lemma 2.8;
+  `α(G)` edges (`StripComposition.card_le_alpha_of_isMatching`). As in the paper, the proof uses
+  only the composition rule and items (i) and (ii) of Proposition 14, neither the optimality of
+  the stable set nor the reconstruction of FOS14, Lemma 2.8;
 * the clause "in particular" of Corollary 17, for the maximum-weight matchings of `H⁺` and of `H`
   after their edges of weight zero are discarded, without any external hypothesis (`StripComposition.cor17_matching_cardinality`,
   `StripComposition.cor17_filter_of_isMaxWeightMatching`);
-* the connection with `MwssClawFree.Recombination`: the constructed `(G, G*)` satisfies the fields
-  `verts_disjoint` (a condition of the definition of `StripComposition`) and `gadget_clique` (a
-  theorem) of `FOS14Replacement`, so that only the field
-  `reconstruction` (FOS14, Lemma 2.8) remains a hypothesis of Lemma 16 in this file
-  (`StripComposition.fos14Replacement`, `StripComposition.lemma16`). The algorithm does not need
-  it: the reconstruction is proved in `MwssClawFree.Cost.Reconstruction`
-  (`StripComposition.recon_isMWSS`).
+* **Lemma 16** (`lem:positive-charge`) for the constructed `G*`, without any hypothesis
+  (`StripComposition.lemma16`);
+* a Lean extra, not in the paper since version 22 (15 December 2026), where it was Lemma 16 (ii):
+  every maximum-weight stable set `S⁺` of `G⁺` is converted by the reconstruction of FOS14,
+  Lemma 2.8, into a maximum-weight stable set `S` of `G` with `|S⁺| ≤ |S| ≤ α(G)`
+  (`StripComposition.reconstruction_card_bound`, conditional on the reconstruction; for the
+  reconstruction used by the algorithm it is proved without hypothesis,
+  `StripComposition.recon_card_bound` in `MwssClawFree.Cost.Reconstruction`).
 
 Everything in this file is proved; no external result is used.
 
@@ -64,10 +73,11 @@ of the extremities of a class is a clique of `G` (FOS14: a *partition-clique*). 
 case (ii) it is not the subgraph of `G` induced by the strip (FOS14, Lemma 2.4).
 
 The replacement vertices are the type `ReplVertex strip` of `MwssClawFree.Recombination`, and their
-weights are `wstarFn` (the formulas of FOS14, Section 2.1). A replacement vertex *occupies* the
-classes of the extremities of its gadget that contain it (FOS14, Section 2.1, the partitions `P'`):
-`g_1` of a gadget `K_1` occupies the class of `A₁` (in case (ii) this is also the class of `A₂`);
-in a gadget `K_3`, `g_1` occupies the class of `A₁`, `g_2` that of `A₂`, and `g_3` both. The root
+weights are `wstarFn` (the formulas of FOS14, Section 2.1). A replacement vertex *belongs* to the
+classes of the extremities of its gadget that contain it (FOS14, Section 2.1, the partitions `P'`;
+Proposition 14 (i)): `g_1` of a gadget `K_1` belongs to the class of `A₁` (in case (ii) this is
+also the class of `A₂`); in a gadget `K_3`, `g_1` belongs to the class of `A₁`, `g_2` to that of
+`A₂`, and `g_3` to both. The root
 multigraph `H` has vertex type `κ ⊕ ι`: `Sum.inl c` is the vertex of the class `c`, `Sum.inr i` the
 private vertex of the gadget of strip `i`; its edges are the replacement vertices, the bijection
 `φ` of `IsLineGraphRoot` being the identity.
@@ -76,6 +86,8 @@ private vertex of the gadget of strip `i`; its edges are the replacement vertice
 namespace MwssClawFree
 
 open Finset
+
+open scoped symmDiff
 
 variable {V : Type*} [DecidableEq V]
 variable {R : Type*} [AddCommGroup R] [LinearOrder R] [IsOrderedAddMonoid R]
@@ -87,6 +99,19 @@ theorem exists_mem_not_mem_of_alphaW_lt {G : SimpleGraph V} [DecidableRel G.Adj]
   by_contra hc
   push_neg at hc
   exact absurd h (not_lt.2 (alphaW_mono hc))
+
+omit [DecidableEq V] [IsOrderedAddMonoid R] in
+/-- Two graphs that agree on `U` have the same optimal value on `U`. -/
+theorem alphaW_congr {G G' : SimpleGraph V} [DecidableRel G.Adj] [DecidableRel G'.Adj]
+    {w : V → R} {U : Finset V} (h : ∀ u ∈ U, ∀ v ∈ U, (G.Adj u v ↔ G'.Adj u v)) :
+    alphaW G w U = alphaW G' w U := by
+  have key : ∀ (G G' : SimpleGraph V) [DecidableRel G.Adj] [DecidableRel G'.Adj],
+      (∀ u ∈ U, ∀ v ∈ U, (G.Adj u v ↔ G'.Adj u v)) → alphaW G w U ≤ alphaW G' w U := by
+    intro G G' _ _ h
+    refine alphaW_le_iff.2 fun S hSU hS => wt_le_alphaW hSU ?_
+    intro x hx y hy hxy
+    exact hS hx hy ((h x (hSU hx) y (hSU hy)).2 hxy)
+  exact le_antisymm (key G G' h) (key G' G fun u hu v hv => (h u hu v hv).symm)
 
 /-! ## Extremities, classes and gadget vertices of one strip -/
 
@@ -128,7 +153,8 @@ def ClassConsistent (c₁ c₂ : κ) : StripKind V → Prop
   | .sameClass _ _ => c₁ = c₂
   | .diffClass _ _ => c₁ ≠ c₂
 
-/-- The classes occupied by the replacement vertex `g` (FOS14, Section 2.1, the partition `P'`):
+/-- The classes to which the replacement vertex `g` belongs (Proposition 14 (i); FOS14, Section 2.1,
+the partition `P'`):
 `[c₁]` for the vertex `g_1` of a gadget `K_1`; `[c₁]`, `[c₂]`, `[c₁, c₂]` for `g_1`, `g_2`, `g_3` of
 a gadget `K_3`, whose extremities are `{g_1, g_3}` in the class of `A₁` and `{g_2, g_3}` in the
 class of `A₂`. -/
@@ -151,7 +177,7 @@ instance instDecidableAtPrivate : ∀ (k : StripKind V) (g : Fin k.gadgetCard),
   | .sameClass _ _, _ => isTrue trivial
   | .diffClass _ _, g => inferInstanceAs (Decidable (g.val ≠ 2))
 
-/-- One endpoint of the root edge of `g` (Section 5.1, after Figure `fig:rc-cases`): the class of
+/-- One endpoint of the root edge of `g` (Section 5.1, description of `H` after Proposition 14): the class of
 `A₁` for `g_1` and `g_3`, the private vertex `Sum.inr i` for `g_2` of a gadget `K_3`. -/
 def rootSrc (c₁ _c₂ : κ) (i : ι) : (k : StripKind V) → Fin k.gadgetCard → κ ⊕ ι
   | .one _, _ => .inl c₁
@@ -176,7 +202,7 @@ theorem rootSrc_ne_rootTgt {c₁ c₂ : κ} (i : ι) :
       exact h
 
 omit [DecidableEq V] in
-/-- The class vertex `c` is an endpoint of the root edge of `g` if and only if `g` occupies `c`. -/
+/-- The class vertex `c` is an endpoint of the root edge of `g` if and only if `g` belongs to `c`. -/
 theorem inl_mem_root_iff {c₁ c₂ : κ} (i : ι) (c : κ) :
     ∀ (k : StripKind V) (g : Fin k.gadgetCard),
       (Sum.inl c = k.rootSrc c₁ c₂ i g ∨ Sum.inl c = k.rootTgt c₁ c₂ i g) ↔
@@ -198,44 +224,72 @@ theorem inr_mem_root_iff {c₁ c₂ : κ} (i j : ι) :
   | .diffClass _ _, g => by
       fin_cases g <;> simp [rootSrc, rootTgt, AtPrivate]
 
-/-- The set in which the vertex `v_g` of the proof of `StripComposition.card_le_alpha_of_isStable`
-is chosen: `A₁` in case (i), `A₁ ∪ A₂` in case (ii), and `A₁ \ A₂`, `A₂ \ A₁`, `A₁ ∪ A₂` for `g_1`,
-`g_2`, `g_3` in case (iii). -/
-def witness : (k : StripKind V) → Fin k.gadgetCard → Finset V
-  | .one A₁, _ => A₁
-  | .sameClass A₁ A₂, _ => A₁ ∪ A₂
-  | .diffClass A₁ A₂, g => ![A₁ \ A₂, A₂ \ A₁, A₁ ∪ A₂] g
+/-- The union `U_i` of the extremities of a strip (Section 5.1). -/
+def extUnion : StripKind V → Finset V
+  | .one A₁ => A₁
+  | .sameClass A₁ A₂ => A₁ ∪ A₂
+  | .diffClass A₁ A₂ => A₁ ∪ A₂
 
-omit [IsOrderedAddMonoid R] in
-/-- **A vertex of positive replacement weight has a witness in its strip.** If `w*(g) > 0`, that
-is, `δ_i < δ_i + w*(g)`, then the strip has a vertex in `witness g`. For instance, for `g_1` in
-case (iii), `α_w(G_i \ A₂) > α_w(G_i \ (A₁ ∪ A₂))` forces `V(G_i) ∩ (A₁ \ A₂) ≠ ∅`. -/
-theorem exists_mem_witness (Gi : SimpleGraph V) [DecidableRel Gi.Adj] (Vi : Finset V)
-    (w : V → R) : ∀ (k : StripKind V) (g : Fin k.gadgetCard),
-      k.delta Gi Vi w < k.localValue Gi Vi w g → ∃ v ∈ Vi, v ∈ k.witness g
-  | .one A₁, _, h => by
-      simp only [delta, localValue] at h
-      obtain ⟨v, hv, hv'⟩ := exists_mem_not_mem_of_alphaW_lt h
-      exact ⟨v, hv, by simpa [witness, mem_sdiff, hv] using hv'⟩
-  | .sameClass A₁ A₂, _, h => by
-      simp only [delta, localValue, lt_max_iff] at h
-      rcases h with (h | h) | h <;>
-      · obtain ⟨v, hv, hv'⟩ := exists_mem_not_mem_of_alphaW_lt h
-        simp only [mem_sdiff, mem_union] at hv hv'
-        exact ⟨v, hv.1, by simp only [witness, mem_union]; tauto⟩
-  | .diffClass A₁ A₂, g, h => by
-      fin_cases g <;> simp only [delta, localValue] at h <;>
-      · obtain ⟨v, hv, hv'⟩ := exists_mem_not_mem_of_alphaW_lt h
-        simp only [mem_sdiff, mem_union] at hv hv'
-        have hvV : v ∈ Vi := by tauto
-        refine ⟨v, hvV, ?_⟩
-        simp [witness]
-        tauto
+/-- The set `U_i(g)` of Section 5.1: the other extremity `A₂` or `A₁` for the vertex `g_1` or
+`g_2` of a gadget `K_3`, and `∅` in every other case. -/
+def otherExt : (k : StripKind V) → Fin k.gadgetCard → Finset V
+  | .one _, _ => ∅
+  | .sameClass _ _, _ => ∅
+  | .diffClass A₁ A₂, g => ![A₂, A₁, ∅] g
 
-/-- **Every extremity containing a witness lies in a class occupied by `g`.** -/
-theorem mem_gadgetClasses_of_mem_witness {c₁ c₂ : κ} :
+theorem otherExt_subset_extUnion : ∀ (k : StripKind V) (g : Fin k.gadgetCard),
+    k.otherExt g ⊆ k.extUnion
+  | .one _, _ => empty_subset _
+  | .sameClass _ _, _ => empty_subset _
+  | .diffClass _ _, g => by
+      fin_cases g
+      · exact subset_union_right
+      · exact subset_union_left
+      · exact empty_subset _
+
+theorem fst_subset_extUnion {c₁ c₂ : κ} :
+    ∀ {k : StripKind V} {p : Finset V × κ}, p ∈ k.extCls c₁ c₂ → p.1 ⊆ k.extUnion
+  | .one _, _, h => by
+      simp only [extCls, List.mem_singleton] at h; subst h; exact subset_rfl
+  | .sameClass _ _, _, h => by
+      simp only [extCls, List.mem_cons, List.mem_singleton, List.not_mem_nil, or_false] at h
+      rcases h with rfl | rfl
+      · exact subset_union_left
+      · exact subset_union_right
+  | .diffClass _ _, _, h => by
+      simp only [extCls, List.mem_cons, List.mem_singleton, List.not_mem_nil, or_false] at h
+      rcases h with rfl | rfl
+      · exact subset_union_left
+      · exact subset_union_right
+
+omit [DecidableEq V] in
+/-- **The definition of `U_i(g)` in Section 5.1.** If the strip has two extremities in different
+classes and `g` belongs to the class of only one of them, then `U_i(g)` is the other extremity. In
+every other case, `g` belongs to the class of every extremity of the strip, and `U_i(g) = ∅`. -/
+theorem otherExt_spec {c₁ c₂ : κ} :
+    ∀ {k : StripKind V}, k.ClassConsistent c₁ c₂ → ∀ g : Fin k.gadgetCard,
+      (∃ A₁ A₂, k = .diffClass A₁ A₂ ∧
+        ((c₁ ∈ k.gadgetClasses c₁ c₂ g ∧ c₂ ∉ k.gadgetClasses c₁ c₂ g ∧ k.otherExt g = A₂) ∨
+          (c₂ ∈ k.gadgetClasses c₁ c₂ g ∧ c₁ ∉ k.gadgetClasses c₁ c₂ g ∧ k.otherExt g = A₁))) ∨
+      ((∀ p ∈ k.extCls c₁ c₂, p.2 ∈ k.gadgetClasses c₁ c₂ g) ∧ k.otherExt g = ∅)
+  | .one _, _, _ => Or.inr ⟨by simp [extCls, gadgetClasses], rfl⟩
+  | .sameClass _ _, h, _ => by
+      simp only [ClassConsistent] at h
+      exact Or.inr ⟨by simp [extCls, gadgetClasses, h], rfl⟩
+  | .diffClass A₁ A₂, h, g => by
+      simp only [ClassConsistent] at h
+      fin_cases g
+      · exact Or.inl ⟨A₁, A₂, rfl, Or.inl ⟨by simp [gadgetClasses], by simp [gadgetClasses, Ne.symm h],
+          rfl⟩⟩
+      · exact Or.inl ⟨A₁, A₂, rfl, Or.inr ⟨by simp [gadgetClasses], by simp [gadgetClasses, h], rfl⟩⟩
+      · exact Or.inr ⟨by simp [extCls, gadgetClasses], rfl⟩
+
+omit [DecidableEq V] in
+/-- **Every extremity of the strip that contains a vertex outside `U_i(g)` lies in a class to which
+`g` belongs** (proof of Corollary 17). -/
+theorem mem_gadgetClasses_of_not_mem_otherExt {c₁ c₂ : κ} :
     ∀ {k : StripKind V}, k.ClassConsistent c₁ c₂ → ∀ {g : Fin k.gadgetCard} {v : V},
-      v ∈ k.witness g → ∀ p ∈ k.extCls c₁ c₂, v ∈ p.1 → p.2 ∈ k.gadgetClasses c₁ c₂ g
+      v ∉ k.otherExt g → ∀ p ∈ k.extCls c₁ c₂, v ∈ p.1 → p.2 ∈ k.gadgetClasses c₁ c₂ g
   | .one _, _, _, _, _, p, hp, _ => by
       simp only [extCls, List.mem_singleton] at hp; subst hp; simp [gadgetClasses]
   | .sameClass _ _, h, _, _, _, p, hp, _ => by
@@ -244,7 +298,141 @@ theorem mem_gadgetClasses_of_mem_witness {c₁ c₂ : κ} :
       rcases hp with rfl | rfl <;> simp [gadgetClasses, h]
   | .diffClass _ _, _, g, _, hv, p, hp, hvp => by
       simp only [extCls, List.mem_cons, List.mem_singleton, List.not_mem_nil, or_false] at hp
-      rcases hp with rfl | rfl <;> fin_cases g <;> simp_all [witness, gadgetClasses]
+      rcases hp with rfl | rfl <;> fin_cases g <;> simp_all [otherExt, gadgetClasses]
+
+/-- The adjacency of a graph `G` on the vertex set `Vi` of a strip with extremities `k` in the
+classes `c₁`, `c₂` is that of a composition: two distinct vertices of `Vi` are adjacent in `G` if
+and only if they are adjacent in the strip or belong to two extremities of the strip in the same
+class. -/
+def ComposedOn (G Gi : SimpleGraph V) (Vi : Finset V) (k : StripKind V) (c₁ c₂ : κ) : Prop :=
+  ∀ u ∈ Vi, ∀ v ∈ Vi, (G.Adj u v ↔ u ≠ v ∧
+    (Gi.Adj u v ∨ ∃ p ∈ k.extCls c₁ c₂, ∃ q ∈ k.extCls c₁ c₂, p.2 = q.2 ∧ u ∈ p.1 ∧ v ∈ q.1))
+
+variable {G Gi : SimpleGraph V} [DecidableRel G.Adj] [DecidableRel Gi.Adj] {Vi : Finset V}
+  {w : V → R} {c₁ c₂ : κ}
+
+omit [DecidableEq V] [IsOrderedAddMonoid R] in
+/-- On a set `U ⊆ Vi` on which every class edge of the strip is an edge of the strip, `G` and the
+strip have the same optimal value. -/
+theorem alphaW_eq_of_composedOn {k : StripKind V} (hG : ComposedOn G Gi Vi k c₁ c₂)
+    {U : Finset V} (hU : U ⊆ Vi)
+    (h : ∀ u ∈ U, ∀ v ∈ U, u ≠ v → ∀ p ∈ k.extCls c₁ c₂, ∀ q ∈ k.extCls c₁ c₂, p.2 = q.2 →
+      u ∈ p.1 → v ∈ q.1 → Gi.Adj u v) :
+    alphaW G w U = alphaW Gi w U := by
+  refine alphaW_congr fun u hu v hv => ?_
+  rw [hG u (hU hu) v (hU hv)]
+  constructor
+  · rintro ⟨huv, ha | ⟨p, hp, q, hq, hpq, hup, hvq⟩⟩
+    · exact ha
+    · exact h u hu v hv huv p hp q hq hpq hup hvq
+  · intro ha
+    exact ⟨ha.ne, Or.inl ha⟩
+
+omit [IsOrderedAddMonoid R] in
+/-- **Proposition 14 (ii)**, for one strip: `δ_i` is the maximum weight of a stable set of `G`
+contained in `V(G_i) \ U_i`, and `δ_i + w*(g)` is the maximum weight of a stable set of `G`
+contained in `V(G_i) \ U_i(g)`. Here `G` is any graph whose adjacency on `V(G_i)` is that of a
+composition (`ComposedOn`), the extremities are cliques of the strip, and the replacement case is
+the one determined by the classes. For a strip with two extremities in the same class, the second
+equality uses that the two extremities are complete to each other in `G`. -/
+theorem delta_localValue_eq (k : StripKind V) (hG : ComposedOn G Gi Vi k c₁ c₂)
+    (hcons : k.ClassConsistent c₁ c₂)
+    (hclique : ∀ A ∈ k.exts, ∀ u ∈ A, ∀ v ∈ A, u ≠ v → Gi.Adj u v) :
+    k.delta Gi Vi w = alphaW G w (Vi \ k.extUnion) ∧
+      ∀ g : Fin k.gadgetCard, k.localValue Gi Vi w g = alphaW G w (Vi \ k.otherExt g) := by
+  -- no class edge survives in `Vi \ U_i`
+  have hdelta : k.delta Gi Vi w = alphaW G w (Vi \ k.extUnion) := by
+    rw [alphaW_eq_of_composedOn hG sdiff_subset fun u hu _ _ _ p hp _ _ _ hup _ =>
+      absurd (fst_subset_extUnion hp hup) (mem_sdiff.1 hu).2]
+    cases k <;> rfl
+  refine ⟨hdelta, ?_⟩
+  cases k with
+  | one A₁ =>
+    intro g
+    have hA : A₁ ∈ (StripKind.one A₁).exts := by simp [exts]
+    rw [alphaW_eq_of_composedOn hG sdiff_subset fun u _ v _ huv p hp q hq _ hup hvq => by
+      simp only [extCls, List.mem_singleton] at hp hq
+      subst hp; subst hq
+      exact hclique A₁ hA u hup v hvq huv]
+    simp [localValue, otherExt]
+  | diffClass A₁ A₂ =>
+    intro g
+    simp only [ClassConsistent] at hcons
+    have hA : A₁ ∈ (StripKind.diffClass A₁ A₂).exts := by simp [exts]
+    have hB : A₂ ∈ (StripKind.diffClass A₁ A₂).exts := by simp [exts]
+    rw [alphaW_eq_of_composedOn hG sdiff_subset fun u _ v _ huv p hp q hq hpq hup hvq => by
+      simp only [extCls, List.mem_cons, List.mem_singleton, List.not_mem_nil, or_false] at hp hq
+      rcases hp with rfl | rfl <;> rcases hq with rfl | rfl
+      · exact hclique A₁ hA u hup v hvq huv
+      · exact absurd hpq hcons
+      · exact absurd hpq.symm hcons
+      · exact hclique A₂ hB u hup v hvq huv]
+    fin_cases g <;> simp [localValue, otherExt]
+  | sameClass A₁ A₂ =>
+    intro g
+    simp only [ClassConsistent] at hcons
+    subst hcons
+    have hA : A₁ ∈ (StripKind.sameClass A₁ A₂).exts := by simp [exts]
+    have hB : A₂ ∈ (StripKind.sameClass A₁ A₂).exts := by simp [exts]
+    have hp₁ : (A₁, c₁) ∈ (StripKind.sameClass A₁ A₂).extCls c₁ c₁ := by simp [extCls]
+    have hp₂ : (A₂, c₁) ∈ (StripKind.sameClass A₁ A₂).extCls c₁ c₁ := by simp [extCls]
+    -- on each of the three variants, `G` and the strip agree
+    have hvar : ∀ X : Finset V, (X = A₁ ∨ X = A₂ ∨ X = A₁ ∆ A₂) →
+        alphaW G w (Vi \ X) = alphaW Gi w (Vi \ X) := by
+      intro X hX
+      refine alphaW_eq_of_composedOn hG sdiff_subset fun u hu v hv huv p hp q hq _ hup hvq => ?_
+      have hu' := (mem_sdiff.1 hu).2
+      have hv' := (mem_sdiff.1 hv).2
+      simp only [extCls, List.mem_cons, List.mem_singleton, List.not_mem_nil, or_false] at hp hq
+      rcases hp with rfl | rfl <;> rcases hq with rfl | rfl <;> simp only at hup hvq
+      · exact hclique A₁ hA u hup v hvq huv
+      · rcases hX with rfl | rfl | rfl
+        · exact absurd hup hu'
+        · exact absurd hvq hv'
+        · have : u ∈ A₂ := by by_contra h; exact hu' (mem_symmDiff.2 (Or.inl ⟨hup, h⟩))
+          exact hclique A₂ hB u this v hvq huv
+      · rcases hX with rfl | rfl | rfl
+        · exact absurd hvq hv'
+        · exact absurd hup hu'
+        · have : u ∈ A₁ := by by_contra h; exact hu' (mem_symmDiff.2 (Or.inr ⟨hup, h⟩))
+          exact hclique A₁ hA u this v hvq huv
+      · exact hclique A₂ hB u hup v hvq huv
+    simp only [localValue, otherExt, sdiff_empty]
+    rw [← hvar A₁ (Or.inl rfl), ← hvar A₂ (Or.inr (Or.inl rfl)), ← hvar _ (Or.inr (Or.inr rfl))]
+    refine le_antisymm ?_ ?_
+    · refine max_le (max_le (alphaW_mono sdiff_subset) (alphaW_mono sdiff_subset))
+        (alphaW_mono sdiff_subset)
+    · -- a stable set of `G` meets the clique `A₁ ∪ A₂` of `G` in at most one vertex
+      refine alphaW_le_iff.2 fun S hSV hS => ?_
+      have hadj : ∀ x ∈ S, ∀ y ∈ S, x ≠ y → x ∈ A₁ ∪ A₂ → y ∈ A₁ ∪ A₂ → False := by
+        intro x hx y hy hxy hxA hyA
+        refine hS hx hy ((hG x (hSV hx) y (hSV hy)).2 ⟨hxy, Or.inr ?_⟩)
+        rcases mem_union.1 hxA with hx' | hx' <;> rcases mem_union.1 hyA with hy' | hy'
+        · exact ⟨_, hp₁, _, hp₁, rfl, hx', hy'⟩
+        · exact ⟨_, hp₁, _, hp₂, rfl, hx', hy'⟩
+        · exact ⟨_, hp₂, _, hp₁, rfl, hx', hy'⟩
+        · exact ⟨_, hp₂, _, hp₂, rfl, hx', hy'⟩
+      by_cases h₁ : ∃ x ∈ S, x ∈ A₁
+      · obtain ⟨x, hxS, hxA⟩ := h₁
+        by_cases hx₂ : x ∈ A₂
+        · refine le_max_of_le_right (wt_le_alphaW (fun y hy => mem_sdiff.2 ⟨hSV hy, ?_⟩) hS)
+          intro hyd
+          have hxy : x ≠ y := by
+            rintro rfl
+            rcases mem_symmDiff.1 hyd with h | h
+            · exact h.2 hx₂
+            · exact h.2 hxA
+          exact hadj x hxS y hy hxy (mem_union_left _ hxA)
+            (by rcases mem_symmDiff.1 hyd with h | h
+                · exact mem_union_left _ h.1
+                · exact mem_union_right _ h.1)
+        · refine le_max_of_le_left (le_max_of_le_right
+            (wt_le_alphaW (fun y hy => mem_sdiff.2 ⟨hSV hy, fun hyA => ?_⟩) hS))
+          have hxy : x ≠ y := by rintro rfl; exact hx₂ hyA
+          exact hadj x hxS y hy hxy (mem_union_left _ hxA) (mem_union_right _ hyA)
+      · push_neg at h₁
+        exact le_max_of_le_left (le_max_of_le_left
+          (wt_le_alphaW (fun y hy => mem_sdiff.2 ⟨hSV hy, h₁ y hy⟩) hS))
 
 end StripKind
 
@@ -305,7 +493,7 @@ instance [Fintype ι] [DecidableEq κ] [∀ i, DecidableRel (C.strip i).graph.Ad
     ((∃ i, u ∈ (C.strip i).verts ∧ v ∈ (C.strip i).verts ∧ (C.strip i).graph.Adj u v) ∨
       ∃ i j, ∃ p ∈ C.extCls i, ∃ q ∈ C.extCls j, p.2 = q.2 ∧ u ∈ p.1 ∧ v ∈ q.1)))
 
-/-- The classes occupied by the replacement vertex `x` (`StripKind.gadgetClasses`). -/
+/-- The classes to which the replacement vertex `x` belongs (`StripKind.gadgetClasses`). -/
 def gadgetClasses (x : ReplVertex C.strip) : List κ :=
   (C.strip x.1).kind.gadgetClasses (C.cls₁ x.1) (C.cls₂ x.1) x.2
 
@@ -315,13 +503,13 @@ def AtPrivate (x : ReplVertex C.strip) : Prop := (C.strip x.1).kind.AtPrivate x.
 instance (x : ReplVertex C.strip) : Decidable (C.AtPrivate x) :=
   StripKind.instDecidableAtPrivate _ _
 
-/-- **The replacement graph `G*`** (Section 5.1, paragraph after Figure `fig:rc-cases`): the
-vertices of each class are pairwise adjacent, and each gadget `K_3` contributes the further clique
-`{g^i_1, g^i_2}`. Two distinct replacement vertices are adjacent if and only if they occupy a
+/-- **The replacement graph `G*`** (Section 5.1 and Proposition 14 (i)): the vertices that belong
+to a class are pairwise adjacent, and each gadget `K_3` contributes the further clique
+`{g^i_1, g^i_2}`. Two distinct replacement vertices are adjacent if and only if they belong to a
 common class, or they belong to the same gadget and both are incident to its private vertex (for a
-gadget `K_3` these are `g_1` and `g_2`; a gadget `K_1` has a single vertex). The equivalent
-description of FOS14, Section 2.1 (`G*` is the composition of the gadgets, which are complete
-graphs) is `replGraph_adj_iff_fos14`. -/
+gadget `K_3` these are `g_1` and `g_2`; a gadget `K_1` has a single vertex). The description of
+Proposition 14 (i) and of FOS14, Section 2.1 (two distinct replacement vertices are adjacent if
+and only if they lie in the same gadget or belong to a common class) is `replGraph_adj_iff_fos14`. -/
 def replGraph : SimpleGraph (ReplVertex C.strip) where
   Adj x y := x ≠ y ∧ ((∃ c ∈ C.gadgetClasses x, c ∈ C.gadgetClasses y) ∨
     (x.1 = y.1 ∧ C.AtPrivate x ∧ C.AtPrivate y))
@@ -335,11 +523,13 @@ instance [DecidableEq ι] [DecidableEq κ] : DecidableRel C.replGraph.Adj := fun
   inferInstanceAs (Decidable (x ≠ y ∧ ((∃ c ∈ C.gadgetClasses x, c ∈ C.gadgetClasses y) ∨
     (x.1 = y.1 ∧ C.AtPrivate x ∧ C.AtPrivate y))))
 
-/-- **The root multigraph `H`** (Section 5.1, paragraph after Figure `fig:rc-cases`): one vertex
-`Sum.inl c` for each class `c` and one private vertex `Sum.inr i` for each gadget; the root edge of
-the vertex `g_1` of a gadget `K_1` is a pendant edge at the vertex of its class; the root edges of a
-gadget `K_3` form a triangle on the vertices of its two classes and on its private vertex, `g_3`
-being the edge that joins the two classes. The edges of `H` are the replacement vertices. -/
+/-- **The root multigraph `H`** (Section 5.1, paragraph after Proposition 14): one vertex
+`Sum.inl c` for each class `c` and one private vertex `Sum.inr i` for each gadget; a replacement
+vertex that belongs to two classes (`g_3` of a gadget `K_3`) is an edge joining the vertices of
+these classes, and a replacement vertex that belongs to one class is an edge joining the vertex of
+this class to the private vertex of its gadget. Hence the root edges of a gadget `K_3` form a
+triangle on the vertices of its two classes and on its private vertex. The edges of `H` are the
+replacement vertices. -/
 def root : Multigraph (κ ⊕ ι) (ReplVertex C.strip) where
   src x := (C.strip x.1).kind.rootSrc (C.cls₁ x.1) (C.cls₂ x.1) x.1 x.2
   tgt x := (C.strip x.1).kind.rootTgt (C.cls₁ x.1) (C.cls₂ x.1) x.1 x.2
@@ -360,7 +550,7 @@ theorem inr_mem_ends_iff (x : ReplVertex C.strip) (j : ι) :
   exact StripKind.inr_mem_root_iff x.1 j _ x.2
 
 omit [DecidableEq V] in
-/-- Two root edges share an endpoint if and only if they occupy a common class or they belong to
+/-- Two root edges share an endpoint if and only if they belong to a common class or to
 the same gadget and are both incident to its private vertex. -/
 theorem not_disjoint_ends_iff (x y : ReplVertex C.strip) :
     ¬ Disjoint (C.root.ends x) (C.root.ends y) ↔
@@ -414,17 +604,16 @@ theorem replGraph_adj_of_fst_eq {x y : ReplVertex C.strip} (hne : x ≠ y) (h : 
         simp_all [StripKind.gadgetClasses, StripKind.AtPrivate]
 
 omit [DecidableEq V] [DecidableEq ι] [DecidableEq κ] in
-/-- **Every gadget is a clique of `G*`** (Proposition 14 (v); FOS14, Section 2.1), proved from the
+/-- **Every gadget is a clique of `G*`** (Proposition 14 (i); FOS14, Section 2.1), proved from the
 construction: this is the field `gadget_clique` of `FOS14Replacement`. -/
 theorem gadget_clique (i : ι) (g g' : Fin (C.strip i).kind.gadgetCard) (h : g ≠ g') :
     C.replGraph.Adj ⟨i, g⟩ ⟨i, g'⟩ :=
   C.replGraph_adj_of_fst_eq (fun he => h (by simpa using he)) rfl
 
 omit [DecidableEq V] [DecidableEq ι] [DecidableEq κ] in
-/-- **`G*` is the composition of the gadgets** (FOS14, Section 2.1): two distinct replacement
-vertices are adjacent if and only if they belong to the same gadget (a complete graph `K_1` or
-`K_3`) or occupy a common class. This is equivalent to the description of the paper used to
-define `replGraph`. -/
+/-- **Adjacency in `G*`** (Proposition 14 (i), last clause; FOS14, Section 2.1: `G*` is the
+composition of the gadgets): two distinct replacement vertices are adjacent if and only if they
+lie in the same gadget (a complete graph `K_1` or `K_3`) or belong to a common class. -/
 theorem replGraph_adj_iff_fos14 (x y : ReplVertex C.strip) :
     C.replGraph.Adj x y ↔ x ≠ y ∧ (x.1 = y.1 ∨ ∃ c ∈ C.gadgetClasses x, c ∈ C.gadgetClasses y) := by
   constructor
@@ -441,27 +630,69 @@ theorem eq_of_mem_verts {v : V} {i j : ι} (hi : v ∈ (C.strip i).verts)
   by_contra h
   exact Finset.disjoint_left.1 (C.verts_disjoint h) hi hj
 
+omit [DecidableEq V] [DecidableEq ι] [DecidableEq κ] in
+/-- The adjacency of the composition on the vertex set of one strip. -/
+theorem composedOn (i : ι) :
+    StripKind.ComposedOn C.graph (C.strip i).graph (C.strip i).verts (C.strip i).kind
+      (C.cls₁ i) (C.cls₂ i) := by
+  intro u hu v hv
+  constructor
+  · rintro ⟨huv, ⟨j, huj, hvj, ha⟩ | ⟨j, j', p, hp, q, hq, hpq, hup, hvq⟩⟩
+    · obtain rfl := C.eq_of_mem_verts hu huj
+      exact ⟨huv, Or.inl ha⟩
+    · obtain rfl := C.eq_of_mem_verts hu
+        (C.ext_subset j _ (StripKind.fst_mem_exts_of_mem_extCls hp) hup)
+      obtain rfl := C.eq_of_mem_verts hv
+        (C.ext_subset j' _ (StripKind.fst_mem_exts_of_mem_extCls hq) hvq)
+      exact ⟨huv, Or.inr ⟨p, hp, q, hq, hpq, hup, hvq⟩⟩
+  · rintro ⟨huv, ha | ⟨p, hp, q, hq, hpq, hup, hvq⟩⟩
+    · exact ⟨huv, Or.inl ⟨i, hu, hv, ha⟩⟩
+    · exact ⟨huv, Or.inr ⟨i, i, p, hp, q, hq, hpq, hup, hvq⟩⟩
+
 /-! ## Stable sets of `G⁺` have at most `α(G)` vertices -/
 
 variable [Fintype V] [Fintype ι] [∀ i, DecidableRel (C.strip i).graph.Adj] (w : V → R)
 
+omit [Fintype V] [DecidableEq ι] [IsOrderedAddMonoid R] in
+/-- **Proposition 14 (ii)** (`it:weights`), for every composition of strips: for every strip `G_i`
+and every replacement vertex `g` of its gadget, `δ_i` is the maximum weight of a stable set of `G`
+contained in `V(G_i) \ U_i`, and `δ_i + w*(g)` is the maximum weight of a stable set of `G`
+contained in `V(G_i) \ U_i(g)`. -/
+theorem prop14_ii (i : ι) (g : Fin (C.strip i).kind.gadgetCard) :
+    (C.strip i).delta w = alphaW C.graph w ((C.strip i).verts \ (C.strip i).kind.extUnion) ∧
+      (C.strip i).delta w + (C.strip i).wstar w g =
+        alphaW C.graph w ((C.strip i).verts \ (C.strip i).kind.otherExt g) := by
+  have h := StripKind.delta_localValue_eq (w := w) (C.strip i).kind (C.composedOn i)
+    (C.cls_consistent i) (C.ext_clique i)
+  exact ⟨h.1, ((C.strip i).delta_add_wstar w g).trans (h.2 g)⟩
+
 omit [DecidableEq ι] in
 /-- **Every stable set of `G⁺` has at most `α(G)` vertices** (Corollary 17 of the paper, in the
-form of its stable sets: no optimality is required, and neither the reconstruction of FOS14,
-Lemma 2.8, nor the composition identity is used). Let `S⁺` be any stable set of the replacement graph `G*` all of
-whose vertices have positive replacement weight `w*`. Then `|S⁺| ≤ α(G)`.
+form of its stable sets). Let `S⁺` be any stable set of the replacement graph `G*` all of whose
+vertices have positive replacement weight `w*`. Then `|S⁺| ≤ α(G)`.
 
-No optimality of `S⁺` and no reconstruction (FOS14, Lemma 2.8) is used. Proof: for every
-`g ∈ S⁺` of strip `i`, choose `v_g ∈ V(G_i) ∩ witness g` (non-empty because `w*(g) > 0`,
-`StripKind.exists_mem_witness`); every extremity containing `v_g` lies in a class occupied by `g`
-(`StripKind.mem_gadgetClasses_of_mem_witness`). Gadgets are cliques of `G*`, so `S⁺` has at most one
-vertex per strip and `g ↦ v_g` is injective. If `v_g` and `v_{g'}` were adjacent in `G`, they would
-lie in the same strip or in extremities of a common class, so `g` and `g'` would be adjacent in
-`G*`. Hence `{v_g}` is a stable set of `G` with `|S⁺|` vertices. -/
+No optimality of `S⁺`, no reconstruction (FOS14, Lemma 2.8) and no composition identity is used.
+The proof is that of the paper: for every `g ∈ S⁺` of strip `i`, `w*(g) > 0` and Proposition 14 (ii)
+(`prop14_ii`) give `α_w(G[V(G_i) \ U_i]) < α_w(G[V(G_i) \ U_i(g)])`, so `U_i \ U_i(g)` contains a
+vertex `v_g` of `G_i` (`exists_mem_not_mem_of_alphaW_lt`); every extremity containing `v_g` lies in a
+class to which `g` belongs (`StripKind.mem_gadgetClasses_of_not_mem_otherExt`, the two cases of the
+definition of `U_i(g)`). Gadgets are cliques of `G*`, so `S⁺` has at most one vertex per strip and
+`g ↦ v_g` is injective. If `v_g` and `v_{g'}` were adjacent in `G`, they would lie in extremities
+of a common class (they lie in different strips), so `g` and `g'` would be adjacent in `G*`. Hence
+`{v_g}` is a stable set of `G` with `|S⁺|` vertices. -/
 theorem card_le_alpha_of_isStable {S : Finset (ReplVertex C.strip)} (hS : IsStable C.replGraph S)
     (hpos : ∀ x ∈ S, 0 < wstarFn C.strip w x) : S.card ≤ alpha C.graph := by
-  have hw : ∀ x ∈ S, ∃ v ∈ (C.strip x.1).verts, v ∈ (C.strip x.1).kind.witness x.2 :=
-    fun x hx => StripKind.exists_mem_witness _ _ w _ x.2 (sub_pos.1 (hpos x hx))
+  have hw : ∀ x ∈ S, ∃ v ∈ (C.strip x.1).verts,
+      v ∈ (C.strip x.1).kind.extUnion \ (C.strip x.1).kind.otherExt x.2 := by
+    intro x hx
+    obtain ⟨h1, h2⟩ := C.prop14_ii w x.1 x.2
+    have hlt : alphaW C.graph w ((C.strip x.1).verts \ (C.strip x.1).kind.extUnion) <
+        alphaW C.graph w ((C.strip x.1).verts \ (C.strip x.1).kind.otherExt x.2) := by
+      rw [← h1, ← h2]
+      exact lt_add_of_pos_right _ (hpos x hx)
+    obtain ⟨v, hv, hv'⟩ := exists_mem_not_mem_of_alphaW_lt hlt
+    exact ⟨v, (mem_sdiff.1 hv).1, mem_sdiff.2 ⟨by_contra fun h => hv' (mem_sdiff.2
+      ⟨(mem_sdiff.1 hv).1, h⟩), (mem_sdiff.1 hv).2⟩⟩
   choose f hfV hfW using hw
   set F : {x // x ∈ S} → V := fun x => f x.1 x.2 with hF
   -- vertices of `S⁺` in the same strip coincide
@@ -469,14 +700,15 @@ theorem card_le_alpha_of_isStable {S : Finset (ReplVertex C.strip)} (hS : IsStab
     intro x hx y hy h
     by_contra hne
     exact hS hx hy (C.replGraph_adj_of_fst_eq hne h)
-  -- the class of an extremity containing `v_x` is occupied by `x`
+  -- the class of an extremity containing `v_x` is a class to which `x` belongs
   have hcls : ∀ (x : {x // x ∈ S}) (i : ι) (p : Finset V × κ), p ∈ C.extCls i → F x ∈ p.1 →
       p.2 ∈ C.gadgetClasses x.1 := by
     rintro ⟨x, hx⟩ i p hp hvp
     have hi : i = x.1 := C.eq_of_mem_verts
       (C.ext_subset i p.1 (StripKind.fst_mem_exts_of_mem_extCls hp) hvp) (hfV x hx)
     subst hi
-    exact StripKind.mem_gadgetClasses_of_mem_witness (C.cls_consistent _) (hfW x hx) p hp hvp
+    exact StripKind.mem_gadgetClasses_of_not_mem_otherExt (C.cls_consistent _)
+      (mem_sdiff.1 (hfW x hx)).2 p hp hvp
   have hinj : Function.Injective F := by
     rintro ⟨x, hx⟩ ⟨y, hy⟩ hxy
     have hxy' : f x hx = f y hy := hxy
@@ -539,11 +771,22 @@ theorem cor17_filter_of_isMaxWeightMatching {M : Finset (ReplVertex C.strip)}
     (M.filter fun e => rootWeight C.strip w (Equiv.refl _) e ≠ 0).card ≤ alpha C.graph :=
   C.card_filter_le_alpha_of_isMatching w hM.2.1
 
-/-! ## Connection with the interface `FOS14Replacement` of Lemma 16 -/
+/-! ## Lemma 16 for the constructed `G*`, and the former Lemma 16 (ii) -/
+
+omit [Fintype V] [IsOrderedAddMonoid R] in
+/-- **Lemma 16** (lem:positive-charge) for the constructed replacement graph `G*`, without any
+hypothesis: `G⁺` has the same maximum weight of a stable set as `G*`, and every maximum-weight
+stable set of `G⁺` is a maximum-weight stable set of `G*`. -/
+theorem lemma16 :
+    alphaW C.replGraph (wstarFn C.strip w) (posVerts C.strip w) =
+        alphaW C.replGraph (wstarFn C.strip w) univ ∧
+      ∀ Splus, IsMWSSOn C.replGraph (wstarFn C.strip w) (posVerts C.strip w) Splus →
+        IsMWSS C.replGraph (wstarFn C.strip w) Splus :=
+  MwssClawFree.lemma16 C.strip w C.replGraph
 
 omit [Fintype V] [Fintype ι] [DecidableEq ι] [DecidableEq κ] [IsOrderedAddMonoid R] in
-/-- For the constructed composition `G` and replacement graph `G*`, the hypothesis
-`FOS14Replacement` of Lemma 16 reduces to its field `reconstruction` (FOS14, Lemma 2.8; the
+/-- For the constructed composition `G` and replacement graph `G*`, the interface
+`FOS14Replacement` reduces to its field `reconstruction` (FOS14, Lemma 2.8; the
 algorithm uses `StripComposition.recon_isMWSS` instead): the field `verts_disjoint` is the disjointness condition of the definition of
 `StripComposition`, and `gadget_clique` is the theorem `gadget_clique`. -/
 theorem fos14Replacement
@@ -554,10 +797,13 @@ theorem fos14Replacement
   gadget_clique := C.gadget_clique
   reconstruction := hrec
 
-/-- **Lemma 16** (lem:positive-charge) for the constructed `G` and `G*`, conditional only on the
-reconstruction of FOS14, Lemma 2.8 (which provides that `S` is a maximum-weight stable set of `G`).
-The bound `|S⁺| ≤ α(G)` alone needs no hypothesis, see `card_le_alpha_of_isStable`. -/
-theorem lemma16
+/-- **Lean extra: Lemma 16 with the former item (ii)** (the statement of the paper until version 21
+of 15 December 2026) for the constructed `G` and `G*`, conditional only on the reconstruction of
+FOS14, Lemma 2.8 (which provides that `S` is a maximum-weight stable set of `G`). For the
+reconstruction used by the algorithm it is proved without hypothesis
+(`StripComposition.recon_card_bound`); the bound `|S⁺| ≤ α(G)` alone is Corollary 17,
+`card_le_alpha_of_isStable`. -/
+theorem reconstruction_card_bound
     (hrec : ∀ Sstar, IsMWSS C.replGraph (wstarFn C.strip w) Sstar →
       ∃ S, IsReconstruction C.strip w C.graph Sstar S) :
     alphaW C.replGraph (wstarFn C.strip w) (posVerts C.strip w) =
@@ -565,7 +811,7 @@ theorem lemma16
       ∀ Splus, IsMWSSOn C.replGraph (wstarFn C.strip w) (posVerts C.strip w) Splus →
         ∃ S, IsReconstruction C.strip w C.graph Splus S ∧ IsMWSS C.graph w S ∧
           Splus.card ≤ S.card ∧ S.card ≤ alpha C.graph :=
-  MwssClawFree.lemma16 (C.fos14Replacement w hrec)
+  MwssClawFree.reconstruction_card_bound (C.fos14Replacement w hrec)
 
 end StripComposition
 

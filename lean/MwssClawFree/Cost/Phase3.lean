@@ -7,7 +7,7 @@ import MwssClawFree.CompositionIdentityProof
 Paper objects covered (Section 5, proofs of Lemma 15 and of Theorem 18, `thm:global-real`):
 
 * the replacement weights `w*`, computed from the optimal values of the boundary variants in
-  constant time per replacement vertex (`NS21Output.weightsM`, Proposition 14 (vi), Lemma 15);
+  constant time per replacement vertex (`NS21Output.weightsM`, Proposition 14 (iii), Lemma 15);
 * "we discard the vertices of `G*` of weight zero": the root edges of weight zero are filtered out
   (`filterRevM`), and the vertices that become isolated are deleted (`NS21Output.nonIsolatedM`),
   which gives the positive root `H⁺`;
@@ -67,7 +67,7 @@ def MatchCorrect (mat : MatchAlg R) : Prop :=
 /-- **Literature hypothesis: (P1)–(P4) of [GMG86]** for all vertex and edge types
 (`GMG86Spec`, Section 5.3), with weights in `R`. For `R = ℝ`, the real weights of the paper, it is the
 statement of Section 5.3. For integer weights the algorithm performs halvings, so
-Theorem 21 uses instead `GMG86SpecEven`, on the doubled weights (Section 5.5). -/
+Theorem 21 uses instead `GMG86SpecEven`, on the doubled weights (Section 5.4). -/
 def GMG86SpecAll (mat : MatchAlg R) (c : ℕ) : Prop :=
   ∀ {X E : Type} [DecidableEq X] [DecidableEq E], GMG86Spec (mat (X := X) (E := E)) c
 

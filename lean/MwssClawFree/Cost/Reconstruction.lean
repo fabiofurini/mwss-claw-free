@@ -3,14 +3,15 @@ import MwssClawFree.Cost.Strips
 /-!
 # The reconstruction of a maximum-weight stable set of `G` (proof of Theorem 18)
 
-Paper objects covered (Section 5.2, proof of Lemma 16, and the last step of the proof of
-Theorem 18, `thm:global-real`): "the reconstruction produces a stable set of `G` by replacing each
-selected gadget vertex with its local stable set and each unselected gadget with a baseline
-solution", and "a maximum-weight stable set of `G` is reconstructed from [the matching]".
+Paper objects covered (Proposition 14 (v), the reconstruction of FOS14, Lemma 2.8, and the last
+step of the proof of Theorem 18, `thm:global-real`): "a maximum-weight stable set of `G` is
+reconstructed from it within the `O(n²)` bound". As in FOS14, the reconstruction replaces each
+selected gadget vertex by a maximum-weight stable set of the corresponding boundary variant and
+each unselected gadget by a baseline solution.
 
 Here this step is **proved**, for the constructed composition `G` of `MwssClawFree.Composition`,
-from the composition identity (Proposition 14 (vii)) and from the fact that the boundary variants
-are induced subgraphs of `G` (Proposition 14 (i)); it does not use the field `reconstruction` of
+from the composition identity (Proposition 14 (v)) and from the fact that the boundary variants
+are induced subgraphs of `G` (Proposition 14 (iii)); it does not use the field `reconstruction` of
 `FOS14Replacement` (FOS14, Lemma 2.8), which therefore is not needed by the algorithm of
 Theorem 18. Let `M` be a maximum-weight stable set of `G⁺` (a maximum-weight matching of `H⁺`).
 For every strip `i`, let `S_i` be a maximum-weight stable set of the boundary variant of `G_i`
@@ -20,9 +21,9 @@ variant of the selected vertex `g` otherwise. Then `⋃_i S_i` is a maximum-weig
 
 * *stability*: two vertices in the same strip are not adjacent because the variant is an induced
   subgraph of `G`; two vertices of different strips adjacent in `G` lie in extremities of a common
-  class, and a variant keeps a vertex of an extremity only if its gadget vertex occupies the class
-  of that extremity (`StripKind.keep_ext`), so the two selected gadget vertices would occupy a
-  common class and be adjacent in `G*`;
+  class, and a variant keeps a vertex of an extremity only if its gadget vertex belongs to the
+  class of that extremity (`StripKind.keep_ext`), so the two selected gadget vertices would belong
+  to a common class and be adjacent in `G*`;
 * *weight*: `w(S_i) = δ_i + w*(g)` or `δ_i` (`StripKind.getD_selIdx` and the formulas of FOS14), so
   `w(⋃ S_i) = ∑ δ_i + w*(M) = α_w(G)` by the composition identity.
 -/
@@ -60,12 +61,11 @@ variable {κ : Type*}
 theorem length_extCls_le (c₁ c₂ : κ) (k : StripKind V) : (k.extCls c₁ c₂).length ≤ 2 := by
   cases k <;> simp [extCls]
 
-/-- **A boundary variant keeps a vertex of an extremity only if its gadget vertex occupies the
-class of that extremity** (Figure `fig:rc-cases`: "in cases (i) and (ii), selecting `g_1` allows
-the stable set of the strip to use its extremities; in case (iii), `g_1` allows it to use `A₁`
-only, `g_2` to use `A₂` only, and `g_3` to use both; if no gadget vertex is selected, the strip
-contributes its baseline"). If the variant selected for `g` (`selIdx`) keeps the vertex `v`, and `v`
-lies in an extremity of class `c`, then a gadget vertex is selected and it occupies `c`. -/
+/-- **A boundary variant keeps a vertex of an extremity only if its gadget vertex belongs to the
+class of that extremity** (Proposition 14 (i), the classes to which a replacement vertex belongs;
+the variants are those of the formulas of FOS14, Section 2.1). If the variant selected for `g` (`selIdx`) keeps the vertex
+`v`, and `v` lies in an extremity of class `c`, then a gadget vertex is selected and it belongs to
+`c`. -/
 theorem keep_ext {c₁ c₂ : κ} (k : StripKind V) (hcons : k.ClassConsistent c₁ c₂) (vals : List R)
     (g : Option (Fin k.gadgetCard)) (v : V)
     (hv : (k.variantRules.getD (k.selIdx vals g) ruleAll) (decide (v ∈ k.A₁))
@@ -145,9 +145,9 @@ theorem Selects.ruleAt_mem {w : V → R} {M : Finset (ReplVertex C.strip)} {A : 
   rw [List.getD_eq_getElem _ _ (hA.lt_length i)]
   exact List.getElem_mem _
 
-/-- **The reconstruction** (proof of Lemma 16 and of Theorem 18): with the composition identity
-(Proposition 14 (vii)) and boundary variants that are induced subgraphs of `G` (Proposition 14
-(i)), the union of maximum-weight stable sets of the variants selected by a maximum-weight stable
+/-- **The reconstruction** (Proposition 14 (v) and proof of Theorem 18): with the composition identity
+(Proposition 14 (v)) and boundary variants that are induced subgraphs of `G` (Proposition 14
+(iii)), the union of maximum-weight stable sets of the variants selected by a maximum-weight stable
 set `M` of `G⁺` is a maximum-weight stable set of `G`. -/
 theorem recon_isMWSS (w : V → R) (hcomp : CompositionIdentity C.strip w C.graph C.replGraph)
     (hind : ∀ i, ∀ p ∈ (C.strip i).kind.variantRules, ∀ u ∈ (C.strip i).vset p,
@@ -233,11 +233,12 @@ theorem recon_isMWSS (w : V → R) (hcomp : CompositionIdentity C.strip w C.grap
       have hxy : x ≠ y := fun h => hij (hxi.symm.trans (h ▸ hyj))
       exact hMst hx hy ⟨hxy, Or.inl ⟨p.2, hcx, hpq ▸ hcy⟩⟩
 
-/-- **Lemma 16 (ii) for the reconstruction used by the algorithm** (`lem:positive-charge`): with
+/-- **Lean extra: the former Lemma 16 (ii) for the reconstruction used by the algorithm** (item (ii)
+of `lem:positive-charge` until version 21 of the paper, 15 December 2026): with
 the hypotheses of `recon_isMWSS`, the reconstructed set `S = ⋃ᵢ Sᵢ` is a maximum-weight stable set
 of `G` with `|M| ≤ |S| ≤ α(G)`, where `M` is the maximum-weight stable set of `G⁺` from which it is
 reconstructed. -/
-theorem recon_lemma16 (w : V → R) (hcomp : CompositionIdentity C.strip w C.graph C.replGraph)
+theorem recon_card_bound (w : V → R) (hcomp : CompositionIdentity C.strip w C.graph C.replGraph)
     (hind : ∀ i, ∀ p ∈ (C.strip i).kind.variantRules, ∀ u ∈ (C.strip i).vset p,
       ∀ v ∈ (C.strip i).vset p, ((C.strip i).graph.Adj u v ↔ C.graph.Adj u v))
     {M : Finset (ReplVertex C.strip)}

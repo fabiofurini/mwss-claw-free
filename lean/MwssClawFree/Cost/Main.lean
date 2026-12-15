@@ -109,7 +109,7 @@ theorem main_theorem18_quadratic (hcomps : ComponentsSpec comps cc) (h17 : NS17S
         C * (Fintype.card W ^ 2 + 1) :=
   theorem18_quadratic hcomps h17 h16 (NS21.ns21Spec_of_algSpec_weak R h21 h47 h412 hF) hgmg K
 
-/-- **Phase III in terms of `n` and `α(G)`** (Section 5.4): `O(n α(G) log n)` time with the
+/-- **Phase III in terms of `n` and `α(G)`** (Section 5.3): `O(n α(G) log n)` time with the
 algorithm of [GMG86]. -/
 theorem main_phase3_alpha {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
     [DecidableRel G.Adj] {o : NS21Output V} (hV : o.Valid R G) {w : V → R}
@@ -119,7 +119,7 @@ theorem main_phase3_alpha {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGrap
         Fintype.card V + 1) :=
   NS21Output.time_phase3M_le_alpha hV hT hgmg
 
-/-- **Phase III for bounded `α`** (Section 5.4): `O(n log n)` time when `α(G) ≤ r`. -/
+/-- **Phase III for bounded `α`** (Section 5.3): `O(n log n)` time when `α(G) ≤ r`. -/
 theorem main_phase3_bounded_alpha {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
     [DecidableRel G.Adj] {o : NS21Output V} (hV : o.Valid R G) {w : V → R}
     {T : Fin o.k → List (R × Finset V)} (hT : NS21Output.Phase2OK o w T) (hgmg : GMG86SpecAll mat cG)

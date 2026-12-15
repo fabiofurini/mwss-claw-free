@@ -3,7 +3,7 @@ import MwssClawFree.Cost.Pipeline
 /-!
 # Theorem 21: the running time for integer weights
 
-Paper objects covered (Section 5.5, `sec:proof-int`):
+Paper objects covered (Section 5.4, `sec:proof-int`):
 
 * the doubled graph `Γ^{×2}` of [DP14, Section 1] and [DPS18, Section 1.1]: two disjoint copies of
   `Γ` and an edge of weight zero between the two copies of every vertex
@@ -31,7 +31,7 @@ Paper objects covered (Section 5.5, `sec:proof-int`):
 * **`interleave`** is a primitive added in this file: `interleave a b` returns the value of the
   computation with the smaller number of steps and costs `2 min(t_a, t_b) + 1` steps. It models the
   execution of the two algorithms step by step in alternation, stopping as soon as one of them
-  terminates (Section 5.5: "the two algorithms are run in an interleaved fashion, and the
+  terminates (Section 5.4: "the two algorithms are run in an interleaved fashion, and the
   computation stops as soon as one of them terminates"): after `2 min(t_a, t_b)` alternating steps
   the faster one has finished; the `+ 1` is the final test. Its cost is defined from the costs of
   its two arguments, which is the only place in the library where a primitive inspects the cost of
@@ -147,7 +147,7 @@ theorem mem_es_double (e : E ⊕ E ⊕ X) : e ∈ Γ.double.es ↔
     (∃ f ∈ Γ.es, e = .inl f) ∨ (∃ f ∈ Γ.es, e = .inr (.inl f)) ∨ ∃ x ∈ Γ.vs, e = .inr (.inr x) := by
   rcases e with e | e | x <;> simp [double, eq_comm]
 
-/-- `Γ^{×2}` is simple if `Γ` is (Section 5.5). -/
+/-- `Γ^{×2}` is simple if `Γ` is (Section 5.4). -/
 theorem simple_double {Γ : EdgeListGraph X E} (hΓ : Γ.Simple) : Γ.double.Simple where
   vs_nodup := by
     refine List.Nodup.append (hΓ.vs_nodup.map Sum.inl_injective)
@@ -362,7 +362,7 @@ theorem restrict₂_isMatching {P : Finset (E ⊕ E ⊕ X)}
     rwa [Γ.H.ends_double_inr_inl, Γ.H.ends_double_inr_inl, disjoint_map] at h
 
 /-- **A maximum-weight perfect matching of `Γ^{×2}` restricts to a maximum-weight matching of `Γ`**
-in the first copy ([DP14, Section 1]; Section 5.5: "a maximum-weight perfect matching of `Γ^{×2}`
+in the first copy ([DP14, Section 1]; Section 5.4: "a maximum-weight perfect matching of `Γ^{×2}`
 corresponds to a pair of maximum-weight matchings of `Γ`, one in each copy"). -/
 theorem isMaxWeightMatchingOn_restrict {c : E → ℤ} {P : Finset (E ⊕ E ⊕ X)}
     (hP : Γ.double.H.IsMaxWeightPerfectMatchingOn Γ.double.vs (doubleW c) Γ.double.es.toFinset P) :
@@ -400,7 +400,7 @@ variable {X E : Type} [DecidableEq X] [DecidableEq E]
 
 /-- **Literature hypothesis: (P1)–(P4) of [GMG86] for even integer weights.** In Theorem 21, the
 algorithm of [GMG86] is run in the word RAM on the doubled weights `2 w*`, which are even integers
-(Section 5.5: "with even integer edge weights, the halvings of the algorithm produce only
+(Section 5.4: "with even integer edge weights, the halvings of the algorithm produce only
 integers"). The hypothesis is therefore required only on the inputs on which it is used: simple
 graphs whose edge weights are even integers. Its content is that of `GMG86Spec` (see there for
 the quotations of [GMG86]), restricted to these inputs; it is implied by `GMG86SpecAll` on `ℤ`
@@ -544,7 +544,7 @@ theorem time_doubleWArrM (Γ : EdgeListGraph X E) (c : E → ℤ) :
     simp only [List.foldlM, time_bind, time_step, ret_step, Arr.time_write, ih, List.length_cons]
     ring
 
-/-- **The scaling route** (Section 5.5): build `Γ^{×2}` (`3 n_Γ + 2 m_Γ` steps) and the array of its
+/-- **The scaling route** (Section 5.4): build `Γ^{×2}` (`3 n_Γ + 2 m_Γ` steps) and the array of its
 weights (`doubleWArrM`), compute a maximum-weight perfect matching with [DPS18], and read off the
 edges of the first copy. -/
 noncomputable def dpsRoute (dps : MatchAlg ℤ) (Γ : EdgeListGraph X E) (c : E → ℤ) : TimeM (Finset E) := do

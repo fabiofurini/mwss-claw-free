@@ -4,7 +4,8 @@ import MwssClawFree.Auxiliary.Turan
 /-!
 # Theorem 18 and Corollaries 19 and 20: the running time for real weights
 
-Paper objects covered (Section 5.1, last two paragraphs, and Section 5.4, `sec:proof-real`):
+Paper objects covered (Section 5.1, the two paragraphs before Lemma 15, and Section 5.3,
+`sec:proof-real`):
 
 * the algorithm for a connected claw-free graph (`solveConnected`): the cardinality test of
   Proposition 12 and the algorithm of Theorem 13; if `α ≥ 4`, the decomposition of
@@ -18,7 +19,7 @@ Paper objects covered (Section 5.1, last two paragraphs, and Section 5.4, `sec:p
   `C (n² + n α(G) ⌊log₂ n⌋ + 1)`, with an explicit constant `C18` depending only on the constants of
   the literature hypotheses and on the constant of Theorem 13; and its "in particular" clause,
   `theorem18_quadratic`: `O(n²)` when `α(G) ⌊log₂ n⌋ ≤ K n`;
-* the cost of Phase III in terms of `n` and `α(G)` (Section 5.4):
+* the cost of Phase III in terms of `n` and `α(G)` (Section 5.3):
   `NS21Output.time_phase3M_le_alpha`, `O(n α(G) log n)`, and
   `NS21Output.time_phase3M_le_of_alpha_le`, `O(n log n)` for bounded `α`;
 * **Corollary 19** (`cor:matching-reduction`): the algorithm `mwssClawFreeOneMatch` runs the
@@ -665,7 +666,7 @@ theorem gmg_budget_le_alpha (c n a : ℕ) (ha : a ≤ n) (ha1 : 1 ≤ n → 1 �
 variable {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} [DecidableRel G.Adj]
   {o : NS21Output V} {w : V → R} {T : Fin o.k → List (R × Finset V)} {mat : MatchAlg R} {cG : ℕ}
 
-/-- **The cost of Phase III in terms of `n` and `α(G)`** (Section 5.4): with the algorithm of
+/-- **The cost of Phase III in terms of `n` and `α(G)`** (Section 5.3): with the algorithm of
 [GMG86] as matching algorithm, Phase III takes `O(n α(G) log n)` time, precisely at most
 `(200 + 28 c_G)(n α(G) ⌊log₂ n⌋ + n + 1)` steps (the construction of `H̄` and the reconstruction,
 `O(n)`, and the matching call, bounded by the count of Section 5.3 with `r = α(G)`, Corollary 17). -/
@@ -698,7 +699,7 @@ theorem NS21Output.time_phase3M_le_alpha (hV : o.Valid R G) (hT : Phase2OK o w T
     ring
   omega
 
-/-- **The cost of Phase III for bounded `α`** (Section 5.4): if `α(G) ≤ r`, Phase III takes
+/-- **The cost of Phase III for bounded `α`** (Section 5.3): if `α(G) ≤ r`, Phase III takes
 `O(n log n)` time, at most `(200 + 28 c_G)(r + 1)(n ⌊log₂ n⌋ + n + 1)` steps. -/
 theorem NS21Output.time_phase3M_le_of_alpha_le (hV : o.Valid R G) (hT : Phase2OK o w T)
     (hgmg : GMG86SpecAll mat cG) {r : ℕ} (hr : alpha G ≤ r) :

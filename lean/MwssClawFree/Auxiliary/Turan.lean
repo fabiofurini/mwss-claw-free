@@ -95,7 +95,8 @@ theorem lemma2_density [Fintype V] :
   rw [hdeg, card_univ] at h
   exact h.trans (Nat.mul_le_mul_right _ (card_le_alpha G hS))
 
-/-- The form of Lemma 2 used in Section 6: if `α(G) ≤ k` then `n² ≤ k (n + 2m)`. -/
+/-- Lemma 2 with a bound on the stability number, the form used in the proof of Corollary 20: if
+`α(G) ≤ k` then `n² ≤ k (n + 2m)`. -/
 theorem lemma2_density_of_alpha_le [Fintype V] {k : ℕ} (hk : alpha G ≤ k) :
     Fintype.card V ^ 2 ≤ k * (Fintype.card V + 2 * G.edgeFinset.card) :=
   (lemma2_density G).trans (Nat.mul_le_mul_right _ hk)

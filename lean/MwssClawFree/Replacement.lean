@@ -7,12 +7,16 @@ Paper objects covered (Section 5.1, `sec:fos`):
 
 * the optimal value `α_w(G[U])` of an induced subgraph (`alphaW`), its monotonicity under induced
   subgraphs (`alphaW_mono`), `α_w` of the empty graph (`alphaW_empty`) and its nonnegativity;
-* the three replacement cases (i)–(iii) of FOS14, Section 2.1, reproduced in the paper after
-  Proposition 14 and in Figure `fig:rc-cases`: the strip data (`Strip`, `StripKind`), the baseline
-  `δ_i` (`Strip.delta`), the value of the local configuration represented by a replacement vertex
-  (`Strip.localValue`) and the replacement weight `w*(g)` (`Strip.wstar`);
-* the claim that `δ_i ≥ 0` and `w*(g) ≥ 0` for arbitrary vertex weights (`Strip.delta_nonneg`,
-  `Strip.wstar_nonneg`);
+* the three replacement cases (i)–(iii) of FOS14, Section 2.1, whose explicit formulas the paper
+  does not reproduce (it cites them after Proposition 14, and restates them as Proposition 14 (ii),
+  proved from these formulas as `StripComposition.prop14_ii` in `MwssClawFree.Composition`): the
+  strip data (`Strip`, `StripKind`), the baseline `δ_i` (`Strip.delta`), the value of the local
+  configuration represented by a replacement vertex (`Strip.localValue`) and the replacement weight
+  `w*(g)` (`Strip.wstar`);
+* the nonnegativity of the baselines and of the replacement weights, `δ_i ≥ 0` and `w*(g) ≥ 0`
+  (Section 5.1, paragraph after the description of `H`; `Strip.delta_nonneg`,
+  `Strip.wstar_nonneg`). The paper derives it from Proposition 14 (ii); here it is proved from the
+  formulas, for every strip;
 * the strip `G_3` of the running example of SI Section S2.1 (`app:strips`, Table `tab:rc-values`),
   checked by `decide`.
 
@@ -226,15 +230,15 @@ namespace Strip
 
 variable (s : Strip V) [DecidableRel s.graph.Adj] (w : V → R)
 
-/-- **Baseline** `δ_i` of the strip (Section 5.1, cases (i)–(iii); FOS14, Section 2.1). -/
+/-- **Baseline** `δ_i` of the strip (Section 5.1; FOS14, Section 2.1, cases (i)–(iii)). -/
 def delta : R := s.kind.delta s.graph s.verts w
 
 /-- The optimal value of the local configuration represented by the replacement vertex `g`
-(Section 5.1, proof of Lemma 16): `δ_i + w*(g)`, see `Strip.delta_add_wstar`. -/
+(Proposition 14 (ii)): `δ_i + w*(g)`, see `Strip.delta_add_wstar`. -/
 def localValue (g : Fin s.kind.gadgetCard) : R := s.kind.localValue s.graph s.verts w g
 
-/-- **Replacement weight** `w*(g)` of the replacement vertex `g` (Section 5.1, cases (i)–(iii);
-FOS14, Section 2.1): the value of the local configuration minus the baseline. -/
+/-- **Replacement weight** `w*(g)` of the replacement vertex `g` (Section 5.1; FOS14, Section 2.1,
+cases (i)–(iii)): the value of the local configuration minus the baseline. -/
 def wstar (g : Fin s.kind.gadgetCard) : R := s.localValue w g - s.delta w
 
 omit [IsOrderedAddMonoid R] in
@@ -242,18 +246,19 @@ theorem delta_add_wstar (g : Fin s.kind.gadgetCard) : s.delta w + s.wstar w g = 
   add_sub_cancel _ _
 
 omit [IsOrderedAddMonoid R] in
-/-- **Baselines are nonnegative** (Section 5.1, after the three cases): `δ_i ≥ 0` for arbitrary
-vertex weights, because `δ_i` is the optimal value of an induced subgraph and the empty set is a
+/-- **Baselines are nonnegative** (Section 5.1, paragraph after the description of `H`): `δ_i ≥ 0`
+for arbitrary vertex weights, because `δ_i` is the optimal value of an induced subgraph and the empty set is a
 stable set. -/
 theorem delta_nonneg : 0 ≤ s.delta w := s.kind.delta_nonneg _ _ _
 
 omit [IsOrderedAddMonoid R] in
-/-- In each of the three cases, every graph whose optimal value appears with a plus sign contains
+/-- In each of the three cases of FOS14, every graph whose optimal value appears with a plus sign contains
 the graph of the baseline as an induced subgraph; hence `δ_i ≤ δ_i + w*(g)`. -/
 theorem delta_le_localValue (g : Fin s.kind.gadgetCard) : s.delta w ≤ s.localValue w g :=
   s.kind.delta_le_localValue _ _ _ g
 
-/-- **Replacement weights are nonnegative** (Section 5.1, after the three cases): `w*(g) ≥ 0` for
+/-- **Replacement weights are nonnegative** (Section 5.1, paragraph after the description of `H`):
+`w*(g) ≥ 0` for
 every replacement vertex `g` and arbitrary vertex weights. -/
 theorem wstar_nonneg (g : Fin s.kind.gadgetCard) : 0 ≤ s.wstar w g :=
   sub_nonneg.2 (s.delta_le_localValue w g)

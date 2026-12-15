@@ -10,7 +10,7 @@ Paper objects covered (Section 5.1, `sec:fos`):
   strip (`StripKind.length_variantRules_le`, Proposition 14 (iii), proved from the formulas), and
   the computation of the baseline `δ_i` and of the replacement weights `w*(g)` from their optimal
   values, by the formulas of FOS14 (`Strip.deltaOf_variantValues`, `Strip.localOf_variantValues`),
-  in `O(1)` time per strip;
+  in `O(1)` time per strip (Proposition 14 (iii));
 * **Proposition 14** of the paper ([NS21, FOS14]), as the statement `NS21Spec` on the
   decomposition algorithm, whose output (`NS21Output`) satisfies `NS21Output.Valid`; it is proved
   in `MwssClawFree.NS21.Spec` from the statements of [NS21] and [FOS14];
@@ -23,8 +23,9 @@ Paper objects covered (Section 5.1, `sec:fos`):
   stable sets (`NS21Output.solveStrip_spec`, `NS21Output.map_fst_solveStrip`) and the bound `O(n²)`
   (`NS21Output.time_phase2M_le`), proved from the sums
   `∑_i n_i = n`, `∑_i n_i² ≤ n²` and `∑_i (size of the adjacency lists of strip i) ≤ 2m`, the
-  last one because the edges of a strip are edges of `G`. The total encoded size `O(n²)` of
-  Proposition 14 (ii) is therefore derived, not assumed.
+  last one because the edges of a strip are edges of `G`. The total encoded size `O(n²)` of the
+  strips, which Proposition 14 stated until version 16 of the paper, is therefore derived, not
+  assumed.
 -/
 
 namespace MwssClawFree
@@ -220,7 +221,7 @@ structure NS21Output (V : Type) where
 
 instance (o : NS21Output V) (i : Fin o.k) : DecidableRel (o.C.strip i).graph.Adj := o.dec i
 
-/-- The lists of the output describe the strips (Proposition 14 (ii), the encoding of the strips):
+/-- The lists of the output describe the strips (the encoding of the strips by the decomposition):
 `vl i`, `al i u` and `e₁ i`, `e₂ i` list without repetitions the vertices of strip `i`, the
 neighbours of `u` in strip `i`, and its extremities. -/
 structure NS21Output.ListsOK (o : NS21Output V) : Prop where
@@ -240,35 +241,37 @@ properties of the output `o` of the decomposition of a connected claw-free graph
 algorithm of [NS21] every field is **proved** (`NS21.IsUngluing.valid`, in `MwssClawFree.NS21.Spec`),
 from the output specification `NS21.NS21AlgSpec` and the literal statements of [NS21] and [FOS14]:
 
-* `graph_eq`: `G` is the composition of the strips (derived in the paper after Proposition 14 from
-  [NS21, Definition 4.4]);
+* `graph_eq`: `G` is the composition of the strips (statement of Proposition 14; not explicit in
+  [NS21], derived in Section S3 of the Supplementary Information from [NS21, Definition 4.4]);
 * the lists describe the strips: `vl`, `al`, `e₁`, `e₂` list, without repetitions, the vertices of
-  each strip, their neighbours in the strip, and the two extremities (this is the encoding of
-  Proposition 14 (ii); the bound `O(n²)` on its total size is *proved*, `sum_size_le`);
+  each strip, their neighbours in the strip, and the two extremities (the output format of the
+  decomposition; the bound `O(n²)` on its total size is *proved*, `sum_size_le`);
 * `cls_used`: every class of the partition contains an extremity (a partition has non-empty
   classes);
-* (i) each strip is of the first kind (all its boundary variants have stability number at most
-  three) or of the second kind (`{claw, net}`-free) (`kinds`); the other half of (i), that every
+* (iii) each strip is of the first kind (all its boundary variants have stability number at most
+  three) or of the second kind (`{claw, net}`-free) (`kinds`); the other part of (iii), that every
   boundary variant of every strip is an induced subgraph of `G`, is **not** a field: it is proved
   from `graph_eq` and from the definition of a composition (`NS21Output.variant_induced_of_graph_eq`,
   `StripComposition.variant_adj_iff`, below);
-* (vii), the composition identity `α_w(G) = ∑_i δ_i + α_{w*}(G*)` ([FOS14, Lemma 2.8] iterated over
+* (v), the composition identity `α_w(G) = ∑_i δ_i + α_{w*}(G*)` ([FOS14, Lemma 2.8] iterated over
   the strips, p. 20:10), is **not** a field: it holds for every strip composition and is proved in
   `MwssClawFree.CompositionIdentityProof` (`StripComposition.compositionIdentity`).
 
-Items (iii)–(vi) are proved from the formulas and from the construction of `MwssClawFree.Composition`;
+Items (i), (ii) and (iv), and the rest of item (iii) (at most four boundary variants, baseline and
+replacement weights in constant time), are proved from the formulas and from the construction of
+`MwssClawFree.Composition`, for every composition of strips;
 the running time `O(n²)` of the decomposition is part of `NS21Spec`, from `NS21.NS21AlgSpec`. -/
 structure NS21Output.Valid (R : Type) [AddCommGroup R] [LinearOrder R] [IsOrderedAddMonoid R]
     [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] (o : NS21Output V) : Prop where
   /-- `G` is the composition of the strips with respect to the partition of the extremities
-  ([FOS14, Definitions 2.2 and 2.3]). Not stated explicitly in [NS21] (the paper derives it
-  in the text after Proposition 14); **proved** for the ungluing (`NS21.IsUngluingWith.graph_eq`)
+  ([FOS14, Definitions 2.2 and 2.3]). Not explicit in [NS21] (the paper derives it in Section S3
+  of the Supplementary Information, as stated after Proposition 14); **proved** for the ungluing (`NS21.IsUngluingWith.graph_eq`)
   from the definitions of the ungluing, of the spikes and of the strips
   ([NS21, Definition 4.4]). -/
   graph_eq : ∀ u v, o.C.graph.Adj u v ↔ G.Adj u v
   /-- The output lists encode the strips (vertices, adjacency lists, extremities). **Provenance:
-  the output format** of the decomposition (Proposition 14 (ii), "total encoded size `O(n²)`";
-  [NS21, Section 7]); not a mathematical property of the strips. The size bound is proved
+  the output format** of the decomposition ([NS21, Section 7]; the total encoded size `O(n²)`
+  was item (ii) of Proposition 14 until version 16 of the paper); not a mathematical property of the strips. The size bound is proved
   (`sum_size_le`). -/
   lists : o.ListsOK
   /-- Every class of the partition contains an extremity. The classes are those of a partition of the
@@ -276,8 +279,8 @@ structure NS21Output.Valid (R : Type) [AddCommGroup R] [LinearOrder R] [IsOrdere
   each S-articulation clique); **proved** for the ungluing (`NS21.IsUngluingWith.cls_used`). -/
   cls_used : ∀ c, ∃ i, ∃ p ∈ o.C.extCls i, p.2 = c
   /-- Every strip is of the first kind (all its boundary variants have stability number at most
-  three) or of the second kind (`{claw, net}`-free) (Proposition 14 (i)). Derived in the paper (text after
-  Proposition 14, item (i)); **proved** for the ungluing (`NS21.IsUngluingWith.kinds`) from the
+  three) or of the second kind (`{claw, net}`-free) (Proposition 14 (iii)). Derived in the paper
+  (Section S3 of the Supplementary Information, as stated after Proposition 14); **proved** for the ungluing (`NS21.IsUngluingWith.kinds`) from the
   statements of [NS21, Lemmas 4.7 and 4.12] and of Fouquet's lemma [FOS14, Lemma 3.1]
   (`NS21.NS21Lemma47weak`, `NS21.NS21Lemma412weak`, `NS21.FouquetLemma`). -/
   kinds : ∀ i, (∀ p ∈ (o.C.strip i).kind.variantRules,
@@ -286,7 +289,7 @@ structure NS21Output.Valid (R : Type) [AddCommGroup R] [LinearOrder R] [IsOrdere
 
 /-! ## The boundary variants are induced subgraphs of the composition
 
-Proposition 14 (i), first half: every boundary variant `G_i \ X` of every strip is an induced
+Proposition 14 (iii), first part: every boundary variant `G_i \ X` of every strip is an induced
 subgraph of the composition `G` (FOS14, Definitions 2.2 and 2.3; compare Lemma 2.4). This is
 **proved** here from the definition of a composition, and is therefore not a field of
 `NS21Output.Valid`. For two vertices `u`, `v` of `V(G_i) \ X`, an edge of the composition between
@@ -363,7 +366,7 @@ theorem mem_verts_of_mem_extCls {j : ι} {p : Finset V × κ} (hp : p ∈ C.extC
   C.ext_subset j _ (StripKind.fst_mem_exts_of_mem_extCls hp) hu
 
 /-- **Every boundary variant of every strip is an induced subgraph of the composition**
-(FOS14, Definitions 2.2 and 2.3; Proposition 14 (i)): on the vertices of a variant `G_i \ X`, the
+(FOS14, Definitions 2.2 and 2.3; Proposition 14 (iii)): on the vertices of a variant `G_i \ X`, the
 adjacency of the composition `G` is that of the strip `G_i`. -/
 theorem variant_adj_iff (i : ι) {r : Bool → Bool → Bool}
     (hr : r ∈ (C.strip i).kind.variantRules) {u v : V}
@@ -385,7 +388,7 @@ theorem variant_adj_iff (i : ι) {r : Bool → Bool → Bool}
 end StripComposition
 
 /-- **Every boundary variant is an induced subgraph of `G`, derived from the field `graph_eq`** of
-`NS21Output.Valid` (Proposition 14 (i), first half): if `G` is the composition of the strips, then
+`NS21Output.Valid` (Proposition 14 (iii), first part): if `G` is the composition of the strips, then
 every boundary variant of every strip is an induced subgraph of `G`. -/
 theorem NS21Output.variant_induced_of_graph_eq {G : SimpleGraph V} (o : NS21Output V)
     (graph_eq : ∀ u v, o.C.graph.Adj u v ↔ G.Adj u v) :
@@ -398,7 +401,7 @@ theorem NS21Output.variant_induced_of_graph_eq {G : SimpleGraph V} (o : NS21Outp
 
 
 /-- **Every boundary variant of a valid output is an induced subgraph of `G`** (Proposition 14
-(i), first half), proved from the field `graph_eq` (`variant_induced_of_graph_eq`). -/
+(iii), first part), proved from the field `graph_eq` (`variant_induced_of_graph_eq`). -/
 theorem NS21Output.Valid.variant_induced {R : Type} [AddCommGroup R] [LinearOrder R]
     [IsOrderedAddMonoid R] [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj]
     {o : NS21Output V} (hV : o.Valid R G) :
@@ -410,8 +413,8 @@ theorem NS21Output.Valid.variant_induced {R : Type} [AddCommGroup R] [LinearOrde
 /-- The result of the decomposition algorithm (Proposition 14): either `G` is recognized as
 `{claw, net}`-free, or it is decomposed into strips. As for the input format `AdjList` of the cost
 model, which carries the proofs that its lists are duplicate-free and complete, the output lists
-of the strips carry the proof `ListsOK` that they encode the strips (the encoding of Proposition 14
-(ii)); this makes the lists usable as adjacency lists (`mkAdj`) inside the algorithm. -/
+of the strips carry the proof `ListsOK` that they encode the strips (the output format of the
+decomposition); this makes the lists usable as adjacency lists (`mkAdj`) inside the algorithm. -/
 inductive NS21Result (V : Type) where
   | clawNetFree
   | strips (o : NS21Output V) (hL : o.ListsOK)
@@ -423,7 +426,7 @@ Section 5; it is **not** a hypothesis of the final theorems: it is proved in
 `MwssClawFree.NS21.Spec` (`NS21.ns21Spec_of_algSpec_weak`) from the output specification of the
 algorithm of [NS21] (`NS21.NS21AlgSpec`), the statements of [NS21, Lemmas 4.7 and 4.12]
 (`NS21.NS21Lemma47weak`, `NS21.NS21Lemma412weak`) and Fouquet's lemma (`NS21.FouquetLemma`). That every boundary variant is an induced subgraph of
-`G` (Proposition 14 (i), first half) is proved from `graph_eq`
+`G` (Proposition 14 (iii), first part) is proved from `graph_eq`
 (`NS21Output.variant_induced_of_graph_eq`). -/
 def NS21Spec (R : Type) [AddCommGroup R] [LinearOrder R] [IsOrderedAddMonoid R]
     (ns21 : GraphAlg NS21Result) (c : ℕ) : Prop :=
@@ -795,9 +798,9 @@ def solveVariant (hL : o.ListsOK) (i : Fin o.k) (p : Bool → Bool → Bool) (xs
 variable {comps ns17 thm13 ns16} {G : SimpleGraph V} [DecidableRel G.Adj] {cc c17 c16 : ℕ}
 
 /-- The three conditions of `chooseSolve_isMWSS` hold on every component of a boundary variant:
-it is claw-free (an induced subgraph of `G`, Proposition 14 (i)), connected, and, if its stability
+it is claw-free (an induced subgraph of `G`, Proposition 14 (iii)), connected, and, if its stability
 number is at least four, `{claw, net}`-free (the strip is then of the second kind, Proposition 14
-(i)). -/
+(iii)). -/
 theorem variant_component_conditions (hV : o.Valid R G) (hcf : ClawFree G) (i : Fin o.k)
     {p : Bool → Bool → Bool} (hp : p ∈ (o.C.strip i).kind.variantRules)
     {L : List (Component (indG (o.C.strip i).graph (o.vsetL i p)))}
@@ -1048,7 +1051,7 @@ theorem pairwiseDisjoint_verts :
 theorem biUnion_verts : (univ : Finset ι).biUnion (fun i => (C.strip i).verts) = univ := by
   ext v; simp only [mem_biUnion, mem_univ, true_and, iff_true]; exact C.verts_cover v
 
-/-- `∑_i n_i = n` (Proposition 14 (ii): the strips partition `V`). -/
+/-- `∑_i n_i = n` (Proposition 14: the vertex sets of the strips partition `V`). -/
 theorem sum_card_verts : ∑ i, (C.strip i).verts.card = Fintype.card V := by
   rw [← card_biUnion C.pairwiseDisjoint_verts, C.biUnion_verts, card_univ]
 
@@ -1082,7 +1085,8 @@ theorem sum_length_vl (hL : o.ListsOK) : ∑ i, (o.vl i).length = Fintype.card V
   simp_rw [length_vl hL]; exact o.C.sum_card_verts
 
 /-- **The adjacency lists of all the strips have total size at most `2m`**: the edges of a strip
-are edges of `G` (Proposition 14 (ii), total encoded size `O(n²)`, here proved). -/
+are edges of `G` (the total encoded size `O(n²)` of the strips, item (ii) of Proposition 14 until
+version 16 of the paper, here proved). -/
 theorem sum_size_le (hV : o.Valid R G) : ∑ i, o.size i ≤ 2 * G.edgeFinset.card := by
   have hL := hV.lists
   have hdeg : ∀ i, ∀ u ∈ (o.C.strip i).verts, (o.al i u).length ≤ G.degree u := by

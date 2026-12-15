@@ -4,7 +4,7 @@ import MwssClawFree.Recombination
 /-!
 # The composition identity of FOS14, proved
 
-Paper object covered: Proposition 14 (vii), the composition identity
+Paper object covered: Proposition 14 (v), the composition identity
 `α_w(G) = ∑_i δ_i + α_{w*}(G*)` of FOS14 (Lemma 2.8, iterated over all the strips as on
 p. 20:10), for the constructed composition `G = C.graph` and replacement graph `G* = C.replGraph`
 of `MwssClawFree.Composition` and for weights in an arbitrary linearly ordered additive commutative
@@ -24,7 +24,7 @@ The proof is global, via traces (FOS14, Section 2.1).
   extremities it meets determine a local configuration (`exists_traceValue_ge`): none (weight at
   most `δ_i`), or a gadget vertex `g` (weight at most `δ_i + w*(g)`); in case (ii), a trace meeting
   both extremities meets them in one vertex of `A₁ ∩ A₂`, hence avoids `A₁ △ A₂`. The selected
-  gadget vertices form a stable set of `G*`: two of them in different strips occupying a common
+  gadget vertices form a stable set of `G*`: two of them in different strips belonging to a common
   class would give two vertices of `T` in extremities of that class.
 * `≥`: a maximum-weight stable set `S*` of `G*` selects at most one vertex per gadget. For each
   strip take a maximum-weight stable set of the corresponding boundary variant
@@ -66,7 +66,7 @@ variable {Gi Vi w}
 omit [IsOrderedAddMonoid R] in
 /-- **Upper bound for one strip.** A stable set `T` of the strip that meets each class in at most
 one vertex has weight at most the value of the local configuration it determines; the selected
-replacement vertex occupies only classes of extremities met by `T`. -/
+replacement vertex belongs only to classes of extremities met by `T`. -/
 theorem exists_traceValue_ge {c₁ c₂ : κ} (k : StripKind V) (hcons : k.ClassConsistent c₁ c₂)
     {T : Finset V} (hTV : T ⊆ Vi) (hT : IsStable Gi T) (hcs : TraceClassStable c₁ c₂ k T) :
     ∃ o : Option (Fin k.gadgetCard), wt w T ≤ traceValue Gi Vi w k o ∧
@@ -153,7 +153,7 @@ theorem exists_traceValue_ge {c₁ c₂ : κ} (k : StripKind V) (hcons : k.Class
 omit [IsOrderedAddMonoid R] in
 /-- **Realization for one strip.** For every local configuration `o` there is a stable set `X` of
 the strip of weight `traceValue o` that meets each class in at most one vertex and meets only
-extremities whose class is occupied by the selected replacement vertex. Uses that the extremities
+extremities whose class is a class to which the selected replacement vertex belongs. Uses that the extremities
 are cliques of the strip. -/
 theorem exists_traceValue_eq {c₁ c₂ : κ} (k : StripKind V) (hcons : k.ClassConsistent c₁ c₂)
     (hcl : ∀ A ∈ k.exts, ∀ u ∈ A, ∀ v ∈ A, u ≠ v → Gi.Adj u v) (o : Option (Fin k.gadgetCard)) :
@@ -365,7 +365,7 @@ end CompositionIdentityProof
 
 open CompositionIdentityProof in
 /-- **The composition identity** (FOS14, Lemma 2.8, iterated over all the strips as on p. 20:10;
-Proposition 14 (vii)), proved for every linearly ordered additive commutative group of weights:
+Proposition 14 (v)), proved for every linearly ordered additive commutative group of weights:
 for every composition of strips `C` and every weight function `w`,
 `α_w(G) = ∑_i δ_i + α_{w*}(G*)`, where `G = C.graph` is the composition and `G* = C.replGraph`
 is the replacement graph. -/

@@ -15,7 +15,7 @@ Contents:
   regularity (`regular_of_cliques`); connected components of a graph;
 * a node lies in at most two members of `𝒮` (`not_three_mem`; [NS21, Lemma 4.4] for members of
   `𝒮`);
-* **spikes** (the elementary step F1 of the paper): an edge with exactly one end in `Q ∈ 𝒮` is soft,
+* **spikes** (the elementary step F1 of this formalization; Section S3 of the Supplementary Information): an edge with exactly one end in `Q ∈ 𝒮` is soft,
   so every component of the rigid structure `G_R` that meets `Q` lies in `Q`; two nodes of `Q` are
   adjacent in `G_S` iff they lie in the same component of `G_R`; hence the spikes of `Q` are exactly
   the components of `G_R` meeting `Q` (`isSpike_iff`), they are cliques of `G_S`

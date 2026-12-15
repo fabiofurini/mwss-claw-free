@@ -54,7 +54,7 @@ are not bounded here; only their inputs are: the connected components (`Componen
 algorithms of [NS17] (`NS17Spec`) and [NS21] (`NS21.NS21AlgSpec`) receive no weights; [NS16] (`NS16Spec`)
 receives the weights `w ∘ φ` of a component, bounded by `w_max`; [GMG86] (`GMG86SpecAll`) receives
 the weights `2 w*` in `[0, 2 n w_max]`; [DPS18] (`DPS18Spec`) receives the weights of `H̄^{×2}` in
-`[0, n w_max]`. In particular the statement of Section 5.5 about the integers computed inside the
+`[0, n w_max]`. In particular the statement of Section 5.4 about the integers computed inside the
 primal–dual algorithm of [GMG86] run on the even weights `2 w*` is a property of the black box,
 not formalized: the hypothesis on [GMG86] says nothing about its dual variables. It rests on two
 literature statements, recorded here for the word-size claim (nothing in Lean depends on them):
@@ -265,7 +265,7 @@ theorem localOf_mem (k : StripKind V) {vals : List ℤ} {B : ℤ}
 
 omit [DecidableEq V] in
 /-- The optimal value of an induced subgraph on `U` lies in `[0, |U| w_max]` (the empty set is
-stable; Section 5.5: "the optimal value of every boundary variant of the `i`-th strip is an
+stable; Section 5.4: "the optimal value of every boundary variant of the `i`-th strip is an
 integer in `[0, n_i w_max]`"). -/
 theorem alphaW_mem (H : SimpleGraph V) [DecidableRel H.Adj] (w : V → ℤ) (Wm : ℕ)
     (hw : ∀ v, |w v| ≤ Wm) (U : Finset V) :

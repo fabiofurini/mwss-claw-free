@@ -2,7 +2,13 @@ import MwssClawFree.Cost.Local
 import MwssClawFree.TriangleReduction
 
 /-!
-# Running time of Proposition 22 (Section 6)
+# Running time of Proposition 22 (Lean extra: Section 6 of version 18 of the paper)
+
+**Lean extra.** Section 6 (`sec:barrier`) and its Proposition 22 (`prop:triangle`) were in the
+paper until version 18 (15 December 2026) and were removed in version 19; they are kept here as an
+extra, and the section, statement and equation labels below are those of version 18
+(`history/paper-proposal-v18-2026-12-15-con-sezione-6.tex` in the research repository). No result
+of the current paper depends on them.
 
 **Proposition 22** (`prop:triangle`): if the promise problem (eq:promise) "given a graph `G` with
 `α(G) ≤ 3`, decide whether `α(G) = 3`" is solved in time `φ(N)` on graphs with `N` vertices, then
@@ -15,7 +21,7 @@ of `MwssClawFree.Cost.Model`.
 ## Input model
 
 The paper fixes the model of computation once (Section 2.1): *the graph is given by adjacency
-lists*. Section 6 does not change it, so the input graph `J` is given as an `AdjList J`, and the
+lists*. Section 6 of version 18 did not change it, so the input graph `J` is given as an `AdjList J`, and the
 algorithm for the promise problem receives its input graph `G` as an `AdjList G` as well. The
 adjacency matrix of `J` used to build `G` is computed by the algorithm, with the preprocessing of
 the constant-time adjacency tests assumed in Section 2.1 (`localMatrixM` applied to the list of all vertices), and is charged.

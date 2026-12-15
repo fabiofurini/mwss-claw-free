@@ -2,7 +2,7 @@ import MwssClawFree.NS21.Kinds
 import MwssClawFree.Cost.Strips
 
 /-!
-# The output of the decomposition of [NS21], and Proposition 14 (i) and the composition, proved
+# The output of the decomposition of [NS21], and Proposition 14 (iii) and the composition, proved
 
 This file states the **output specification** of the decomposition algorithm of [NS21]
 (`IsUngluingWith`, `IsUngluing`, `NS21AlgSpec`) in terms of the literal definitions of
@@ -12,7 +12,7 @@ and `FouquetLemma`) the properties of the output used by the paper, in the form 
 `NS21Output.Valid`:
 
 * `graph_eq`: `G` is the composition of the strips, with one class for each S-articulation clique
-  ([FOS14, Definition 2.3]; step F2 of the paper) — `IsUngluingWith.graph_eq`;
+  ([FOS14, Definition 2.3]; Section S3 of the Supplementary Information) — `IsUngluingWith.graph_eq`;
 * `cls_used`: every class contains an extremity — `IsUngluingWith.cls_used`;
 * `variant_induced`: every boundary variant of a strip is an induced subgraph of `G` —
   `IsUngluingWith.variant_induced`;
@@ -45,10 +45,11 @@ variable {V : Type} [Fintype V] [DecidableEq V]
 /-! ## The output specification -/
 
 /-- **The output `o` is the ungluing of `G` with respect to `𝒮`, with classes `cl`** (the output
-of the algorithm of [NS21], Sections 5–7, as used in Section 5.1 of the paper): the strips are the
+of the algorithm of [NS21], Sections 5–7, as used in Section 5.1 of the paper and in Section S3
+of the Supplementary Information): the strips are the
 connected components of `G_S` ([NS21, Definition 4.4]), each listed once, with the graph `G_S`; the
 classes are the members of `𝒮`, each listed once (`cl` is a bijection onto `𝒮`: one class for each
-S-articulation clique, the choice of Section 5.1 of the paper); the extremities of a strip, each with its class, are the
+S-articulation clique, as in [NS21, Section 7] and Section S3 of the Supplementary Information); the extremities of a strip, each with its class, are the
 pairs `(K, c)` such that `K` is a spike of `cl c` contained in the strip, each listed once
 ([NS21, Definition 4.4]; [FOS14, Definition 2.2]). -/
 structure IsUngluingWith (G : SimpleGraph V) [DecidableRel G.Adj] (𝒮 : Finset (Finset V))
@@ -128,7 +129,7 @@ theorem IsUngluingWith.mem_ext_of_mem {i : Fin o.k} {Q : Finset V} (hQ : Q ∈ �
   exact mem_rcl.2 (SimpleGraph.Reachable.refl x)
 
 /-- **`G` is the composition of the strips** ([FOS14, Definition 2.3]) with respect to the partition
-of their extremities into one class per S-articulation clique (step F2 of the paper): an edge of
+of their extremities into one class per S-articulation clique (Section S3 of the Supplementary Information): an edge of
 `G` is missing from `G_S` iff it joins two different spikes of some `Q ∈ 𝒮`. -/
 theorem IsUngluingWith.graph_eq (u v : V) : o.C.graph.Adj u v ↔ G.Adj u v := by
   constructor
@@ -159,7 +160,7 @@ theorem IsUngluingWith.cls_used [Nonempty V] (c : Fin o.kc) :
   obtain ⟨i, hxi⟩ := o.C.verts_cover x
   exact ⟨i, _, hu.mem_ext_of_mem h (hu.cl_mem c) hx hxi rfl, rfl⟩
 
-/-- **Every boundary variant of every strip is an induced subgraph of `G`** (Proposition 14 (i)):
+/-- **Every boundary variant of every strip is an induced subgraph of `G`** (Proposition 14 (iii)):
 an edge of `G` inside a strip and missing from the strip joins two spikes of a common
 S-articulation clique, which are then two disjoint extremities of the strip in the same class
 (case (ii)), and every boundary variant of case (ii) omits one of them. -/
@@ -192,7 +193,7 @@ variable {G : SimpleGraph V} [DecidableRel G.Adj] {S : Finset V} {o : NS21Output
   {cl : Fin o.kc → Finset V}
 
 /-- **Every strip is of the first kind (all its boundary variants have stability number at most
-three) or of the second kind (`{claw, net}`-free)** (Proposition 14 (i)), from Fouquet's lemma,
+three) or of the second kind (`{claw, net}`-free)** (Proposition 14 (iii)), from Fouquet's lemma,
 the weak form of [NS21, Lemma 4.12] and [NS21, Lemma 4.7]: a strip containing an irregular node
 has `α(G[V(C)]) ≤ 3`, and its boundary variants are induced subgraphs of `G[V(C)]`; a strip whose
 nodes are all regular is `{claw, net}`-free. -/
@@ -437,7 +438,7 @@ The lists of the output encode its strips (`ListsOK`, carried by the constructor
 and `G_S`, "along with the corresponding partitions of the cliques `Q ∈ 𝒮`" (end of the proof of
 [NS21, Theorem 6.1], p. 435), are computed in `O(|V|²)` time. The
 specification also includes, within the same bound, the routine post-processing of the paper
-(Section 5.1 and the text after Proposition 14): the test `𝒮 = ∅`, the connected components of
+(Section 5.1 and Section S3 of the Supplementary Information): the test `𝒮 = ∅`, the connected components of
 `G_S` with their adjacency lists (linear in the size of `G_S`), and the attachment of each spike
 to the strip that contains it, with its class. The running time of this routine step is assumed
 in the specification, not re-proved. Its correctness is proved: the output it describes exists

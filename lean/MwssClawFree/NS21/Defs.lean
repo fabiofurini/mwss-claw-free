@@ -11,7 +11,7 @@ This file formalizes, as literally as possible, the definitions of
   graphs via decomposition*, J. ACM 61(4) (2014), Article 20,
 
 that are needed to state the results of [NS21, Section 4] which the decomposition of Section 5.1 of
-the paper uses, and it states those results as `Prop`s (they are **hypotheses**, never assumed
+the paper (and its derivation in Section S3 of the Supplementary Information) uses, and it states those results as `Prop`s (they are **hypotheses**, never assumed
 here). Every docstring of a literature statement quotes the statement verbatim, with its page.
 
 Definitions (all on a finite simple graph):
