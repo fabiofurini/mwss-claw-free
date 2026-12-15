@@ -21,7 +21,7 @@ docs/
                           cards, main result, two compact contribution cards, Table 2, Lean summary, paper (links,
                           abstract in a closed <details>, BibTeX)
   results.html            Scientific results: three phases, the two contributions in full, why bounded alpha (Lemma 2,
-                          Turán), notes on Table 2 and implications, why claw-free (Proposition 22)
+                          Turán), notes on Table 2 and implications, why claw-free (claw example of Section 4.5)
   formalization.html      Lean formalization: results of the paper and their Lean proofs, results of the literature
                           assumed, routine steps assumed, verification and trusted base (aligned with the root README.md)
   stable-triple.html      Example 1: SI Sections S1.1–S1.2 (11-vertex graph, optimal pair, partition, C1–C4, Proposition 7)
@@ -230,4 +230,4 @@ The module was checked against every number of SI Sections S1.1–S1.4, includin
 
 Example 2 (`trie.js`) keeps its own handling of the keys and of the hash (`#s13=N`, `#s14=N`) because it rebuilds its two players at every change of the weights; with `hashKey` and `destroy()` it could use the player's.
 
-Wording: computed values say "checked exactly in your browser", "nothing is uploaded"; fixed values say "the values shown are those of the Supplementary Information". No claim of optimality or lower bound; Proposition 22 is a conditional statement.
+Wording: computed values say "checked exactly in your browser", "nothing is uploaded"; fixed values say "the values shown are those of the Supplementary Information". No claim of optimality or lower bound.

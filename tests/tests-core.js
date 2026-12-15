@@ -306,8 +306,9 @@
     t.eq([R.n, R.m, R.claw], [14, 18, null], 'S2.1: n = 14, m = 18, claw-free');
     t.eq(R.alpha, 7, 'S2.1: alpha(G) = 7');
     t.eq([R.alphaW, R.optG], [57, [[2, 5, 7, 10, 12]]], 'S2.1: unique maximum-weight stable set {v2,v5,v7,v10,v12}, 57');
-    // Section S2.1, paragraph before Table S4: cases (i), (iii), (iii), (ii), (i)
-    t.eq(R.strips.map(g => g.kase), ['i', 'iii', 'iii', 'ii', 'i'], 'S2.1: cases of G1..G5 = (i), (iii), (iii), (ii), (i)');
+    // Section S2.1 and column "classes" of Table S4: G1, G5 one extremity; G2, G3 two extremities in different classes;
+    // G4 two extremities in the same class (the three cases of the formulas of FOS14, Section 2.1)
+    t.eq(R.strips.map(g => g.kase), ['i', 'iii', 'iii', 'ii', 'i'], 'S2.1: extremities and classes of G1..G5 (FOS14 cases i, iii, iii, ii, i)');
     // Table S4: [alpha(G_i), alpha(G_i \ A1), alpha(G_i \ A2), delta_i, w*(g1), w*(g2), w*(g3)] (null = "--"),
     // and alpha(G4 \ (A1 sym A2)) = 9 (caption)
     const val = (g, label) => { const v = g.variants.find(x => x.label === label); return v ? v.val : null; };
@@ -346,6 +347,9 @@
     t.eq(R.local, [[2], [5], [7, 10], [12], []], 'S2.2 / Figure S12: local sets {v2}, {v5}, {v7,v10}, {v12}, {}');
     t.eq([R.S, R.weightS], [[2, 5, 7, 10, 12], 57], 'S2.2: reconstructed S = {v2,v5,v7,v10,v12}, weight 57 = alpha_w(G)');
     t.eq([R.splus.length, R.S.length, R.alpha], [2, 5, 7], 'S2.2: |S+| = 2 <= |S| = 5 <= alpha(G) = 7');
+    // proof of Corollary 17: v_g in U_i \ U_i(g); for the 3-edge matching {y1P1, x2P2, P3y5}: v2 (or v3), v6, v14
+    t.eq(['g1_1', 'g2_2', 'g5_1'].map(n => R.gstar.find(x => x.name === n).witness), [2, 6, 14], 'Corollary 17 (proof): v_g = v2, v6, v14 for {y1P1, x2P2, P3y5}');
+    t.ok(R.witnessOk, 'Corollary 17 (proof): for every matching of H+, the vertices v_g form a stable set of G');
     // Section S2.2: H+ has matchings with three edges, such as {y1P1, x2P2, P3y5}
     t.ok(R.maxCardHPlus === 3 && R.maxCardHPlusAll.some(M => J(sorted(M.map(k => names[k]))) === J(['g1_1', 'g2_2', 'g5_1'])), 'S2.2: H+ has the 3-edge matching {y1P1, x2P2, P3y5}');
     // Section S2.3 and Figure S13: H+ is simple; doubled graph has a perfect matching of weight 2*30 = 60, using the twin

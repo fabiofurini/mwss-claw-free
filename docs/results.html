@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Scientific results — Claw-free MWSS</title>
-<meta name="description" content="The three phases of the algorithm, the two contributions of the paper, why bounded stability number gives linear time, what is not claimed, and why the claw-free hypothesis matters (Proposition 22).">
+<meta name="description" content="The three phases of the algorithm, the two contributions of the paper, why bounded stability number gives linear time, what is not claimed, and why the claw-free hypothesis matters.">
 <meta name="theme-color" content="#faf8f4">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/katex/katex.min.css">
@@ -87,12 +87,12 @@
 
 <section class="wrap section" id="claws">
   <div class="section-head">
-<div><p class="eyebrow">03 / Why claw-free</p><h2>Without the hypothesis, triangles <em>get in the way.</em></h2></div>
-      <p>Sections 4.5 and 6 of the paper. Claw-freeness enters the correctness of the algorithm for stable triples, through the bound of two neighbours in a stable set, and its running time, through the size of neighbourhoods.</p>
+<div><p class="eyebrow">03 / Why claw-free</p><h2>Without the hypothesis, four candidates <em>are not enough.</em></h2></div>
+      <p>Sections 2.3 and 4.5 of the paper. Claw-freeness enters the correctness of the algorithm for stable triples, through the bound of two neighbours in a stable set, and its running time, through the size of neighbourhoods.</p>
     </div>
     <div class="prose">
-      <p>On arbitrary graphs with \(\alpha(G)\le3\), deciding whether \(\alpha(G)=3\) in time \(\phi(n)\) would detect triangles in \(\OO(n^2+\phi(3n))\) time (Proposition 22, a standard reduction: three copies of the graph, then complementation). Both classes of graphs are dense, so a running time linear in the size of the input would detect triangles in \(\OO(n^2)\) time, and no such algorithm is known.</p>
-      <p>Proposition 22 is a conditional statement, not a lower bound. It does not prove that the problem needs more than quadratic time on arbitrary graphs. It shows that, without the claw-free hypothesis, a linear bound would require a triangle detection algorithm faster than those currently known.</p>
+      <p>In a claw-free graph, a vertex outside a stable set has at most two neighbours in it, since three of them would be the leaves of a claw (Section 2.3). The proof that one of the four candidates is an optimal stable triple uses this bound. Without it, the four candidates do not suffice: in the graph made of a claw with centre \(s\) of weight 10, leaves of weights 5, 4 and 3, and an isolated vertex \(t\) of weight 1, the optimal pair is \(\{s,t\}\), the only defined candidate is \(C_3\), of weight 10, and the three leaves form a stable triple of weight 12 (end of Section 4.5).</p>
+      <p>Versions of the paper up to version 18 also contained a conditional reduction from triangle detection (Proposition 22 of those versions). It is no longer in the paper; its Lean proof is kept as an extra (<a href="formalization.html">formalization</a>).</p>
     </div>
   <p class="note"><a href="index.html#examples">Follow the algorithm for stable triples on the examples</a> · <a href="formalization.html">What is verified in Lean</a> · <a href="index.html#paper">Abstract and BibTeX</a></p>
 </section>
