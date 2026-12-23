@@ -2,7 +2,7 @@ import MwssClawFree.Cost.Phase3
 import MwssClawFree.Auxiliary.Turan
 
 /-!
-# Theorem 18 and Corollaries 19 and 20: the running time for real weights
+# Theorem 17 and Corollaries 18 and 19: the running time for real weights
 
 Paper objects covered (Section 5.1, the two paragraphs before Lemma 15, and Section 5.3,
 `sec:proof-real`):
@@ -15,26 +15,28 @@ Paper objects covered (Section 5.1, the two paragraphs before Lemma 15, and Sect
   at a time, and the union of the returned sets is returned (Section 5.1, "finally, we reduce the
   problem to connected graphs"), with the sums `∑_D n_D² ≤ n²`, `∑_D n_D α(D) log n_D ≤
   n α(G) log n`, `∑_D m_D ≤ m` and at most `n` components;
-* **Theorem 18** (`thm:global-real`): `theorem18`, the correctness and the bound
-  `C (n² + n α(G) ⌊log₂ n⌋ + 1)`, with an explicit constant `C18` depending only on the constants of
+* **Theorem 17** (`thm:global-real`): `theorem17`, the correctness and the bound
+  `C (n² + n α(G) ⌊log₂ n⌋ + 1)`, with an explicit constant `C17` depending only on the constants of
   the literature hypotheses and on the constant of Theorem 13; and its "in particular" clause,
-  `theorem18_quadratic`: `O(n²)` when `α(G) ⌊log₂ n⌋ ≤ K n`;
+  `theorem17_quadratic`: `O(n²)` when `α(G) ⌊log₂ n⌋ ≤ K n`;
 * the cost of Phase III in terms of `n` and `α(G)` (Section 5.3):
   `NS21Output.time_phase3M_le_alpha`, `O(n α(G) log n)`, and
   `NS21Output.time_phase3M_le_of_alpha_le`, `O(n log n)` for bounded `α`;
-* **Corollary 19** (`cor:matching-reduction`): the algorithm `mwssClawFreeOneMatch` runs the
+* **Corollary 18** (`cor:matching-reduction`): the algorithm `mwssClawFreeOneMatch` runs the
   algorithm for a connected graph on every component up to the construction of `H̄`
   (`prepConnected`), makes **one** call of the matching algorithm on the disjoint union `Γ` of the
   graphs `H̄` (`EdgeListGraph.sigma`), splits the matching among the components (a maximum-weight
   matching of `Γ` restricts to a maximum-weight matching of every `H̄`,
-  `EdgeListGraph.isMaxWeightMatchingOn_restr`), and reconstructs every component. `corollary19`:
+  `EdgeListGraph.isMaxWeightMatchingOn_restr`), and reconstructs every component. `corollary18`:
   for every matching algorithm returning a maximum-weight matching, it returns a maximum-weight
   stable set, `Γ` is simple with at most `3n` vertices and `3n` edges, and the running time is at
-  most `C (n² + 1)` plus the time of the one call (`C = C19 …`, constants of the literature
-  hypotheses and of Theorem 13 only); `corollary19_bound`: `C (n² + 1) + f (3n) (3n)` when the
+  most `C (n² + 1)` plus the time of the one call (`C = C18 …`, constants of the literature
+  hypotheses and of Theorem 13 only); `corollary18_bound`: `C (n² + 1) + f (3n) (3n)` when the
   matching algorithm runs in at most `f n_Γ m_Γ` steps, `f` monotone;
-* **Corollary 20** (`cor:edge-sensitive`): `corollary20`, the bound
-  `C (α(G) (⌊log₂ (α(G) + 2)⌋ + 1) (n + m + 1) + 1)`, and `corollary20_linear`: linear time
+* **Corollary 19** (`cor:edge-sensitive`): `corollary19`, the bound `C α(G) ⌊log₂ α(G)⌋ (n + m)`
+  under the assumptions `m ≥ 1` and `α(G) ≥ 2` of the paper; `corollary19_general`, the bound
+  `C (α(G) (⌊log₂ (α(G) + 2)⌋ + 1) (n + m + 1) + 1)` for every graph (the form of the paper until
+  version 23 of 23 December 2026); and `corollary19_linear`: linear time
   `C_r (n + m + 1)` on claw-free graphs with `α(G) ≤ r`, for every fixed `r` (the central claim).
 
 `⌊log₂⌋` is `Nat.log 2` throughout.
@@ -47,7 +49,7 @@ components), `NS17Spec` (Proposition 12), `NS16Spec` ([NS16]), `NS21Spec` (Propo
 `GMG86SpecAll` ((P1)–(P4) of [GMG86]); the running time of Theorem 13 is the parameter
 `thm13 : Thm13Cost R`, a result of the paper proved in `MwssClawFree.Cost.AlphaThree` and packaged in
 `MwssClawFree.Cost.Main` (`thm13Proved`), not a hypothesis of the final theorems. No hypothesis bounds the number of augmentations or the cardinality
-of a matching: the bound `α(G)` is Corollary 17 (`NS21Output.cardBound`) and the count of stages is
+of a matching: the bound `α(G)` is Corollary 16 (`NS21Output.cardBound`) and the count of stages is
 `GMG86Spec.time_le`.
 -/
 
@@ -65,7 +67,7 @@ variable (comps : CompAlg) (ns17 : GraphAlg Finset) (thm13 : Thm13Cost R) (ns16 
   (ns21 : GraphAlg NS21Result) (mat : MatchAlg R)
 
 /-- **The algorithm for a connected claw-free graph** (Section 5.1, last paragraph, and proof of
-Theorem 18): run the test of Proposition 12 and the algorithm of Theorem 13; if it returns a
+Theorem 17): run the test of Proposition 12 and the algorithm of Theorem 13; if it returns a
 maximum-weight stable set (`α ≤ 3`), return it; otherwise (`α ≥ 4`) decompose with
 Proposition 14; a `{claw, net}`-free graph is solved by [NS16], a decomposed graph by Phases II and
 III. -/
@@ -83,7 +85,7 @@ def solveConnected {W : Type} [Fintype W] [DecidableEq W] (G : SimpleGraph W) [D
       let T ← NS21Output.phase2M comps ns17 thm13 ns16 hL I.vs w
       o.phase3M T mat
 
-/-- **The algorithm of Theorem 18**: compute the connected components, solve each of them with
+/-- **The algorithm of Theorem 17**: compute the connected components, solve each of them with
 `solveConnected`, and return the union of the returned stable sets. A component `K` is solved as a
 graph on the vertex type `{x // x ∈ K.D}` with the weights `fun x => w x.1`; this is the relabelling
 of the component to dense identifiers, charged `n_D + 2 m_D` steps by `byComponents`
@@ -142,7 +144,7 @@ theorem solveConnected_isMWSS (hcomps : ComponentsSpec comps cc) (h17 : NS17Spec
       exact NS21Output.phase3M_isMWSS hres
         (phase2OK_phase2M hres hL hcf hcomps h17 h16 I.vs w) hmat
 
-/-- **Correctness of the algorithm of Theorem 18**: it returns a maximum-weight stable set of every
+/-- **Correctness of the algorithm of Theorem 17**: it returns a maximum-weight stable set of every
 claw-free graph, for arbitrary weights. -/
 theorem mwssClawFree_isMWSS (hcomps : ComponentsSpec comps cc) (h17 : NS17Spec ns17 c17)
     (h16 : NS16Spec ns16 c16) (h21 : NS21Spec R ns21 c21) (hmat : MatchCorrect mat)
@@ -179,11 +181,12 @@ theorem log_mul_le (a b : ℕ) (ha : a ≠ 0) (hb : b ≠ 0) :
   have := Nat.log_lt_of_lt_pow (Nat.mul_ne_zero ha hb) h3
   omega
 
-/-- **The algebra of Corollary 20**: if `r ≤ n` and `n² ≤ r (n + 2m)` (Lemma 2), then
-`n² + n r log n + 1 ≤ 5 r (log(r + 2) + 1)(n + m + 1) + 1`. As in the paper,
+/-- **The algebra of Corollary 19, for every graph** (the form of the paper until version 23 of
+23 December 2026, before the assumptions `m ≥ 1` and `α(G) ≥ 2`): if `r ≤ n` and
+`n² ≤ r (n + 2m)` (Lemma 2), then `n² + n r log n + 1 ≤ 5 r (log(r + 2) + 1)(n + m + 1) + 1`. As in the paper,
 `n r log n ≤ r log r · n + n²` (here `log n ≤ log r + log(⌊n/r⌋ + 1) + 1` and
 `r log(⌊n/r⌋ + 1) ≤ r ⌊n/r⌋ ≤ n`). -/
-theorem cor20_algebra (n m r : ℕ) (hr : r ≤ n) (hden : n ^ 2 ≤ r * (n + 2 * m)) :
+theorem cor19_algebra_general (n m r : ℕ) (hr : r ≤ n) (hden : n ^ 2 ≤ r * (n + 2 * m)) :
     n ^ 2 + n * r * Nat.log 2 n + 1 ≤ 5 * (r * (Nat.log 2 (r + 2) + 1) * (n + m + 1)) + 1 := by
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · simp
@@ -220,8 +223,33 @@ theorem cor20_algebra (n m r : ℕ) (hr : r ≤ n) (hden : n ^ 2 ≤ r * (n + 2 
       _ = _ := by ring
   omega
 
+/-- **The algebra of Corollary 19** (`cor:edge-sensitive`), under the assumptions of the paper
+`m ≥ 1` and `α(G) ≥ 2` (Section 1): if `2 ≤ r ≤ n`, `m ≥ 1` and `n² ≤ r (n + 2m)` (Lemma 2), then
+`n² + n r log n + 1 ≤ 31 r log r (n + m)`. Derived from `cor19_algebra_general` with
+`log(r + 2) + 1 ≤ 3 log r` (since `log(r + 2) ≤ log(2r) = log r + 1` and `log r ≥ 1`),
+`n + m + 1 ≤ 2 (n + m)` and `1 ≤ r log r (n + m)`. -/
+theorem cor19_algebra (n m r : ℕ) (hr : r ≤ n) (hden : n ^ 2 ≤ r * (n + 2 * m)) (hr2 : 2 ≤ r)
+    (hm : 1 ≤ m) :
+    n ^ 2 + n * r * Nat.log 2 n + 1 ≤ 31 * (r * Nat.log 2 r * (n + m)) := by
+  have h := cor19_algebra_general n m r hr hden
+  have hL1 : 1 ≤ Nat.log 2 r := Nat.log_pos (by norm_num) hr2
+  have hL : Nat.log 2 (r + 2) + 1 ≤ 3 * Nat.log 2 r := by
+    have h1 : Nat.log 2 (r + 2) ≤ Nat.log 2 (r * 2) := Nat.log_mono_right (by omega)
+    have h2 : Nat.log 2 (r * 2) = Nat.log 2 r + 1 := Nat.log_mul_base (by norm_num) (by omega)
+    omega
+  have hN : n + m + 1 ≤ 2 * (n + m) := by omega
+  have hrL : 1 ≤ r * Nat.log 2 r := Nat.one_le_iff_ne_zero.2 (Nat.mul_ne_zero (by omega) (by omega))
+  have hpos : 1 ≤ r * Nat.log 2 r * (n + m) := by
+    calc 1 = 1 * 1 := rfl
+      _ ≤ r * Nat.log 2 r * (n + m) := Nat.mul_le_mul hrL (by omega)
+  calc n ^ 2 + n * r * Nat.log 2 n + 1
+      ≤ 5 * (r * (Nat.log 2 (r + 2) + 1) * (n + m + 1)) + 1 := h
+    _ ≤ 5 * (r * (3 * Nat.log 2 r) * (2 * (n + m))) + r * Nat.log 2 r * (n + m) :=
+        Nat.add_le_add (Nat.mul_le_mul_left 5 (Nat.mul_le_mul (Nat.mul_le_mul_left r hL) hN)) hpos
+    _ = 31 * (r * Nat.log 2 r * (n + m)) := by ring
+
 /-- The bound of Section 5.3 for `n_Γ ≤ 3n`, `m_Γ ≤ 3n` and `r = a ≤ n`, in the form of
-Theorem 18. -/
+Theorem 17. -/
 theorem gmg_budget_le (c n a : ℕ) (ha : a ≤ n) :
     c * (6 * n + 1) + (a + 1) * (c * (3 * n + 3 * n * (Nat.log 2 n + 2) + 1)) ≤
       28 * c * (n ^ 2 + n * a * Nat.log 2 n + 1) := by
@@ -265,7 +293,7 @@ def phase2Const (cc c17 c16 C13 : ℕ) : ℕ := 2 * (4 * (2 * (cc + (c17 + C13 +
 def connConst (cc c17 c16 c21 C13 : ℕ) : ℕ :=
   2 * c17 + 2 * C13 + c21 + 3 * c16 + 3 * phase2Const cc c17 c16 C13 + 200
 
-/-- **Cost of the algorithm for a connected claw-free graph** (Lemma 15 and proof of Theorem 18):
+/-- **Cost of the algorithm for a connected claw-free graph** (Lemma 15 and proof of Theorem 17):
 `O(n²)` plus the time `B` of the matching call, where `B` bounds the running time of the matching
 algorithm on every simple graph with at most `3n` vertices and `3n` edges all of whose
 maximum-weight matchings have at most `α(G)` edges and whose edge weights lie in `[0, Wb]`, for a
@@ -345,7 +373,7 @@ theorem time_solveConnected_le (hcomps : ComponentsSpec comps cc) (h17 : NS17Spe
         (fun e _ => ⟨(o.replW_bounds hT e).1, (o.replW_bounds hT e).2.trans hWb⟩)
       omega
 
-/-- **Cost of the algorithm of Theorem 18, component by component**: the components cost
+/-- **Cost of the algorithm of Theorem 17, component by component**: the components cost
 `O(n + m)` (including the relabelling of every component, `n_D + 2 m_D` steps), and each component
 `D` costs `O(n_D²)` plus the time of its matching call, bounded by `Bf n_D α(D)`. -/
 theorem time_mwssClawFree_le_sum (hcomps : ComponentsSpec comps cc) (h17 : NS17Spec ns17 c17)
@@ -402,24 +430,24 @@ theorem time_mwssClawFree_le_sum (hcomps : ComponentsSpec comps cc) (h17 : NS17S
   rw [Nat.add_mul cc 2]
   omega
 
-/-- The explicit constant of Theorem 18. -/
-def C18 (cc c17 c16 c21 cG C13 : ℕ) : ℕ :=
+/-- The explicit constant of Theorem 17. -/
+def C17 (cc c17 c16 c21 cG C13 : ℕ) : ℕ :=
   2 * (connConst cc c17 c16 c21 C13 + 28 * cG) + 3 * (cc + 2) + 1
 
-/-- **Theorem 18** (`thm:global-real`), with its explicit constant: the algorithm `mwssClawFree`
+/-- **Theorem 17** (`thm:global-real`), with its explicit constant: the algorithm `mwssClawFree`
 (with the algorithm of [GMG86] as matching algorithm) returns a maximum-weight stable set of every
 claw-free graph with arbitrary real weights, in at most
-`C18 · (n² + n α(G) ⌊log₂ n⌋ + 1)` steps. -/
-theorem theorem18_explicit (hcomps : ComponentsSpec comps cc) (h17 : NS17Spec ns17 c17)
+`C17 · (n² + n α(G) ⌊log₂ n⌋ + 1)` steps. -/
+theorem theorem17_explicit (hcomps : ComponentsSpec comps cc) (h17 : NS17Spec ns17 c17)
     (h16 : NS16Spec ns16 c16) (h21 : NS21Spec R ns21 c21) {cG : ℕ} (hgmg : GMG86SpecAll mat cG)
     {W : Type} [Fintype W] [DecidableEq W] (G : SimpleGraph W) [DecidableRel G.Adj]
     (I : AdjList G) (w : W → R) (hcf : ClawFree G) :
     IsMWSS G w (mwssClawFree comps ns17 thm13 ns16 ns21 mat G I w).ret ∧
     (mwssClawFree comps ns17 thm13 ns16 ns21 mat G I w).time ≤
-      C18 cc c17 c16 c21 cG thm13.C *
+      C17 cc c17 c16 c21 cG thm13.C *
         (Fintype.card W ^ 2 + Fintype.card W * alpha G * Nat.log 2 (Fintype.card W) + 1) := by
   refine ⟨mwssClawFree_isMWSS hcomps h17 h16 h21 hgmg.matchCorrect G I w hcf, ?_⟩
-  -- the budget of a matching call, from the count of Section 5.3 and Corollary 17
+  -- the budget of a matching call, from the count of Section 5.3 and Corollary 16
   set Bf : ℕ → ℕ → ℕ := fun n a =>
     cG * (6 * n + 1) + (a + 1) * (cG * (3 * n + 3 * n * (Nat.log 2 n + 2) + 1))
   have hB : ∀ {W' : Type} [Fintype W'] [DecidableEq W'] (G' : SimpleGraph W') [DecidableRel G'.Adj]
@@ -501,81 +529,105 @@ theorem theorem18_explicit (hcomps : ComponentsSpec comps cc) (h17 : NS17Spec ns
   have q4 := Nat.mul_le_mul_left (cc + 2) (show n + G.edgeFinset.card + 1 ≤
     3 * (n ^ 2 + n * α * lg + 1) by omega)
   have q5 := Nat.mul_le_mul_left (Kc + 28 * cG) hn
-  have e : C18 cc c17 c16 c21 cG thm13.C * (n ^ 2 + n * α * lg + 1) =
+  have e : C17 cc c17 c16 c21 cG thm13.C * (n ^ 2 + n * α * lg + 1) =
       2 * ((Kc + 28 * cG) * n ^ 2) + 2 * ((Kc + 28 * cG) * (n * α * lg)) + 2 * (Kc + 28 * cG) +
         3 * ((cc + 2) * (n ^ 2 + n * α * lg + 1)) + (n ^ 2 + n * α * lg + 1) := by
-    simp only [C18, Kc]; ring
+    simp only [C17, Kc]; ring
   rw [e]
   have e4 : (cc + 2) * (3 * (n ^ 2 + n * α * lg + 1)) =
       3 * ((cc + 2) * (n ^ 2 + n * α * lg + 1)) := by ring
   have e5 : n * (Kc + 28 * cG) = (Kc + 28 * cG) * n := by ring
   omega
 
-/-- **Theorem 18** (`thm:global-real`): there is a constant `C`, depending only on the constants
+/-- **Theorem 17** (`thm:global-real`): there is a constant `C`, depending only on the constants
 of the literature hypotheses and on the constant of Theorem 13, such that the algorithm returns a
 maximum-weight stable set of every claw-free graph with arbitrary real weights in at most
 `C (n² + n α(G) ⌊log₂ n⌋ + 1)` steps. -/
-theorem theorem18 (hcomps : ComponentsSpec comps cc) (h17 : NS17Spec ns17 c17)
+theorem theorem17 (hcomps : ComponentsSpec comps cc) (h17 : NS17Spec ns17 c17)
     (h16 : NS16Spec ns16 c16) (h21 : NS21Spec R ns21 c21) {cG : ℕ} (hgmg : GMG86SpecAll mat cG) :
     ∃ C : ℕ, ∀ {W : Type} [Fintype W] [DecidableEq W] (G : SimpleGraph W) [DecidableRel G.Adj]
       (I : AdjList G) (w : W → R), ClawFree G →
       IsMWSS G w (mwssClawFree comps ns17 thm13 ns16 ns21 mat G I w).ret ∧
       (mwssClawFree comps ns17 thm13 ns16 ns21 mat G I w).time ≤
         C * (Fintype.card W ^ 2 + Fintype.card W * alpha G * Nat.log 2 (Fintype.card W) + 1) :=
-  ⟨C18 cc c17 c16 c21 cG thm13.C, fun G _ I w hcf =>
-    theorem18_explicit hcomps h17 h16 h21 hgmg G I w hcf⟩
+  ⟨C17 cc c17 c16 c21 cG thm13.C, fun G _ I w hcf =>
+    theorem17_explicit hcomps h17 h16 h21 hgmg G I w hcf⟩
 
-/-- **Corollary 20** (`cor:edge-sensitive`): the algorithm of Theorem 18 runs in
-`O(α(G) log(α(G) + 2) (n + m + 1))` time: at most
-`5 C18 (α(G) (⌊log₂(α(G) + 2)⌋ + 1)(n + m + 1) + 1)` steps (the `+ 1` only matters for the empty
-graph, see `corollary20_nonempty`). Proved from Theorem 18, Lemma 2 (`lemma2_density`) and
-`cor20_algebra`. -/
-theorem corollary20 (hcomps : ComponentsSpec comps cc) (h17 : NS17Spec ns17 c17)
+/-- **Corollary 19 for every graph** (the form of the paper until version 23 of 23 December 2026,
+before the assumptions `m ≥ 1` and `α(G) ≥ 2`; `corollary19` derives the current form): the
+algorithm of Theorem 17 runs in `O(α(G) log(α(G) + 2) (n + m + 1))` time: at most
+`5 C17 (α(G) (⌊log₂(α(G) + 2)⌋ + 1)(n + m + 1) + 1)` steps (the `+ 1` only matters for the empty
+graph, see `corollary19_general_nonempty`). Proved from Theorem 17, Lemma 2 (`lemma2_density`) and
+`cor19_algebra_general`. -/
+theorem corollary19_general (hcomps : ComponentsSpec comps cc) (h17 : NS17Spec ns17 c17)
     (h16 : NS16Spec ns16 c16) (h21 : NS21Spec R ns21 c21) {cG : ℕ} (hgmg : GMG86SpecAll mat cG)
     {W : Type} [Fintype W] [DecidableEq W] (G : SimpleGraph W) [DecidableRel G.Adj]
     (I : AdjList G) (w : W → R) (hcf : ClawFree G) :
     IsMWSS G w (mwssClawFree comps ns17 thm13 ns16 ns21 mat G I w).ret ∧
     (mwssClawFree comps ns17 thm13 ns16 ns21 mat G I w).time ≤
-      5 * C18 cc c17 c16 c21 cG thm13.C * (alpha G * (Nat.log 2 (alpha G + 2) + 1) *
+      5 * C17 cc c17 c16 c21 cG thm13.C * (alpha G * (Nat.log 2 (alpha G + 2) + 1) *
         (Fintype.card W + G.edgeFinset.card + 1) + 1) := by
-  obtain ⟨h1, h2⟩ := theorem18_explicit (thm13 := thm13) hcomps h17 h16 h21 hgmg G I w hcf
+  obtain ⟨h1, h2⟩ := theorem17_explicit (thm13 := thm13) hcomps h17 h16 h21 hgmg G I w hcf
   refine ⟨h1, h2.trans ?_⟩
-  have ha := cor20_algebra (Fintype.card W) G.edgeFinset.card (alpha G) (alpha_le_card G)
+  have ha := cor19_algebra_general (Fintype.card W) G.edgeFinset.card (alpha G) (alpha_le_card G)
     (lemma2_density G)
-  calc C18 cc c17 c16 c21 cG thm13.C *
+  calc C17 cc c17 c16 c21 cG thm13.C *
         (Fintype.card W ^ 2 + Fintype.card W * alpha G * Nat.log 2 (Fintype.card W) + 1)
-      ≤ C18 cc c17 c16 c21 cG thm13.C * (5 * (alpha G * (Nat.log 2 (alpha G + 2) + 1) *
+      ≤ C17 cc c17 c16 c21 cG thm13.C * (5 * (alpha G * (Nat.log 2 (alpha G + 2) + 1) *
         (Fintype.card W + G.edgeFinset.card + 1)) + 1) := Nat.mul_le_mul_left _ ha
-    _ ≤ C18 cc c17 c16 c21 cG thm13.C * (5 * (alpha G * (Nat.log 2 (alpha G + 2) + 1) *
+    _ ≤ C17 cc c17 c16 c21 cG thm13.C * (5 * (alpha G * (Nat.log 2 (alpha G + 2) + 1) *
         (Fintype.card W + G.edgeFinset.card + 1) + 1)) := Nat.mul_le_mul_left _ (by omega)
     _ = _ := by ring
 
-/-- **Corollary 20 for non-empty graphs**: `C (α(G) (⌊log₂(α(G) + 2)⌋ + 1)(n + m + 1))`, with no
+/-- **Corollary 19 for non-empty graphs**: `C (α(G) (⌊log₂(α(G) + 2)⌋ + 1)(n + m + 1))`, with no
 additive term. -/
-theorem corollary20_nonempty (hcomps : ComponentsSpec comps cc) (h17 : NS17Spec ns17 c17)
+theorem corollary19_general_nonempty (hcomps : ComponentsSpec comps cc) (h17 : NS17Spec ns17 c17)
     (h16 : NS16Spec ns16 c16) (h21 : NS21Spec R ns21 c21) {cG : ℕ} (hgmg : GMG86SpecAll mat cG)
     {W : Type} [Fintype W] [DecidableEq W] [Nonempty W] (G : SimpleGraph W) [DecidableRel G.Adj]
     (I : AdjList G) (w : W → R) (hcf : ClawFree G) :
     (mwssClawFree comps ns17 thm13 ns16 ns21 mat G I w).time ≤
-      10 * C18 cc c17 c16 c21 cG thm13.C * (alpha G * (Nat.log 2 (alpha G + 2) + 1) *
+      10 * C17 cc c17 c16 c21 cG thm13.C * (alpha G * (Nat.log 2 (alpha G + 2) + 1) *
         (Fintype.card W + G.edgeFinset.card + 1)) := by
-  have h := (corollary20 (thm13 := thm13) hcomps h17 h16 h21 hgmg G I w hcf).2
+  have h := (corollary19_general (thm13 := thm13) hcomps h17 h16 h21 hgmg G I w hcf).2
   have hα : 1 ≤ alpha G := by
     obtain ⟨v⟩ := ‹Nonempty W›
     exact card_le_alpha G (S := {v}) (by simp [IsStable])
   have hpos : 1 ≤ alpha G * (Nat.log 2 (alpha G + 2) + 1) * (Fintype.card W + G.edgeFinset.card + 1) :=
     Nat.one_le_iff_ne_zero.2 (by positivity)
   refine h.trans ?_
-  calc 5 * C18 cc c17 c16 c21 cG thm13.C * (alpha G * (Nat.log 2 (alpha G + 2) + 1) *
+  calc 5 * C17 cc c17 c16 c21 cG thm13.C * (alpha G * (Nat.log 2 (alpha G + 2) + 1) *
         (Fintype.card W + G.edgeFinset.card + 1) + 1)
-      ≤ 5 * C18 cc c17 c16 c21 cG thm13.C * (2 * (alpha G * (Nat.log 2 (alpha G + 2) + 1) *
+      ≤ 5 * C17 cc c17 c16 c21 cG thm13.C * (2 * (alpha G * (Nat.log 2 (alpha G + 2) + 1) *
         (Fintype.card W + G.edgeFinset.card + 1))) := Nat.mul_le_mul_left _ (by omega)
     _ = _ := by ring
 
-/-- **Corollary 20, linear time for bounded stability number** (the central claim): for every
+/-- **Corollary 19** (`cor:edge-sensitive`), in the form of the paper: under the assumptions
+`m ≥ 1` and `α(G) ≥ 2` of Section 1, the algorithm of Theorem 17 returns a maximum-weight stable set
+in `O(α(G) log α(G) (n + m))` time, at most `31 C17 α(G) ⌊log₂ α(G)⌋ (n + m)` steps. Proved from
+Theorem 17, Lemma 2 (`lemma2_density`) and `cor19_algebra`. -/
+theorem corollary19 (hcomps : ComponentsSpec comps cc) (h17 : NS17Spec ns17 c17)
+    (h16 : NS16Spec ns16 c16) (h21 : NS21Spec R ns21 c21) {cG : ℕ} (hgmg : GMG86SpecAll mat cG)
+    {W : Type} [Fintype W] [DecidableEq W] (G : SimpleGraph W) [DecidableRel G.Adj]
+    (I : AdjList G) (w : W → R) (hcf : ClawFree G) (hα : 2 ≤ alpha G)
+    (hm : 1 ≤ G.edgeFinset.card) :
+    IsMWSS G w (mwssClawFree comps ns17 thm13 ns16 ns21 mat G I w).ret ∧
+    (mwssClawFree comps ns17 thm13 ns16 ns21 mat G I w).time ≤
+      31 * C17 cc c17 c16 c21 cG thm13.C *
+        (alpha G * Nat.log 2 (alpha G) * (Fintype.card W + G.edgeFinset.card)) := by
+  obtain ⟨h1, h2⟩ := theorem17_explicit (thm13 := thm13) hcomps h17 h16 h21 hgmg G I w hcf
+  refine ⟨h1, h2.trans ?_⟩
+  have ha := cor19_algebra (Fintype.card W) G.edgeFinset.card (alpha G) (alpha_le_card G)
+    (lemma2_density G) hα hm
+  calc C17 cc c17 c16 c21 cG thm13.C *
+        (Fintype.card W ^ 2 + Fintype.card W * alpha G * Nat.log 2 (Fintype.card W) + 1)
+      ≤ C17 cc c17 c16 c21 cG thm13.C * (31 * (alpha G * Nat.log 2 (alpha G) *
+        (Fintype.card W + G.edgeFinset.card))) := Nat.mul_le_mul_left _ ha
+    _ = _ := by ring
+
+/-- **Corollary 19, linear time for bounded stability number** (the central claim): for every
 `r`, there is a constant `C_r` such that the algorithm runs in at most `C_r (n + m + 1)` steps on
 every claw-free graph with `α(G) ≤ r`. -/
-theorem corollary20_linear (hcomps : ComponentsSpec comps cc) (h17 : NS17Spec ns17 c17)
+theorem corollary19_linear (hcomps : ComponentsSpec comps cc) (h17 : NS17Spec ns17 c17)
     (h16 : NS16Spec ns16 c16) (h21 : NS21Spec R ns21 c21) {cG : ℕ} (hgmg : GMG86SpecAll mat cG)
     (r : ℕ) :
     ∃ C : ℕ, ∀ {W : Type} [Fintype W] [DecidableEq W] (G : SimpleGraph W) [DecidableRel G.Adj]
@@ -583,25 +635,25 @@ theorem corollary20_linear (hcomps : ComponentsSpec comps cc) (h17 : NS17Spec ns
       IsMWSS G w (mwssClawFree comps ns17 thm13 ns16 ns21 mat G I w).ret ∧
       (mwssClawFree comps ns17 thm13 ns16 ns21 mat G I w).time ≤
         C * (Fintype.card W + G.edgeFinset.card + 1) := by
-  refine ⟨5 * C18 cc c17 c16 c21 cG thm13.C * (r * (Nat.log 2 (r + 2) + 1) + 1), ?_⟩
+  refine ⟨5 * C17 cc c17 c16 c21 cG thm13.C * (r * (Nat.log 2 (r + 2) + 1) + 1), ?_⟩
   intro W _ _ G _ I w hcf hr
-  obtain ⟨h1, h2⟩ := corollary20 (thm13 := thm13) hcomps h17 h16 h21 hgmg G I w hcf
+  obtain ⟨h1, h2⟩ := corollary19_general (thm13 := thm13) hcomps h17 h16 h21 hgmg G I w hcf
   refine ⟨h1, h2.trans ?_⟩
   have hl : Nat.log 2 (alpha G + 2) ≤ Nat.log 2 (r + 2) := Nat.log_mono_right (by omega)
   have hx : alpha G * (Nat.log 2 (alpha G + 2) + 1) ≤ r * (Nat.log 2 (r + 2) + 1) :=
     Nat.mul_le_mul hr (by omega)
   have hy := Nat.mul_le_mul_right (Fintype.card W + G.edgeFinset.card + 1) hx
-  calc 5 * C18 cc c17 c16 c21 cG thm13.C * (alpha G * (Nat.log 2 (alpha G + 2) + 1) *
+  calc 5 * C17 cc c17 c16 c21 cG thm13.C * (alpha G * (Nat.log 2 (alpha G + 2) + 1) *
         (Fintype.card W + G.edgeFinset.card + 1) + 1)
-      ≤ 5 * C18 cc c17 c16 c21 cG thm13.C * (r * (Nat.log 2 (r + 2) + 1) *
+      ≤ 5 * C17 cc c17 c16 c21 cG thm13.C * (r * (Nat.log 2 (r + 2) + 1) *
         (Fintype.card W + G.edgeFinset.card + 1) + (Fintype.card W + G.edgeFinset.card + 1)) :=
         Nat.mul_le_mul_left _ (by omega)
     _ = _ := by ring
 
-/-- **Theorem 18, "in particular"** (`thm:global-real`): when `α(G) = O(n / log n)`, that is
+/-- **Theorem 17, "in particular"** (`thm:global-real`): when `α(G) = O(n / log n)`, that is
 `α(G) ⌊log₂ n⌋ ≤ K n` for a constant `K`, the algorithm runs in `O(n²)` time: at most
-`C18 (K + 1) (n² + 1)` steps. -/
-theorem theorem18_quadratic (hcomps : ComponentsSpec comps cc) (h17 : NS17Spec ns17 c17)
+`C17 (K + 1) (n² + 1)` steps. -/
+theorem theorem17_quadratic (hcomps : ComponentsSpec comps cc) (h17 : NS17Spec ns17 c17)
     (h16 : NS16Spec ns16 c16) (h21 : NS21Spec R ns21 c21) {cG : ℕ} (hgmg : GMG86SpecAll mat cG)
     (K : ℕ) :
     ∃ C : ℕ, ∀ {W : Type} [Fintype W] [DecidableEq W] (G : SimpleGraph W) [DecidableRel G.Adj]
@@ -609,16 +661,16 @@ theorem theorem18_quadratic (hcomps : ComponentsSpec comps cc) (h17 : NS17Spec n
       alpha G * Nat.log 2 (Fintype.card W) ≤ K * Fintype.card W →
       IsMWSS G w (mwssClawFree comps ns17 thm13 ns16 ns21 mat G I w).ret ∧
       (mwssClawFree comps ns17 thm13 ns16 ns21 mat G I w).time ≤ C * (Fintype.card W ^ 2 + 1) := by
-  refine ⟨C18 cc c17 c16 c21 cG thm13.C * (K + 1), ?_⟩
+  refine ⟨C17 cc c17 c16 c21 cG thm13.C * (K + 1), ?_⟩
   intro W _ _ G _ I w hcf hK
-  obtain ⟨h1, h2⟩ := theorem18_explicit hcomps h17 h16 h21 hgmg G I w hcf
+  obtain ⟨h1, h2⟩ := theorem17_explicit hcomps h17 h16 h21 hgmg G I w hcf
   refine ⟨h1, h2.trans ?_⟩
   set n := Fintype.card W
   have h3 : n * alpha G * Nat.log 2 n ≤ K * n ^ 2 := by
     calc n * alpha G * Nat.log 2 n = n * (alpha G * Nat.log 2 n) := by ring
       _ ≤ n * (K * n) := Nat.mul_le_mul_left _ hK
       _ = K * n ^ 2 := by ring
-  refine le_trans (Nat.mul_le_mul_left (C18 cc c17 c16 c21 cG thm13.C) ?_) (le_of_eq (mul_assoc _ _ _).symm)
+  refine le_trans (Nat.mul_le_mul_left (C17 cc c17 c16 c21 cG thm13.C) ?_) (le_of_eq (mul_assoc _ _ _).symm)
   have : (K + 1) * (n ^ 2 + 1) = K * n ^ 2 + n ^ 2 + K + 1 := by ring
   omega
 
@@ -669,7 +721,7 @@ variable {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} [DecidableRe
 /-- **The cost of Phase III in terms of `n` and `α(G)`** (Section 5.3): with the algorithm of
 [GMG86] as matching algorithm, Phase III takes `O(n α(G) log n)` time, precisely at most
 `(200 + 28 c_G)(n α(G) ⌊log₂ n⌋ + n + 1)` steps (the construction of `H̄` and the reconstruction,
-`O(n)`, and the matching call, bounded by the count of Section 5.3 with `r = α(G)`, Corollary 17). -/
+`O(n)`, and the matching call, bounded by the count of Section 5.3 with `r = α(G)`, Corollary 16). -/
 theorem NS21Output.time_phase3M_le_alpha (hV : o.Valid R G) (hT : Phase2OK o w T)
     (hgmg : GMG86SpecAll mat cG) :
     (o.phase3M T mat).time ≤
@@ -718,12 +770,12 @@ theorem NS21Output.time_phase3M_le_of_alpha_le (hV : o.Valid R G) (hT : Phase2OK
 
 end Phase3Alpha
 
-/-! ## Corollary 19: one matching computation for all the components -/
+/-! ## Corollary 18: one matching computation for all the components -/
 
 section OneMatch
 
 /-- The state of a connected component after the part of the algorithm that precedes the matching
-computation (proof of Corollary 19). -/
+computation (proof of Corollary 18). -/
 inductive Prepared (R W : Type) where
   /-- The component is solved (by Theorem 13 or by [NS16]): its maximum-weight stable set. -/
   | done (S : Finset W)
@@ -837,7 +889,7 @@ variable (comps : CompAlg) (ns17 : GraphAlg Finset) (thm13 : Thm13Cost R) (ns16 
   (ns21 : GraphAlg NS21Result) (mat : MatchAlg R)
 
 /-- **The part of the algorithm for a connected claw-free graph that precedes the matching
-computation** (proofs of Theorem 18 and of Corollary 19): as `solveConnected`, but a decomposed
+computation** (proofs of Theorem 17 and of Corollary 18): as `solveConnected`, but a decomposed
 graph stops after the construction of `H̄` (`phase3PrepM`). -/
 def prepConnected {W : Type} [Fintype W] [DecidableEq W] (G : SimpleGraph W) [DecidableRel G.Adj]
     (I : AdjList G) (w : W → R) : TimeM (Prepared R W) := do
@@ -870,7 +922,7 @@ noncomputable def prepAllM (L : List (Component G))
     let p ← prep K
     step (Function.update A K p)) A
 
-/-- **The disjoint union of the graphs `H̄` of the components** (proof of Corollary 19). -/
+/-- **The disjoint union of the graphs `H̄` of the components** (proof of Corollary 18). -/
 def oneGraph (L : List (Component G)) (P : (K : Component G) → Prepared R {x // x ∈ K.D}) :
     EdgeListGraph (Σ K : Component G, (P K).VT) (Σ K : Component G, (P K).ET) :=
   EdgeListGraph.sigma (fun K => (P K).graph) L
@@ -888,7 +940,7 @@ def finishAllM (L : List (Component G)) (P : (K : Component G) → Prepared R {x
     let S ← (P K).finish (Ms K)
     steps S.card (acc ∪ S.map (Function.Embedding.subtype _))) ∅
 
-/-- **The algorithm of Corollary 19** (`cor:matching-reduction`): compute the connected components;
+/-- **The algorithm of Corollary 18** (`cor:matching-reduction`): compute the connected components;
 for every component, run the algorithm for a connected graph up to the construction of `H̄`
 (`prepConnected`); form the disjoint union `Γ` of the graphs `H̄` (one step per component, per
 vertex and per edge, to copy them with the tag of their component); make **one** call of the
@@ -904,13 +956,13 @@ noncomputable def mwssClawFreeOneMatch (G : SimpleGraph W) [DecidableRel G.Adj] 
   let Ms ← steps (L.length + 2 * M.card) (fun K => EdgeListGraph.restr M K)
   finishAllM L P Ms
 
-/-- The states of the components computed by the algorithm of Corollary 19. -/
+/-- The states of the components computed by the algorithm of Corollary 18. -/
 noncomputable def oneMatchPrep (G : SimpleGraph W) [DecidableRel G.Adj] (I : AdjList G)
     (w : W → R) : (K : Component G) → Prepared R {x // x ∈ K.D} :=
   (prepAllM (comps G I).ret fun K =>
     prepConnected comps ns17 thm13 ns16 ns21 _ K.I fun x => w x.1).ret
 
-/-- **The graph `Γ` on which the algorithm of Corollary 19 calls the matching algorithm**: the
+/-- **The graph `Γ` on which the algorithm of Corollary 18 calls the matching algorithm**: the
 disjoint union of the graphs `H̄` of the components. -/
 noncomputable def oneMatchGraph (G : SimpleGraph W) [DecidableRel G.Adj] (I : AdjList G)
     (w : W → R) :=
@@ -1077,7 +1129,7 @@ theorem time_prepConnected_le (hcomps : ComponentsSpec comps cc) (h17 : NS17Spec
         (T := (NS21Output.phase2M comps ns17 thm13 ns16 hL I.vs w).ret) hres
       omega
 
-/-- **Correctness of the algorithm of Corollary 19**: it returns a maximum-weight stable set of
+/-- **Correctness of the algorithm of Corollary 18**: it returns a maximum-weight stable set of
 every claw-free graph, for arbitrary weights, for every matching algorithm satisfying (P3). -/
 theorem mwssClawFreeOneMatch_isMWSS (hcomps : ComponentsSpec comps cc) (h17 : NS17Spec ns17 c17)
     (h16 : NS16Spec ns16 c16) (h21 : NS21Spec R ns21 c21) (hmat : MatchCorrect mat)
@@ -1098,7 +1150,7 @@ theorem mwssClawFreeOneMatch_isMWSS (hcomps : ComponentsSpec comps cc) (h17 : NS
   exact hLc.isMWSS_biUnion w fun K hK =>
     (hgood K hK).finish_isMWSS (EdgeListGraph.isMaxWeightMatchingOn_restr _ _ hM hK)
 
-/-- **The graph `Γ` of Corollary 19 is simple, with at most `3n` vertices and `3n` edges.** -/
+/-- **The graph `Γ` of Corollary 18 is simple, with at most `3n` vertices and `3n` edges.** -/
 theorem oneMatchGraph_spec (hcomps : ComponentsSpec comps cc) (h17 : NS17Spec ns17 c17)
     (h16 : NS16Spec ns16 c16) (h21 : NS21Spec R ns21 c21)
     (G : SimpleGraph W) [DecidableRel G.Adj] (I : AdjList G) (w : W → R) (hcf : ClawFree G) :
@@ -1123,16 +1175,16 @@ theorem oneMatchGraph_spec (hcomps : ComponentsSpec comps cc) (h17 : NS17Spec ns
     have := (hgood K hK).nE_le
     rwa [Fintype.card_coe] at this
 
-/-- The explicit constant of Corollary 19. -/
-def C19 (cc c17 c16 c21 C13 : ℕ) : ℕ := 2 * cc + 2 * connConst cc c17 c16 c21 C13 + 60
+/-- The explicit constant of Corollary 18. -/
+def C18 (cc c17 c16 c21 C13 : ℕ) : ℕ := 2 * cc + 2 * connConst cc c17 c16 c21 C13 + 60
 
-/-- **Cost of the algorithm of Corollary 19**: at most `C19 (n² + 1)` steps plus the time of the one
+/-- **Cost of the algorithm of Corollary 18**: at most `C18 (n² + 1)` steps plus the time of the one
 matching call on `Γ` (`oneMatchGraph`), for every matching algorithm satisfying (P3). -/
 theorem time_mwssClawFreeOneMatch_le (hcomps : ComponentsSpec comps cc) (h17 : NS17Spec ns17 c17)
     (h16 : NS16Spec ns16 c16) (h21 : NS21Spec R ns21 c21) (hmat : MatchCorrect mat)
     (G : SimpleGraph W) [DecidableRel G.Adj] (I : AdjList G) (w : W → R) (hcf : ClawFree G) :
     (mwssClawFreeOneMatch comps ns17 thm13 ns16 ns21 mat G I w).time ≤
-      C19 cc c17 c16 c21 thm13.C * (Fintype.card W ^ 2 + 1) +
+      C18 cc c17 c16 c21 thm13.C * (Fintype.card W ^ 2 + 1) +
         (mat (oneMatchGraph comps ns17 thm13 ns16 ns21 G I w)
           (oneMatchW comps ns17 thm13 ns16 ns21 G I w)).time := by
   obtain ⟨hLc, hct⟩ := hcomps G I
@@ -1206,9 +1258,9 @@ theorem time_mwssClawFreeOneMatch_le (hcomps : ComponentsSpec comps cc) (h17 : N
       prepConnected comps ns17 thm13 ns16 ns21 _ K.I fun x => w x.1).time +
     ((L.length + Γ.nV + Γ.nE) + ((mat Γ (oneMatchW comps ns17 thm13 ns16 ns21 G I w)).time +
     ((L.length + 2 * M.card) + (finishAllM L P fun K => EdgeListGraph.restr M K).time)))) ≤ _
-  have e : C19 cc c17 c16 c21 thm13.C * (n ^ 2 + 1) =
+  have e : C18 cc c17 c16 c21 thm13.C * (n ^ 2 + 1) =
       2 * (cc * (n ^ 2 + 1)) + 2 * (Kc * n ^ 2) + 2 * Kc + 60 * (n ^ 2 + 1) := by
-    simp only [C19, Kc]; ring
+    simp only [C18, Kc]; ring
   rw [e]
   have e2 : cc * (2 * (n ^ 2 + 1)) = 2 * (cc * (n ^ 2 + 1)) := by ring
   have e3 : n ^ 2 * Kc = Kc * n ^ 2 := by ring
@@ -1216,21 +1268,21 @@ theorem time_mwssClawFreeOneMatch_le (hcomps : ComponentsSpec comps cc) (h17 : N
 
 end OneMatch
 
-/-! ## Corollary 19 -/
+/-! ## Corollary 18 -/
 
-section Corollary19
+section Corollary18
 
 variable {comps : CompAlg} {ns17 : GraphAlg Finset} {thm13 : Thm13Cost R} {ns16 : MWSSAlg R}
   {ns21 : GraphAlg NS21Result} {mat : MatchAlg R} {cc c17 c16 c21 : ℕ}
 
-/-- **Corollary 19** (`cor:matching-reduction`): for every matching algorithm `mat` that returns a
+/-- **Corollary 18** (`cor:matching-reduction`): for every matching algorithm `mat` that returns a
 maximum-weight matching of every simple graph (P3), the algorithm `mwssClawFreeOneMatch` returns a
 maximum-weight stable set of every claw-free graph, it calls `mat` **once**, on the graph
 `Γ = oneMatchGraph …` (the disjoint union of the graphs `H̄` of the components), which is simple
 with at most `3n` vertices and `3n` edges, and it takes at most `C (n² + 1)` steps plus the time of
-that call. The constant `C = C19 …` depends only on the constants of the literature hypotheses
+that call. The constant `C = C18 …` depends only on the constants of the literature hypotheses
 and on the constant of Theorem 13; no hypothesis is made on the running time of `mat`. -/
-theorem corollary19 (hcomps : ComponentsSpec comps cc) (h17 : NS17Spec ns17 c17)
+theorem corollary18 (hcomps : ComponentsSpec comps cc) (h17 : NS17Spec ns17 c17)
     (h16 : NS16Spec ns16 c16) (h21 : NS21Spec R ns21 c21) (hmat : MatchCorrect mat) :
     ∃ C : ℕ, ∀ {W : Type} [Fintype W] [DecidableEq W] (G : SimpleGraph W) [DecidableRel G.Adj]
       (I : AdjList G) (w : W → R), ClawFree G →
@@ -1242,17 +1294,17 @@ theorem corollary19 (hcomps : ComponentsSpec comps cc) (h17 : NS17Spec ns17 c17)
         C * (Fintype.card W ^ 2 + 1) +
           (mat (oneMatchGraph comps ns17 thm13 ns16 ns21 G I w)
             (oneMatchW comps ns17 thm13 ns16 ns21 G I w)).time :=
-  ⟨C19 cc c17 c16 c21 thm13.C, fun G _ I w hcf =>
+  ⟨C18 cc c17 c16 c21 thm13.C, fun G _ I w hcf =>
     have hs := oneMatchGraph_spec (thm13 := thm13) hcomps h17 h16 h21 G I w hcf
     ⟨mwssClawFreeOneMatch_isMWSS hcomps h17 h16 h21 hmat G I w hcf, hs.1, hs.2.1, hs.2.2,
       time_mwssClawFreeOneMatch_le hcomps h17 h16 h21 hmat G I w hcf⟩⟩
 
-/-- **Corollary 19 with a bound on the matching algorithm**: if `mat` satisfies (P3) and runs in at
+/-- **Corollary 18 with a bound on the matching algorithm**: if `mat` satisfies (P3) and runs in at
 most `f n_Γ m_Γ` steps on every simple graph with `n_Γ` vertices and `m_Γ` edges, for a function
 `f` monotone in both arguments, the algorithm takes at most `C (n² + 1) + f (3n) (3n)` steps: `O(n²)`
 plus the time of one maximum-weight matching computation on a simple graph with `O(n)` vertices and
 `O(n)` edges. -/
-theorem corollary19_bound (hcomps : ComponentsSpec comps cc) (h17 : NS17Spec ns17 c17)
+theorem corollary18_bound (hcomps : ComponentsSpec comps cc) (h17 : NS17Spec ns17 c17)
     (h16 : NS16Spec ns16 c16) (h21 : NS21Spec R ns21 c21) (hmat : MatchCorrect mat)
     (f : ℕ → ℕ → ℕ) (hmono : ∀ a b a' b', a ≤ a' → b ≤ b' → f a b ≤ f a' b')
     (hf : ∀ {X E : Type} [DecidableEq X] [DecidableEq E] (Γ : EdgeListGraph X E) (c : E → R),
@@ -1262,11 +1314,11 @@ theorem corollary19_bound (hcomps : ComponentsSpec comps cc) (h17 : NS17Spec ns1
       IsMWSS G w (mwssClawFreeOneMatch comps ns17 thm13 ns16 ns21 mat G I w).ret ∧
       (mwssClawFreeOneMatch comps ns17 thm13 ns16 ns21 mat G I w).time ≤
         C * (Fintype.card W ^ 2 + 1) + f (3 * Fintype.card W) (3 * Fintype.card W) := by
-  obtain ⟨C, hC⟩ := corollary19 (thm13 := thm13) hcomps h17 h16 h21 hmat
+  obtain ⟨C, hC⟩ := corollary18 (thm13 := thm13) hcomps h17 h16 h21 hmat
   refine ⟨C, fun G _ I w hcf => ?_⟩
   obtain ⟨h1, hs, hnV, hnE, ht⟩ := hC G I w hcf
   exact ⟨h1, ht.trans (Nat.add_le_add_left ((hf _ _ hs).trans (hmono _ _ _ _ hnV hnE)) _)⟩
 
-end Corollary19
+end Corollary18
 
 end MwssClawFree

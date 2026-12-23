@@ -69,7 +69,7 @@
       <div class="card-top"><strong>Example 3</strong><span class="st live">interactive</span></div>
       <svg class="thumb" viewBox="0 0 200 150" aria-hidden="true"><g fill="none" stroke="#b9b5a6" stroke-width="1.4" stroke-dasharray="4 3"><rect x="14" y="40" width="46" height="60" rx="6"/><rect x="74" y="40" width="52" height="60" rx="6"/><rect x="140" y="40" width="46" height="60" rx="6"/></g><g stroke="#b9b5a6" stroke-width="2"><path d="M30 60 44 80M44 80 30 90M92 58 108 82M108 58 92 82M156 70 170 70"/></g><path d="M44 80 92 58M108 82 156 70" stroke="#992d43" stroke-width="3.4" stroke-linecap="round"/><g fill="#fffefa" stroke="#222923" stroke-width="1.6"><circle cx="30" cy="60" r="6"/><circle cx="44" cy="80" r="6"/><circle cx="30" cy="90" r="6"/><circle cx="92" cy="58" r="6"/><circle cx="108" cy="82" r="6"/><circle cx="108" cy="58" r="6"/><circle cx="92" cy="82" r="6"/><circle cx="156" cy="70" r="6"/><circle cx="170" cy="70" r="6"/></g></svg>
       <p><b>General claw-free graphs.</b> Strips, gadgets and the recombination matching on a 14-vertex graph, and the cardinality of recombination matchings: at most \(\alpha(G)\) edges.</p>
-      <div class="card-bottom"><span>SI Section S2 · Corollary 17</span><span>→</span></div>
+      <div class="card-bottom"><span>SI Section S2 · Corollary 16</span><span>→</span></div>
     </a>
   </div>
 </section>
@@ -90,7 +90,7 @@
       <div class="contrib contrib-short">
         <span class="tag">SECOND CONTRIBUTION · PHASE III</span>
         <h3>Recombination governed by \(\alpha(G)\)</h3>
-        <p>Once the gadget vertices of weight zero are discarded, every recombination matching, in particular an optimal one, has at most \(\alpha(G)\) edges (Corollary 17), so the recombination takes \(\OO(n\,\alpha(G)\log n)\) time: linear overall for bounded \(\alpha(G)\), still \(\OO(n^2\log n)\) when \(\alpha(G)=\Theta(n)\).</p>
+        <p>Once the gadget vertices of weight zero are discarded, every recombination matching, in particular an optimal one, has at most \(\alpha(G)\) edges (Corollary 16), so the recombination takes \(\OO(n\,\alpha(G)\log n)\) time: linear overall for bounded \(\alpha(G)\), still \(\OO(n^2\log n)\) when \(\alpha(G)=\Theta(n)\).</p>
         <a class="more" href="results.html#contributions">Details <span>→</span></a>
       </div>
     </div>
@@ -105,7 +105,7 @@
         <tr class="group"><td colspan="3">The MWSS problem in claw-free graphs</td></tr>
         <tr><td>\(\alpha\le3\), real weights</td><td>\(\OO(m\log n)\)</td><td class="new">\(\OO(n+m)\)</td></tr>
         <tr class="hl"><td>Bounded \(\alpha\), real weights</td><td>\(\OO(n^2\log n)\)</td><td class="new">\(\OO(n+m)\)</td></tr>
-        <tr class="hl"><td>In terms of \(\alpha\), real weights</td><td>\(\OO(\alpha\,(n+m+1)\log(n+2))\)</td><td class="new">\(\OO(\alpha\log(\alpha+2)\,(n+m+1))\)</td></tr>
+        <tr class="hl"><td>In terms of \(\alpha\), real weights</td><td>\(\OO(\alpha\,(n+m)\log n)\)</td><td class="new">\(\OO(\alpha\log\alpha\,(n+m))\)</td></tr>
         <tr><td>General, real weights</td><td>\(\OO(n^2\log n)\)</td><td class="new">\(\OO(n^2+n\,\alpha\log n)\)</td></tr>
         <tr><td>General, integer weights \(\le n^{\OO(1)}\)</td><td>\(\OO(n^2\log n)\)</td><td class="new">\(\OO(n^2)\)</td></tr>
       </tbody>
@@ -122,7 +122,7 @@
   </div>
   <div class="lean-stats">
     <div><b>Lean 4</b><span>with Mathlib</span></div>
-    <div><b>3011</b><span>declarations, no <code>sorry</code></span></div>
+    <div><b>3020</b><span>declarations, no <code>sorry</code></span></div>
     <div><b>3 axioms</b><span><code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code></span></div>
     <div><b>CI</b><span><code>verify.sh</code>: build and axiom audit on every change</span></div>
   </div>
@@ -142,7 +142,7 @@
           <li><span>Repository</span><span><a data-link="repository" data-empty="in preparation">Code, Lean formalization and this website</a></span></li>
         </ul>
         <details class="help"><summary>Abstract</summary><div class="abstract" style="font-size:17px">
-        <p>The maximum-weight stable set (MWSS) problem asks for a stable set of maximum total weight. A graph is claw-free if no vertex has a stable set of three vertices among its neighbours. The fastest known algorithm for the MWSS problem in claw-free graphs, due to Nobili and Sassano (2021), runs in \(\OO(n^2\log n)\) time, where \(n\) denotes the number of vertices. It decomposes the graph into subgraphs called strips, and its logarithmic factor has two independent sources: the optimization of the strips with stability number at most three and the weighted matching computation that recombines the strips. We address both sources by exploiting two structural properties of claw-free graphs. Our first contribution is an \(\OO(n+m)\)-time algorithm for finding a maximum-weight stable triple in a claw-free graph with arbitrary real vertex weights, where \(m\) denotes the number of edges. This yields a linear-time algorithm for the MWSS problem when the stability number is at most three, which improves the \(\OO(m\log n)\) bound of Nobili and Sassano (2017), and removes the logarithmic factor from the strip optimization phase. Our second contribution establishes a bound on the cardinality of every recombination matching, once the edges of weight zero are discarded, in terms of the stability number \(\alpha(G)\). Combining these two contributions, we obtain an algorithm for arbitrary real vertex weights with running time \(\OO(n^2+n\,\alpha(G)\log n)\). In terms of the size of the input, the same algorithm runs in \(\OO\bigl(\alpha(G)\log(\alpha(G)+2)(n+m)\bigr)\) time: it is linear on every class of claw-free graphs with bounded stability number, with a quasi-linear dependence on the stability number itself. Furthermore, for polynomially bounded integer weights, our first contribution, combined with a scaling algorithm for weighted matching, yields an \(\OO(n^2)\)-time algorithm for general claw-free graphs.</p>
+        <p>The maximum-weight stable set (MWSS) problem asks for a stable set of maximum total weight. A graph is claw-free if no vertex has a stable set of three vertices among its neighbours. The fastest known algorithm for the MWSS problem in claw-free graphs, due to Nobili and Sassano (2021), runs in \(\OO(n^2\log n)\) time, where \(n\) denotes the number of vertices. It decomposes the graph into subgraphs called strips, and its logarithmic factor has two independent sources: the optimization of the strips with stability number at most three and the weighted matching computation that recombines the strips. We address both sources by exploiting two structural properties of claw-free graphs. Our first contribution is an \(\OO(n+m)\)-time algorithm for finding a maximum-weight stable triple in a claw-free graph with arbitrary real vertex weights, where \(m\) denotes the number of edges. This yields a linear-time algorithm for the MWSS problem when the stability number is at most three, which improves the \(\OO(m\log n)\) bound of Nobili and Sassano (2017), and removes the logarithmic factor from the strip optimization phase. Our second contribution establishes a bound on the cardinality of every recombination matching, once the edges of weight zero are discarded, in terms of the stability number \(\alpha(G)\). Combining these two contributions, we obtain an algorithm for arbitrary real vertex weights with running time \(\OO(n^2+n\,\alpha(G)\log n)\). In terms of the size of the input, the same algorithm runs in \(\OO\bigl(\alpha(G)\log\alpha(G)\,(n+m)\bigr)\) time: it is linear on every class of claw-free graphs with bounded stability number, with a quasi-linear dependence on the stability number itself. Furthermore, for polynomially bounded integer weights, our first contribution, combined with a scaling algorithm for weighted matching, yields an \(\OO(n^2)\)-time algorithm for general claw-free graphs.</p>
       </div></details>
         <details class="help"><summary>How to cite</summary><div>
           <pre class="cite" id="bibtex" data-bibtex></pre>

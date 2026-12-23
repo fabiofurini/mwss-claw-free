@@ -322,12 +322,14 @@
     const g3 = R.strips[2];
     t.eq([g3.base, g3.gv.map(x => [x.val, x.sets])], [[[9]], [[20, [[7, 9]]], [13, [[8, 10]]], [24, [[7, 10]]]]], 'S2.1: strip G3, baseline {v9}, local optima {v7,v9}, {v8,v10}, {v7,v10}');
     t.eq([R.deltas, R.sumDelta], [[3, 8, 7, 9, 0], 27], 'S2.1: baselines 3+8+7+9+0 = 27');
-    // Figure S11(b) (\rootRc, \rootRcWeights): H has 8 vertices and 9 edges, with these ends and weights
+    // Figure S11(b) (\rootRc, \rootRcWeights): H+ has 7 vertices and 8 edges, with these ends and weights; the ends of
+    // the root edge of g4_1 (weight zero, not in G+) are those that the construction of Section 5.1 would give it
     const H = {g1_1: ['P1', 'y1', 13], g2_1: ['P1', 'x2', 7], g2_2: ['P2', 'x2', 4], g2_3: ['P1', 'P2', 19], g3_1: ['P2', 'x3', 13],
       g3_2: ['P3', 'x3', 6], g3_3: ['P2', 'P3', 17], g4_1: ['P2', 'y4', 0], g5_1: ['P3', 'y5', 1]};
-    t.eq(sorted(R.hVerts), sorted(['P1', 'P2', 'P3', 'x2', 'x3', 'y1', 'y4', 'y5']), 'S2.1: the 8 vertices of H');
-    t.eq(R.gstar.map(x => x.name).sort().map(nmx => { const e = R.hEdges[R.gstar.findIndex(x => x.name === nmx)]; return [nmx].concat(sorted([e.a, e.b]), [e.w]); }),
-      Object.keys(H).sort().map(k => [k].concat(sorted(H[k].slice(0, 2)), [H[k][2]])), 'Figure S11(b): the 9 edges of H with their weights');
+    const HP = Object.keys(H).filter(k => k !== 'g4_1');
+    t.eq(sorted(R.hPlusVerts), sorted(['P1', 'P2', 'P3', 'x2', 'x3', 'y1', 'y5']), 'S2.1: the 7 vertices of H+');
+    t.eq(R.hPlusEdges.map(e => [R.gstar[e.g].name].concat(sorted([e.a, e.b]), [e.w])).sort(),
+      HP.sort().map(k => [k].concat(sorted(H[k].slice(0, 2)), [H[k][2]])), 'Figure S11(b): the 8 edges of H+ with their weights');
     // Figure S11(a) caption: vertices of G* in the region of a class are pairwise adjacent; the only other edges are
     // g2_1 g2_2 and g3_1 g3_2
     const cls = x => H[x].slice(0, 2).filter(c => c[0] === 'P'), exp = [], names = R.gstar.map(x => x.name);
@@ -335,21 +337,21 @@
       if (cls(names[a]).some(c => cls(names[b]).includes(c))) exp.push(edgeKey(names[a], names[b]));
     exp.push(edgeKey('g2_1', 'g2_2'), edgeKey('g3_1', 'g3_2'));
     t.eq(R.gstarEdges.map(([a, b]) => edgeKey(names[a], names[b])).sort(), exp.sort(), 'Figure S11(a): edges of the replacement graph G*');
-    t.ok(R.lineGraphOk, 'G* is the line graph of H');
-    // Section S2.1, last paragraph: maximum-weight matching {P1y1, P2P3} of weight 13+17 = 30; 27+30 = 57
-    t.eq([R.maxMatchingH, R.optMatchingsH.map(M => sorted(M.map(j => names[R.hEdges[j].g])))], [30, [['g1_1', 'g3_3']]], 'S2.1: unique maximum-weight matching {P1y1, P2P3}, 30');
+    t.ok(R.lineGraphPlusOk, 'G+ is the line graph of H+ (Section 5.1)');
+    // Section S2.1, last paragraph: maximum-weight matching {P1y1, P2P3} of H+, of weight 13+17 = 30; 27+30 = 57
+    t.eq([R.maxMatchingHPlus, R.optMatchingsHPlus.map(M => sorted(M.map(k => names[k])))], [30, [['g1_1', 'g3_3']]], 'S2.1: unique maximum-weight matching {P1y1, P2P3} of H+, 30');
     t.eq([R.alphaWstar, R.sumDelta + R.alphaWstar], [30, 57], 'S2.1: composition identity 27 + 30 = 57');
-    // Section S2.2: g4_1 has weight zero; G+ = G* - g4_1; H+ = H - P2y4 - y4; S+ = {g1_1, g3_3} unique
-    t.eq(R.zeroVerts.map(k => names[k]), ['g4_1'], 'S2.2: the only replacement vertex of weight zero is g4_1');
-    t.eq(sorted(R.hPlusVerts), sorted(['P1', 'P2', 'P3', 'x2', 'x3', 'y1', 'y5']), 'S2.2: H+ loses the edge P2y4 and the vertex y4');
+    // Section S2.1: g4_1 has weight zero; G+ = G* - g4_1, so the gadget of G4 has no vertex in H+; S+ = {g1_1, g3_3} unique
+    t.eq(R.zeroVerts.map(k => names[k]), ['g4_1'], 'S2.1: the only replacement vertex of weight zero is g4_1');
+    t.eq(sorted(R.hPlusVerts), sorted(['P1', 'P2', 'P3', 'x2', 'x3', 'y1', 'y5']), 'S2.1: the gadget of G4 has no vertex in H+ (no y4)');
     t.eq([R.alphaPlus, R.optPlus.map(sp => sorted(sp.map(k => names[k])))], [30, [['g1_1', 'g3_3']]], 'S2.2 / Figure S12: unique S+ = {g1_1, g3_3}, weight 30');
     // Section S2.2: reconstruction S1 = {v2}, S3 = {v7,v10}, baselines {v5}, {v12}, {} ; S = {v2,v5,v7,v10,v12}
     t.eq(R.local, [[2], [5], [7, 10], [12], []], 'S2.2 / Figure S12: local sets {v2}, {v5}, {v7,v10}, {v12}, {}');
     t.eq([R.S, R.weightS], [[2, 5, 7, 10, 12], 57], 'S2.2: reconstructed S = {v2,v5,v7,v10,v12}, weight 57 = alpha_w(G)');
     t.eq([R.splus.length, R.S.length, R.alpha], [2, 5, 7], 'S2.2: |S+| = 2 <= |S| = 5 <= alpha(G) = 7');
-    // proof of Corollary 17: v_g in U_i \ U_i(g); for the 3-edge matching {y1P1, x2P2, P3y5}: v2 (or v3), v6, v14
-    t.eq(['g1_1', 'g2_2', 'g5_1'].map(n => R.gstar.find(x => x.name === n).witness), [2, 6, 14], 'Corollary 17 (proof): v_g = v2, v6, v14 for {y1P1, x2P2, P3y5}');
-    t.ok(R.witnessOk, 'Corollary 17 (proof): for every matching of H+, the vertices v_g form a stable set of G');
+    // proof of Corollary 16: v_g in U_i \ U_i(g); for the 3-edge matching {y1P1, x2P2, P3y5}: v2 (or v3), v6, v14
+    t.eq(['g1_1', 'g2_2', 'g5_1'].map(n => R.gstar.find(x => x.name === n).witness), [2, 6, 14], 'Corollary 16 (proof): v_g = v2, v6, v14 for {y1P1, x2P2, P3y5}');
+    t.ok(R.witnessOk, 'Corollary 16 (proof): for every matching of H+, the vertices v_g form a stable set of G');
     // Section S2.2: H+ has matchings with three edges, such as {y1P1, x2P2, P3y5}
     t.ok(R.maxCardHPlus === 3 && R.maxCardHPlusAll.some(M => J(sorted(M.map(k => names[k]))) === J(['g1_1', 'g2_2', 'g5_1'])), 'S2.2: H+ has the 3-edge matching {y1P1, x2P2, P3y5}');
     // Section S2.3 and Figure S13: H+ is simple; doubled graph has a perfect matching of weight 2*30 = 60, using the twin
@@ -446,11 +448,11 @@
         const S = R.S.map(v => v - 1);
         t.ok(new Set(S).size === S.length && stable(g, S) && approx(wsum(w, S), top) && approx(R.weightS / sc, top),
           'EX3 reconstructed MWSS ' + tag, 'engine S=' + J(R.S) + ' weight ' + R.weightS / sc + ', brute force ' + top);
-        t.ok(approx((R.sumDelta + R.alphaWstar) / sc, top) && approx((R.sumDelta + R.maxMatchingH) / sc, top) && approx(R.alphaPlus / sc, R.alphaWstar / sc),
-          'EX3 composition identity alpha_w(G) = sum delta + max matching(H) ' + tag, 'sum delta ' + R.sumDelta / sc + ', matching ' + R.maxMatchingH / sc + ', brute force ' + top);
+        t.ok(approx((R.sumDelta + R.alphaWstar) / sc, top) && approx((R.sumDelta + R.maxMatchingHPlus) / sc, top) && approx(R.alphaPlus / sc, R.alphaWstar / sc),
+          'EX3 composition identity alpha_w(G) = sum delta + max matching(H+) ' + tag, 'sum delta ' + R.sumDelta / sc + ', matching ' + R.maxMatchingHPlus / sc + ', brute force ' + top);
         t.ok(R.deltas.every((d, i) => approx(d / sc, Math.max(0, maxOver(inner[i], w)))), 'EX3 baselines delta_i ' + tag, J(R.deltas.map(d => d / sc)));
         t.ok(R.splus.length <= S.length && S.length <= alpha && R.alpha === alpha, 'EX3 |S+| <= |S| <= alpha(G) ' + tag, R.splus.length + ', ' + S.length + ', ' + alpha);
-        t.ok(R.gstar.every(x => x.w >= 0) && R.optPlus.every(sp => sp.length <= alpha), 'EX3 nonnegative w*, Corollary 17 ' + tag);
+        t.ok(R.gstar.every(x => x.w >= 0) && R.optPlus.every(sp => sp.length <= alpha), 'EX3 nonnegative w*, Corollary 16 ' + tag);
         t.ok(R.allOk, 'EX3 built-in checks ' + tag, R.checks.filter(c => !c.ok).map(c => c.id).join(','));
       });
     }

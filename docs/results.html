@@ -54,8 +54,8 @@
       <div class="contrib">
         <span class="tag">SECOND CONTRIBUTION · PHASE III</span>
         <h3>Every matching of \(H^+\) has at most \(\alpha(G)\) edges</h3>
-        <p>Once the gadget vertices of weight zero are discarded, every recombination matching, optimal or not, has at most \(\alpha(G)\) edges (Corollary 17). The weighted matching algorithm of Galil, Micali and Gabow performs one augmentation per edge of the matching it returns, so the recombination takes \(\OO(n\,\alpha(G)\log n)\) time.</p>
-        <p>The cost of recombining the strips is governed by the stability number of the graph, not by its size. This does not remove the logarithm in general: for arbitrary real weights the bound is \(\OO(n^2+n\,\alpha(G)\log n)\) (Theorem 18), still \(\OO(n^2\log n)\) when \(\alpha(G)=\Theta(n)\). With both contributions, the whole algorithm takes \(\OO(n^2)\) time plus one weighted matching on a graph with \(\OO(n)\) vertices and \(\OO(n)\) edges (Corollary 19).</p>
+        <p>Once the gadget vertices of weight zero are discarded, every recombination matching, optimal or not, has at most \(\alpha(G)\) edges (Corollary 16). The weighted matching algorithm of Galil, Micali and Gabow performs one augmentation per edge of the matching it returns, so the recombination takes \(\OO(n\,\alpha(G)\log n)\) time.</p>
+        <p>The cost of recombining the strips is governed by the stability number of the graph, not by its size. This does not remove the logarithm in general: for arbitrary real weights the bound is \(\OO(n^2+n\,\alpha(G)\log n)\) (Theorem 17), still \(\OO(n^2\log n)\) when \(\alpha(G)=\Theta(n)\). With both contributions, the whole algorithm takes \(\OO(n^2)\) time plus one weighted matching on a graph with \(\OO(n)\) vertices and \(\OO(n)\) edges (Corollary 18).</p>
       </div>
     </div>
 </section>
@@ -70,7 +70,7 @@
     <div class="sym">α log α</div>
     <div>
       <h3>Why bounded α gives linear time.</h3>
-      <p>Every graph with small stability number is dense, claw-free or not: by the bound of Turán (Lemma 2), \(n^2\le\alpha(G)\,(n+2m)\) for every graph with \(n\ge1\) vertices. Hence the general bound \(\OO(n^2+n\,\alpha\log n)\) of Theorem 18 implies the bound \(\OO\bigl(\alpha\log(\alpha+2)\,(n+m+1)\bigr)\) (Corollary 20): linear in the input size \(n+m\) when \(\alpha(G)\) is bounded by a constant, with a quasi-linear dependence on \(\alpha(G)\) itself. For general claw-free graphs the bound is \(\OO(n^2)\) whenever \(\alpha(G)=\OO(n/\log n)\), and it is not linear in the input size.</p>
+      <p>Every graph with small stability number is dense, claw-free or not: by the bound of Turán (Lemma 2), \(n^2\le\alpha(G)\,(n+2m)\) for every graph with \(n\ge1\) vertices. Hence the general bound \(\OO(n^2+n\,\alpha\log n)\) of Theorem 17 implies the bound \(\OO\bigl(\alpha\log\alpha\,(n+m)\bigr)\) (Corollary 19; the paper assumes \(n\ge2\), \(m\ge1\) and \(\alpha(G)\ge2\), which exclude only trivial cases): linear in the input size \(n+m\) when \(\alpha(G)\) is bounded by a constant, with a quasi-linear dependence on \(\alpha(G)\) itself. For general claw-free graphs the bound is \(\OO(n^2)\) whenever \(\alpha(G)=\OO(n/\log n)\), and it is not linear in the input size.</p>
       <p>When the stability number is at most three, the first contribution alone gives the linear bound. When it is bounded but larger than three, both contributions are needed within the decomposition framework that the paper follows; the paper does not claim that every algorithm needs them.</p>
     </div>
   </div>

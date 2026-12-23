@@ -7,7 +7,7 @@ These tests check the JavaScript engines behind the three interactive examples o
 | `docs/assets/mwss-algorithms.js` (`MWSS.alg`) | `stable-triple.html` | Lemma 3, the partition, the candidates C1–C4, `ComplementaryTrie`, `MaxStableTriple` |
 | `docs/assets/data-example1.js` (`MWSS.EX1`) | `stable-triple.html`, `index.html` | the graph and weights of Example 1 |
 | `docs/assets/trie-engine.js` (`TrieEngine`) | `trie.html` | Algorithm 1 (`ComplementaryTrie`) with its trace |
-| `docs/assets/general-engine.js` (`GeneralEngine`) | `general.html` | strips, baselines δᵢ, replacement weights w*, G*, H, H⁺, matchings, reconstruction |
+| `docs/assets/general-engine.js` (`GeneralEngine`) | `general.html` | strips, baselines δᵢ, replacement weights w*, G*, G⁺, H⁺, matchings, reconstruction |
 
 The tests use no dependency and do not touch the DOM: the engine files are evaluated in a sandbox whose global object
 is also `window`, in the same order as in the pages.
@@ -29,8 +29,8 @@ manuscript), not from the engines; each check cites its table, figure or section
   Table S3 (with the absent 0-child), the ends of the walks, the four recorded triples, the result {x₁, y₁, z₃} (19), the
   2 skips against e(X, Y) = 3, and the heaviest triple containing z₁ (18).
 * Example 3 (SI S2, Figure S10, Table S4, Figures S11–S13): the composition (14 vertices, 18 edges), strips, classes,
-  cases, every entry of Table S4 (optimal values, δᵢ, w*), the baselines summing to 27, the 8 vertices and 9 weighted
-  edges of H, the edges of G*, the maximum-weight matching {P₁y₁, P₂P₃} (30), the identity 27 + 30 = 57, H⁺, the unique
+  cases, every entry of Table S4 (optimal values, δᵢ, w*), the baselines summing to 27, the 7 vertices and 8 weighted
+  edges of H⁺, the edges of G*, the maximum-weight matching {P₁y₁, P₂P₃} of H⁺ (30), the identity 27 + 30 = 57, the unique
   S⁺ = {g¹₁, g³₃}, the local sets and the reconstructed set {v₂, v₅, v₇, v₁₀, v₁₂} of weight α_w(G) = 57,
   |S⁺| = 2 ≤ |S| = 5 ≤ α(G) = 7, the 3-edge matching of H⁺, and the perfect matching of weight 60 of Section S2.3.
 
@@ -46,7 +46,7 @@ The final answers are compared with a brute-force enumeration written in `tests-
 * Example 2: `ComplementaryTrie` (both `TrieEngine.run` and `MWSS.alg.complementaryTrie`) on the instance of S1.3 vs
   all the (X, Y, Z)-triples, and `TrieEngine` on the two C4 calls of S1.4 (with random weights of Example 1).
 * Example 3: the whole pipeline vs all the stable sets of the 14-vertex graph: the reconstructed set S is stable and
-  has weight α_w(G), α_w(G) = Σδᵢ + (maximum weight of a matching of H), the baselines δᵢ, |S⁺| ≤ |S| ≤ α(G), w* ≥ 0.
+  has weight α_w(G), α_w(G) = Σδᵢ + (maximum weight of a matching of H⁺), the baselines δᵢ, |S⁺| ≤ |S| ≤ α(G), w* ≥ 0.
   Weights are passed as strings through `GeneralEngine.parseWeights`, as in the page.
 
 Weights are compared with a relative tolerance of 1e-9 (decimal weights are floats in Examples 1–2). Under ties,

@@ -26,7 +26,7 @@ docs/
                           assumed, routine steps assumed, verification and trusted base (aligned with the root README.md)
   stable-triple.html      Example 1: SI Sections S1.1–S1.2 (11-vertex graph, optimal pair, partition, C1–C4, Proposition 7)
   trie.html               Example 2: SI Sections S1.3–S1.4 (complementary trie: strings, trie, walks; two players)
-  general.html            Example 3: SI Section S2 (14-vertex general example: strips, gadgets, G*, H, H+, Corollary 17)
+  general.html            Example 3: SI Section S2 (14-vertex general example: strips, gadgets, G*, G+, H+, Corollary 16)
   assets/
     style.css             house style (palette, typography, header, sections, explorer, status, footer) + framework styles
     site.js               shared by all pages: menu toggle, links.js wiring, KaTeX helpers, number formatting, BibTeX
@@ -39,7 +39,7 @@ docs/
     trie-engine.js        MWSS.TRIE: instances of SI Sections S1.3–S1.4 and the step-by-step model of Algorithm 1 (tested in tests/)
     trie.js               page script of Example 2 (graph, trie view, strings grid, pseudocode, tables, two players)
     trie.css              page styles of Example 2
-    general-engine.js     MWSS.GEN: the 14-vertex example of SI Section S2 (strips, boundary variants, G*, H, matchings; tested in tests/)
+    general-engine.js     MWSS.GEN: the 14-vertex example of SI Section S2 (strips, boundary variants, G*, G+, H+, matchings; tested in tests/)
     general.js            page script of Example 3
     general.css           page styles of Example 3
     favicon.svg
@@ -63,7 +63,7 @@ Every link to one of these targets is written as
 Links to Lean declarations are written as
 
 ```html
-<a data-lean="lean/MwssClawFree/Cost/Main.lean#L89"><code>main_theorem18</code></a>
+<a data-lean="lean/MwssClawFree/Cost/Main.lean#L89"><code>main_theorem17</code></a>
 ```
 
 with the same `file#Lline` targets as the README.md at the root of the repository. `site.js` prefixes the value with `repository` + `/blob/main/`; if `repository` is empty, the name is shown without a link.

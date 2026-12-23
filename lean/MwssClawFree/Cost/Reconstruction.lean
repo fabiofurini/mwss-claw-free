@@ -1,19 +1,19 @@
 import MwssClawFree.Cost.Strips
 
 /-!
-# The reconstruction of a maximum-weight stable set of `G` (proof of Theorem 18)
+# The reconstruction of a maximum-weight stable set of `G` (proof of Theorem 17)
 
-Paper objects covered (Proposition 14 (v), the reconstruction of FOS14, Lemma 2.8, and the last
-step of the proof of Theorem 18, `thm:global-real`): "a maximum-weight stable set of `G` is
+Paper objects covered (Proposition 14 (iv), the reconstruction of FOS14, Lemma 2.8, and the last
+step of the proof of Theorem 17, `thm:global-real`): "a maximum-weight stable set of `G` is
 reconstructed from it within the `O(n²)` bound". As in FOS14, the reconstruction replaces each
 selected gadget vertex by a maximum-weight stable set of the corresponding boundary variant and
 each unselected gadget by a baseline solution.
 
 Here this step is **proved**, for the constructed composition `G` of `MwssClawFree.Composition`,
-from the composition identity (Proposition 14 (v)) and from the fact that the boundary variants
+from the composition identity (Proposition 14 (iv)) and from the fact that the boundary variants
 are induced subgraphs of `G` (Proposition 14 (iii)); it does not use the field `reconstruction` of
 `FOS14Replacement` (FOS14, Lemma 2.8), which therefore is not needed by the algorithm of
-Theorem 18. Let `M` be a maximum-weight stable set of `G⁺` (a maximum-weight matching of `H⁺`).
+Theorem 17. Let `M` be a maximum-weight stable set of `G⁺` (a maximum-weight matching of `H⁺`).
 For every strip `i`, let `S_i` be a maximum-weight stable set of the boundary variant of `G_i`
 selected by `selIdx`: the baseline variant if `M` contains no replacement vertex of strip `i`, the
 variant of the selected vertex `g` otherwise. Then `⋃_i S_i` is a maximum-weight stable set of `G`
@@ -145,8 +145,8 @@ theorem Selects.ruleAt_mem {w : V → R} {M : Finset (ReplVertex C.strip)} {A : 
   rw [List.getD_eq_getElem _ _ (hA.lt_length i)]
   exact List.getElem_mem _
 
-/-- **The reconstruction** (Proposition 14 (v) and proof of Theorem 18): with the composition identity
-(Proposition 14 (v)) and boundary variants that are induced subgraphs of `G` (Proposition 14
+/-- **The reconstruction** (Proposition 14 (iv) and proof of Theorem 17): with the composition identity
+(Proposition 14 (iv)) and boundary variants that are induced subgraphs of `G` (Proposition 14
 (iii)), the union of maximum-weight stable sets of the variants selected by a maximum-weight stable
 set `M` of `G⁺` is a maximum-weight stable set of `G`. -/
 theorem recon_isMWSS (w : V → R) (hcomp : CompositionIdentity C.strip w C.graph C.replGraph)

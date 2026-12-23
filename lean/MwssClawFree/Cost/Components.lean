@@ -15,7 +15,7 @@ Paper objects covered (Section 5.1, `sec:fos`):
   chooses the algorithm for a strip"). The combinator `byComponents` runs a solver on every
   component and takes the union; its correctness (`byComponents_isMWSS`) and its cost
   (`time_byComponents_le`) are proved, together with the sums over the components used in the
-  proofs of Lemma 15 and Theorem 18: `∑_D n_D = n` (`sum_card_D`), `∑_D m_D ≤ m` (`sum_edges_le`),
+  proofs of Lemma 15 and Theorem 17: `∑_D n_D = n` (`sum_card_D`), `∑_D m_D ≤ m` (`sum_edges_le`),
   `∑_D α(D) ≤ α(G)` (`sum_alpha_le`), and the number of components is at most `n`;
 * the choice of the algorithm for a component (`chooseSolve`, Section 5.1): the routine of
   Theorem 13 decides, and the algorithm of [NS16] is called when it returns a stable set of

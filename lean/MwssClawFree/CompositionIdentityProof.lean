@@ -4,7 +4,7 @@ import MwssClawFree.Recombination
 /-!
 # The composition identity of FOS14, proved
 
-Paper object covered: Proposition 14 (v), the composition identity
+Paper object covered: Proposition 14 (iv), the composition identity
 `α_w(G) = ∑_i δ_i + α_{w*}(G*)` of FOS14 (Lemma 2.8, iterated over all the strips as on
 p. 20:10), for the constructed composition `G = C.graph` and replacement graph `G* = C.replGraph`
 of `MwssClawFree.Composition` and for weights in an arbitrary linearly ordered additive commutative
@@ -365,7 +365,7 @@ end CompositionIdentityProof
 
 open CompositionIdentityProof in
 /-- **The composition identity** (FOS14, Lemma 2.8, iterated over all the strips as on p. 20:10;
-Proposition 14 (v)), proved for every linearly ordered additive commutative group of weights:
+Proposition 14 (iv)), proved for every linearly ordered additive commutative group of weights:
 for every composition of strips `C` and every weight function `w`,
 `α_w(G) = ∑_i δ_i + α_{w*}(G*)`, where `G = C.graph` is the composition and `G* = C.replGraph`
 is the replacement graph. -/

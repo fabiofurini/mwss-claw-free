@@ -35,12 +35,12 @@ the source it encodes:
   (P4) are statements of [GMG86] (quoted with page in the docstring of `GMG86Spec`); the clause of
   (P2) that the matching changes only at augmentations and the per-stage form of (P4) are the
   paper's reading of the algorithm of [GMG86], as in Section 5.3. No bound on the number of
-  augmentations is assumed. In Theorem 21
+  augmentations is assumed. In Theorem 20
   the weaker `GMG86SpecEven` is used: the same properties, only on even integer weights (the
   algorithm is run on the doubled weights `2 w*`); it follows from `GMG86SpecAll`
   (`GMG86SpecAll.even`);
-* `DPS18Spec`: the scaling algorithm of Duan, Pettie and Su (2018) (Theorem 21 only);
-* `MatchCorrect`: Corollary 19 is stated for every matching algorithm that returns a
+* `DPS18Spec`: the scaling algorithm of Duan, Pettie and Su (2018) (Theorem 20 only);
+* `MatchCorrect`: Corollary 18 is stated for every matching algorithm that returns a
   maximum-weight matching (no running time is assumed; the time of its one call is part of the
   bound).
 
@@ -51,11 +51,11 @@ is the composition of the strips (`graph_eq`), the two kinds of strips (`kinds`)
 composition identity `α_w(G) = ∑ᵢ δᵢ + α_{w*}(G*)` ([FOS14, Lemma 2.8]) is also proved
 (`StripComposition.compositionIdentity`). Apart from the routine post-processing included in
 `NS21.NS21AlgSpec` (described there) and the reading of [GMG86] in (P2) and (P4) above, which are
-those of the paper, no hypothesis assumes a running time or a result that the paper proves (Corollary 17, the bounds on the number of variants and on the size of the
+those of the paper, no hypothesis assumes a running time or a result that the paper proves (Corollary 16, the bounds on the number of variants and on the size of the
 decomposition are proved).
 
-The "in particular" clauses of the paper are theorems: `main_theorem18_quadratic`
-(`α(G) = O(n / log n)` gives `O(n²)`), `main_theorem21_polynomial` (`w_max ≤ n^k` gives `O(n²)`),
+The "in particular" clauses of the paper are theorems: `main_theorem17_quadratic`
+(`α(G) = O(n / log n)` gives `O(n²)`), `main_theorem20_polynomial` (`w_max ≤ n^k` gives `O(n²)`),
 `main_theorem13_edges` (`α(G) ≤ 3` gives `n ≤ 3 + √(6m)` and `O(m + 1)`), and
 `main_phase3_alpha`, `main_phase3_bounded_alpha` (Phase III in `O(n α(G) log n)` time, `O(n log n)`
 for bounded `α`).
@@ -83,10 +83,10 @@ variable {R : Type} [AddCommGroup R] [LinearOrder R] [IsOrderedAddMonoid R]
 variable {comps : CompAlg} {ns17 : GraphAlg Finset} {ns16 : MWSSAlg R}
   {ns21 : GraphAlg NS21Result} {mat : MatchAlg R} {cc c17 c16 c21 cG : ℕ}
 
-/-- **Theorem 18** (`thm:global-real`): for arbitrary weights, the algorithm returns a
+/-- **Theorem 17** (`thm:global-real`): for arbitrary weights, the algorithm returns a
 maximum-weight stable set of every claw-free graph in `O(n² + n α(G) log n)` time. Hypotheses: only
 results of the literature. -/
-theorem main_theorem18 (hcomps : ComponentsSpec comps cc) (h17 : NS17Spec ns17 c17)
+theorem main_theorem17 (hcomps : ComponentsSpec comps cc) (h17 : NS17Spec ns17 c17)
     (h16 : NS16Spec ns16 c16) (h21 : NS21.NS21AlgSpec ns21 c21) (h47 : NS21.NS21Lemma47weak)
     (h412 : NS21.NS21Lemma412weak) (hF : NS21.FouquetLemma) (hgmg : GMG86SpecAll mat cG) :
     ∃ C : ℕ, ∀ {W : Type} [Fintype W] [DecidableEq W] (G : SimpleGraph W) [DecidableRel G.Adj]
@@ -94,11 +94,11 @@ theorem main_theorem18 (hcomps : ComponentsSpec comps cc) (h17 : NS17Spec ns17 c
       IsMWSS G w (mwssClawFree comps ns17 (thm13Proved R) ns16 ns21 mat G I w).ret ∧
       (mwssClawFree comps ns17 (thm13Proved R) ns16 ns21 mat G I w).time ≤
         C * (Fintype.card W ^ 2 + Fintype.card W * alpha G * Nat.log 2 (Fintype.card W) + 1) :=
-  theorem18 hcomps h17 h16 (NS21.ns21Spec_of_algSpec_weak R h21 h47 h412 hF) hgmg
+  theorem17 hcomps h17 h16 (NS21.ns21Spec_of_algSpec_weak R h21 h47 h412 hF) hgmg
 
-/-- **Theorem 18, "in particular"**: if `α(G) ⌊log₂ n⌋ ≤ K n` (that is, `α(G) = O(n / log n)`),
+/-- **Theorem 17, "in particular"**: if `α(G) ⌊log₂ n⌋ ≤ K n` (that is, `α(G) = O(n / log n)`),
 the algorithm runs in `O(n²)` time. -/
-theorem main_theorem18_quadratic (hcomps : ComponentsSpec comps cc) (h17 : NS17Spec ns17 c17)
+theorem main_theorem17_quadratic (hcomps : ComponentsSpec comps cc) (h17 : NS17Spec ns17 c17)
     (h16 : NS16Spec ns16 c16) (h21 : NS21.NS21AlgSpec ns21 c21) (h47 : NS21.NS21Lemma47weak)
     (h412 : NS21.NS21Lemma412weak) (hF : NS21.FouquetLemma) (hgmg : GMG86SpecAll mat cG) (K : ℕ) :
     ∃ C : ℕ, ∀ {W : Type} [Fintype W] [DecidableEq W] (G : SimpleGraph W) [DecidableRel G.Adj]
@@ -107,7 +107,7 @@ theorem main_theorem18_quadratic (hcomps : ComponentsSpec comps cc) (h17 : NS17S
       IsMWSS G w (mwssClawFree comps ns17 (thm13Proved R) ns16 ns21 mat G I w).ret ∧
       (mwssClawFree comps ns17 (thm13Proved R) ns16 ns21 mat G I w).time ≤
         C * (Fintype.card W ^ 2 + 1) :=
-  theorem18_quadratic hcomps h17 h16 (NS21.ns21Spec_of_algSpec_weak R h21 h47 h412 hF) hgmg K
+  theorem17_quadratic hcomps h17 h16 (NS21.ns21Spec_of_algSpec_weak R h21 h47 h412 hF) hgmg K
 
 /-- **Phase III in terms of `n` and `α(G)`** (Section 5.3): `O(n α(G) log n)` time with the
 algorithm of [GMG86]. -/
@@ -129,9 +129,23 @@ theorem main_phase3_bounded_alpha {V : Type} [Fintype V] [DecidableEq V] {G : Si
         Fintype.card V + 1)) :=
   NS21Output.time_phase3M_le_of_alpha_le hV hT hgmg hr
 
-/-- **Corollary 20** (`cor:edge-sensitive`): the same algorithm runs in
+/-- **Corollary 19** (`cor:edge-sensitive`), in the form of the paper: under the assumptions
+`m ≥ 1` and `α(G) ≥ 2` of Section 1, the same algorithm runs in `O(α(G) log α(G) (n + m))` time. -/
+theorem main_corollary19 (hcomps : ComponentsSpec comps cc) (h17 : NS17Spec ns17 c17)
+    (h16 : NS16Spec ns16 c16) (h21 : NS21.NS21AlgSpec ns21 c21) (h47 : NS21.NS21Lemma47weak)
+    (h412 : NS21.NS21Lemma412weak) (hF : NS21.FouquetLemma) (hgmg : GMG86SpecAll mat cG) :
+    ∃ C : ℕ, ∀ {W : Type} [Fintype W] [DecidableEq W] (G : SimpleGraph W) [DecidableRel G.Adj]
+      (I : AdjList G) (w : W → R), ClawFree G → 2 ≤ alpha G → 1 ≤ G.edgeFinset.card →
+      IsMWSS G w (mwssClawFree comps ns17 (thm13Proved R) ns16 ns21 mat G I w).ret ∧
+      (mwssClawFree comps ns17 (thm13Proved R) ns16 ns21 mat G I w).time ≤
+        C * (alpha G * Nat.log 2 (alpha G) * (Fintype.card W + G.edgeFinset.card)) :=
+  ⟨_, fun G _ I w hcf hα hm => corollary19 (thm13 := thm13Proved R) hcomps h17 h16
+    (NS21.ns21Spec_of_algSpec_weak R h21 h47 h412 hF) hgmg G I w hcf hα hm⟩
+
+/-- **Corollary 19 for every graph** (the form of the paper until version 23 of 23 December 2026,
+before the assumptions `m ≥ 1` and `α(G) ≥ 2`): the same algorithm runs in
 `O(α(G) log(α(G) + 2) (n + m + 1))` time. -/
-theorem main_corollary20 (hcomps : ComponentsSpec comps cc) (h17 : NS17Spec ns17 c17)
+theorem main_corollary19_general (hcomps : ComponentsSpec comps cc) (h17 : NS17Spec ns17 c17)
     (h16 : NS16Spec ns16 c16) (h21 : NS21.NS21AlgSpec ns21 c21) (h47 : NS21.NS21Lemma47weak)
     (h412 : NS21.NS21Lemma412weak) (hF : NS21.FouquetLemma) (hgmg : GMG86SpecAll mat cG) :
     ∃ C : ℕ, ∀ {W : Type} [Fintype W] [DecidableEq W] (G : SimpleGraph W) [DecidableRel G.Adj]
@@ -139,9 +153,9 @@ theorem main_corollary20 (hcomps : ComponentsSpec comps cc) (h17 : NS17Spec ns17
       IsMWSS G w (mwssClawFree comps ns17 (thm13Proved R) ns16 ns21 mat G I w).ret ∧
       (mwssClawFree comps ns17 (thm13Proved R) ns16 ns21 mat G I w).time ≤
         C * (alpha G * (Nat.log 2 (alpha G + 2) + 1) * (Fintype.card W + G.edgeFinset.card + 1) + 1) :=
-  ⟨_, fun G _ I w hcf => corollary20 (thm13 := thm13Proved R) hcomps h17 h16 (NS21.ns21Spec_of_algSpec_weak R h21 h47 h412 hF) hgmg G I w hcf⟩
+  ⟨_, fun G _ I w hcf => corollary19_general (thm13 := thm13Proved R) hcomps h17 h16 (NS21.ns21Spec_of_algSpec_weak R h21 h47 h412 hF) hgmg G I w hcf⟩
 
-/-- **The main result** (abstract, introduction, Corollary 20): for every bound `r` on the
+/-- **The main result** (abstract, introduction, Corollary 19): for every bound `r` on the
 stability number, the algorithm returns a maximum-weight stable set of every claw-free graph with
 `α(G) ≤ r` in time linear in the size of the input, `O(n + m)`. -/
 theorem main_linear_time_bounded_alpha (hcomps : ComponentsSpec comps cc)
@@ -153,14 +167,14 @@ theorem main_linear_time_bounded_alpha (hcomps : ComponentsSpec comps cc)
       IsMWSS G w (mwssClawFree comps ns17 (thm13Proved R) ns16 ns21 mat G I w).ret ∧
       (mwssClawFree comps ns17 (thm13Proved R) ns16 ns21 mat G I w).time ≤
         C * (Fintype.card W + G.edgeFinset.card + 1) :=
-  corollary20_linear hcomps h17 h16 (NS21.ns21Spec_of_algSpec_weak R h21 h47 h412 hF) hgmg r
+  corollary19_linear hcomps h17 h16 (NS21.ns21Spec_of_algSpec_weak R h21 h47 h412 hF) hgmg r
 
-/-- **Corollary 19** (`cor:matching-reduction`): for every matching algorithm `mat` returning a
+/-- **Corollary 18** (`cor:matching-reduction`): for every matching algorithm `mat` returning a
 maximum-weight matching, the algorithm `mwssClawFreeOneMatch` returns a maximum-weight stable set of
 every claw-free graph with **one** call of `mat`, on the graph `oneMatchGraph …` (the disjoint union
 of the graphs `H̄` of the components), which is simple with at most `3n` vertices and `3n` edges,
 and takes at most `C (n² + 1)` steps plus the time of that call. -/
-theorem main_corollary19 (hcomps : ComponentsSpec comps cc) (h17 : NS17Spec ns17 c17)
+theorem main_corollary18 (hcomps : ComponentsSpec comps cc) (h17 : NS17Spec ns17 c17)
     (h16 : NS16Spec ns16 c16) (h21 : NS21.NS21AlgSpec ns21 c21) (h47 : NS21.NS21Lemma47weak)
     (h412 : NS21.NS21Lemma412weak) (hF : NS21.FouquetLemma) (hmat : MatchCorrect mat) :
     ∃ C : ℕ, ∀ {W : Type} [Fintype W] [DecidableEq W] (G : SimpleGraph W) [DecidableRel G.Adj]
@@ -173,11 +187,11 @@ theorem main_corollary19 (hcomps : ComponentsSpec comps cc) (h17 : NS17Spec ns17
         C * (Fintype.card W ^ 2 + 1) +
           (mat (oneMatchGraph comps ns17 (thm13Proved R) ns16 ns21 G I w)
             (oneMatchW comps ns17 (thm13Proved R) ns16 ns21 G I w)).time :=
-  corollary19 hcomps h17 h16 (NS21.ns21Spec_of_algSpec_weak R h21 h47 h412 hF) hmat
+  corollary18 hcomps h17 h16 (NS21.ns21Spec_of_algSpec_weak R h21 h47 h412 hF) hmat
 
-/-- **Corollary 19 with a bound on the matching algorithm**: if `mat` runs in at most `f n_Γ m_Γ`
+/-- **Corollary 18 with a bound on the matching algorithm**: if `mat` runs in at most `f n_Γ m_Γ`
 steps on simple graphs, with `f` monotone, the algorithm takes `O(n²) + f (3n) (3n)` steps. -/
-theorem main_corollary19_bound (hcomps : ComponentsSpec comps cc) (h17 : NS17Spec ns17 c17)
+theorem main_corollary18_bound (hcomps : ComponentsSpec comps cc) (h17 : NS17Spec ns17 c17)
     (h16 : NS16Spec ns16 c16) (h21 : NS21.NS21AlgSpec ns21 c21) (h47 : NS21.NS21Lemma47weak)
     (h412 : NS21.NS21Lemma412weak) (hF : NS21.FouquetLemma) (hmat : MatchCorrect mat)
     (f : ℕ → ℕ → ℕ) (hmono : ∀ a b a' b', a ≤ a' → b ≤ b' → f a b ≤ f a' b')
@@ -188,12 +202,12 @@ theorem main_corollary19_bound (hcomps : ComponentsSpec comps cc) (h17 : NS17Spe
       IsMWSS G w (mwssClawFreeOneMatch comps ns17 (thm13Proved R) ns16 ns21 mat G I w).ret ∧
       (mwssClawFreeOneMatch comps ns17 (thm13Proved R) ns16 ns21 mat G I w).time ≤
         C * (Fintype.card W ^ 2 + 1) + f (3 * Fintype.card W) (3 * Fintype.card W) :=
-  corollary19_bound hcomps h17 h16 (NS21.ns21Spec_of_algSpec_weak R h21 h47 h412 hF) hmat f hmono hf
+  corollary18_bound hcomps h17 h16 (NS21.ns21Spec_of_algSpec_weak R h21 h47 h412 hF) hmat f hmono hf
 
-/-- **Theorem 21** (`thm:global-int`): for integer weights of magnitude at most `w_max ≥ 1`, the
+/-- **Theorem 20** (`thm:global-int`): for integer weights of magnitude at most `w_max ≥ 1`, the
 algorithm with the interleaved matching computation runs in
 `O(n² + min{n α(G) log n, n^{3/2} log(n w_max)})` time. -/
-theorem main_theorem21 {comps : CompAlg} {ns17 : GraphAlg Finset} {ns16 : MWSSAlg ℤ}
+theorem main_theorem20 {comps : CompAlg} {ns17 : GraphAlg Finset} {ns16 : MWSSAlg ℤ}
     {ns21 : GraphAlg NS21Result} {gmg dps : MatchAlg ℤ} {cc c17 c16 c21 cG cD : ℕ}
     (hcomps : ComponentsSpec comps cc) (h17 : NS17Spec ns17 c17)
     (h16 : NS16Spec ns16 c16) (h21 : NS21.NS21AlgSpec ns21 c21) (h47 : NS21.NS21Lemma47weak)
@@ -207,11 +221,11 @@ theorem main_theorem21 {comps : CompAlg} {ns17 : GraphAlg Finset} {ns16 : MWSSAl
           min (Fintype.card W * alpha G * Nat.log 2 (Fintype.card W))
             (Fintype.card W * Nat.sqrt (Fintype.card W) * (Nat.log 2 (Fintype.card W * Wm) + 1)) +
           1) :=
-  theorem21 hcomps h17 h16 (NS21.ns21Spec_of_algSpec_weak ℤ h21 h47 h412 hF) hgmg hdps
+  theorem20 hcomps h17 h16 (NS21.ns21Spec_of_algSpec_weak ℤ h21 h47 h412 hF) hgmg hdps
 
-/-- **Theorem 21, "in particular"**: for integer weights with `w_max ≤ n^k`, the algorithm runs in
+/-- **Theorem 20, "in particular"**: for integer weights with `w_max ≤ n^k`, the algorithm runs in
 `O(n²)` time. -/
-theorem main_theorem21_polynomial {comps : CompAlg} {ns17 : GraphAlg Finset} {ns16 : MWSSAlg ℤ}
+theorem main_theorem20_polynomial {comps : CompAlg} {ns17 : GraphAlg Finset} {ns16 : MWSSAlg ℤ}
     {ns21 : GraphAlg NS21Result} {gmg dps : MatchAlg ℤ} {cc c17 c16 c21 cG cD : ℕ}
     (hcomps : ComponentsSpec comps cc) (h17 : NS17Spec ns17 c17)
     (h16 : NS16Spec ns16 c16) (h21 : NS21.NS21AlgSpec ns21 c21) (h47 : NS21.NS21Lemma47weak)
@@ -223,7 +237,7 @@ theorem main_theorem21_polynomial {comps : CompAlg} {ns17 : GraphAlg Finset} {ns
       IsMWSS G w (mwssClawFree comps ns17 (thm13Proved ℤ) ns16 ns21 (intMatch gmg dps) G I w).ret ∧
       (mwssClawFree comps ns17 (thm13Proved ℤ) ns16 ns21 (intMatch gmg dps) G I w).time ≤
         C * (Fintype.card W ^ 2 + 1) :=
-  theorem21_polynomial hcomps h17 h16 (NS21.ns21Spec_of_algSpec_weak ℤ h21 h47 h412 hF) hgmg hdps k
+  theorem20_polynomial hcomps h17 h16 (NS21.ns21Spec_of_algSpec_weak ℤ h21 h47 h412 hF) hgmg hdps k
 
 /-- **The remark after Theorem 13**: on a claw-free graph with `α(G) ≤ 3`, `n ≤ 3 + ⌊√(6m)⌋`, and
 the algorithm of Theorem 13 (with the cardinality test of Proposition 12, constant `c₀`) returns a

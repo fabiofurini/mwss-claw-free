@@ -22,7 +22,7 @@ Paper objects covered (Section 5.3, `sec:proof-real`):
   R. E. Tarjan, *Data Structures and Network Algorithms*, SIAM, 1983, Section 9.2), and repeats
   the analysis of [GMG86, Section 6] with the cardinality of the returned matching in place of the
   number of vertices; here it is proved from (P1)–(P4), without [Tar83];
-* **the removal of parallel edges** of the proof of Theorem 18 (`thm:global-real`): for each pair of
+* **the removal of parallel edges** of the proof of Theorem 17 (`thm:global-real`): for each pair of
   end vertices, one edge of maximum weight is kept, in `O(n + m)` time (`removeParallelM`,
   `removeParallelM_keepsHeaviest`, `removeParallelM_time_le`); the maximum-weight matchings of the
   simple graph obtained are maximum-weight matchings of the original multigraph
@@ -298,7 +298,7 @@ namespace Multigraph
 
 variable (H : Multigraph X E)
 
-/-- The specification of the removal of parallel edges (proof of Theorem 18): `es'` is a sublist
+/-- The specification of the removal of parallel edges (proof of Theorem 17): `es'` is a sublist
 of `es` without repetitions and without two edges with the same ends, and for every edge of `es`
 it contains an edge with the same ends and at least the same weight. -/
 structure KeepsHeaviest (c : E → R) (es es' : List E) : Prop where
@@ -313,7 +313,7 @@ theorem src_mem_ends (e : E) : H.src e ∈ H.ends e := by simp [ends]
 variable {H}
 
 /-- **The maximum-weight matchings of `H̄` are maximum-weight matchings of `H⁺`** (proof of
-Theorem 18): "a matching uses at most one edge between two vertices". If `es'` keeps a heaviest
+Theorem 17): "a matching uses at most one edge between two vertices". If `es'` keeps a heaviest
 edge of `es` for each pair of ends, every maximum-weight matching of the edges `es'` is a
 maximum-weight matching of the edges `es`. -/
 theorem KeepsHeaviest.isMaxWeightMatchingOn {c : E → R} {es es' : List E}
@@ -429,7 +429,7 @@ def emitStep (st : (X → Option E) × List E) (e : E) : TimeM ((X → Option E)
     let best ← Arr.write st.1 b none
     step (best, e' :: st.2)
 
-/-- **Removal of parallel edges** (proof of Theorem 18): bucket the edges by their smaller end;
+/-- **Removal of parallel edges** (proof of Theorem 17): bucket the edges by their smaller end;
 then, for each vertex `a`, scan the bucket of `a` twice, the first time to record in the array
 `best` the heaviest edge for each larger end, the second time to emit the recorded edges and reset
 the array. The vertex list `xs` lists every vertex once. -/
@@ -859,7 +859,7 @@ theorem removeParallelM_time_le {xs : List X} (hxs : xs.Nodup) (hall : ∀ x, x 
 
 end Multigraph
 
-/-! ## The disjoint union of a family of graphs (proof of Corollary 19) -/
+/-! ## The disjoint union of a family of graphs (proof of Corollary 18) -/
 
 section Sigma
 
@@ -883,7 +883,7 @@ theorem Multigraph.fst_of_mem_ends_sigma (H : (i : ι) → Multigraph (X i) (E i
   simp only [Multigraph.ends, Multigraph.sigma, mem_insert, mem_singleton] at hx
   rcases hx with rfl | rfl <;> rfl
 
-/-- **The disjoint union of graphs given by edge lists** (proof of Corollary 19): the graphs
+/-- **The disjoint union of graphs given by edge lists** (proof of Corollary 18): the graphs
 `Γ i` for the indices of the list `idx`, with tagged vertices and edges. -/
 def EdgeListGraph.sigma (Γ : (i : ι) → EdgeListGraph (X i) (E i)) (idx : List ι) :
     EdgeListGraph (Σ i, X i) (Σ i, E i) :=
@@ -962,7 +962,7 @@ theorem simple_sigma (hidx : idx.Nodup) (hΓ : ∀ i ∈ idx, (Γ i).Simple) :
 variable {R : Type} [AddCommGroup R] [LinearOrder R] [IsOrderedAddMonoid R]
 
 /-- **A maximum-weight matching of a disjoint union restricts to a maximum-weight matching of each
-graph** (proof of Corollary 19: "a maximum-weight matching of their disjoint union restricts to a
+graph** (proof of Corollary 18: "a maximum-weight matching of their disjoint union restricts to a
 maximum-weight matching of each of them"). -/
 theorem isMaxWeightMatchingOn_restr {c : (Σ i, E i) → R} {M : Finset (Σ i, E i)}
     (hM : (EdgeListGraph.sigma Γ idx).H.IsMaxWeightMatchingOn c

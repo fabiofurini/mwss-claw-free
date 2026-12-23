@@ -1,10 +1,10 @@
 import MwssClawFree.Cost.Main
 
 /-!
-# Theorem 21: the word size
+# Theorem 20: the word size
 
-Theorem 21 (`thm:global-int`) is stated in the word RAM with words of `O(log(n w_max))` bits
-(Section 2, model of computation), and its running time (`theorem21`, `main_theorem21`) counts
+Theorem 20 (`thm:global-int`) is stated in the word RAM with words of `O(log(n w_max))` bits
+(Section 2, model of computation), and its running time (`theorem20`, `main_theorem20`) counts
 unit-cost operations on integers. This file justifies the unit cost: **every integer formed by our
 algorithm** (outside the external algorithms) has absolute value at most `3 (n w_max + 1)`, hence
 fits in `⌊log₂ (n w_max)⌋ + 3` bits plus a sign bit (`Fits.natAbs_lt`), when the vertex weights
@@ -81,7 +81,7 @@ literature statements, recorded here for the word-size claim (nothing in Lean de
 * `solveConnected_wordBounds`: for the algorithm for a connected claw-free graph, whenever it runs
   Phases II and III (Theorem 13 answers `stableFour` and [NS21] returns strips), the run is Phase II
   followed by Phase III with the table `T` of Phase II, and `PhaseBounds` holds for `T`;
-* **`theorem21_wordSize`**: for the algorithm of Theorem 21,
+* **`theorem20_wordSize`**: for the algorithm of Theorem 20,
   `mwssClawFree comps ns17 (thm13Proved ℤ) ns16 ns21 (intMatch gmg dps)`, every integer listed
   above, on every component of `G`, satisfies `|x| ≤ 3 (n w_max + 1)` (`Fits`), hence fits in
   `⌊log₂ (n w_max)⌋ + 3` bits plus a sign (`Fits.natAbs_lt`).
@@ -95,7 +95,7 @@ namespace WordSize
 
 /-! ## The word bound -/
 
-/-- **The word bound of Theorem 21**: `|x| ≤ 3 (n w_max + 1)`. -/
+/-- **The word bound of Theorem 20**: `|x| ≤ 3 (n w_max + 1)`. -/
 def Fits (n Wm : ℕ) (x : ℤ) : Prop := |x| ≤ 3 * ((n : ℤ) * Wm + 1)
 
 /-- An integer of absolute value at most `K (N + 1)` has fewer than
@@ -373,7 +373,7 @@ theorem kc_add_k_le {o : NS21Output V} (hV : o.Valid ℤ G) : o.kc + o.k ≤ 3 *
 
 end Phases
 
-/-! ## The algorithm for a connected graph, and the algorithm of Theorem 21 -/
+/-! ## The algorithm for a connected graph, and the algorithm of Theorem 20 -/
 
 section Algorithm
 
@@ -415,7 +415,7 @@ theorem solveConnected_wordBounds (h17 : NS17Spec ns17 c17) (hcomps : Components
   unfold solveConnected
   simp only [ret_bind, hr, hd]
 
-/-- **Word size of Theorem 21** (`thm:global-int`). For the algorithm of Theorem 21,
+/-- **Word size of Theorem 20** (`thm:global-int`). For the algorithm of Theorem 20,
 `mwssClawFree comps ns17 (thm13Proved ℤ) ns16 ns21 (intMatch gmg dps)`, on a claw-free graph with
 `n` vertices and integer weights with `|w(v)| ≤ w_max`, the integers listed below satisfy
 `|x| ≤ 3 (n w_max + 1)` (`Fits n w_max x`), hence fit in `⌊log₂ (n w_max)⌋ + 3` bits plus a sign
@@ -438,7 +438,7 @@ that it is exhaustive is not a Lean statement:
 
 The integers formed inside the external algorithms ([NS16], [GMG86], [DPS18]; the components,
 [NS17] and [NS21] receive no weights) are not bounded here: only their inputs are. -/
-theorem theorem21_wordSize {gmg dps : MatchAlg ℤ} (hcomps : ComponentsSpec comps cc)
+theorem theorem20_wordSize {gmg dps : MatchAlg ℤ} (hcomps : ComponentsSpec comps cc)
     (h17 : NS17Spec ns17 c17) (h16 : NS16Spec ns16 c16) (h21 : NS21.NS21AlgSpec ns21 c21)
     (h47 : NS21.NS21Lemma47weak) (h412 : NS21.NS21Lemma412weak) (hF : NS21.FouquetLemma)
     {W : Type} [Fintype W] [DecidableEq W] (G : SimpleGraph W) [DecidableRel G.Adj]
