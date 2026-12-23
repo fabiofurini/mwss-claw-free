@@ -23,7 +23,7 @@ Main results:
 * `time_sortByWeightListM_le`: the whole sort costs at most `12 (k² + 1)` steps, the quadratic
   term coming from the duplicate removal by pairwise equality tests (the paper's lists are
   duplicate-free, but the verified function removes duplicates, so this cost is paid). The paper
-  only applies the sort to local sets, for which `k² = O(m + 1)` by Lemma 1, so this is enough
+  only applies the sort to local sets, for which `k² = O(m + 1)` by Lemma 2.1, so this is enough
   for the bound `O(n + m)` of Proposition 10.
 
 Universe note: the vertex type and the weight type live in `Type` (the monad `TimeM` of the cost

@@ -71,7 +71,7 @@ theorem brute_force : ∀ a ∈ X, ∀ b ∈ Y, ∀ c ∈ Z,
   decide
 
 /-- The output `{x₁, y₁, z₃}` of Algorithm 1 is an `(X,Y,Z)`-triple of maximum weight, of
-weight 19 (checked by brute force, independently of Proposition 10). -/
+weight 19 (checked by brute force, independently of Proposition 4.1). -/
 theorem result_isMax : IsMaxXYZTriple G w X Y Z 0 3 9 ∧ wt w {0, 3, 9} = 19 := by
   have h0 : IsXYZTriple G X Y Z 0 3 9 := ⟨by decide, by decide, by decide, by decide⟩
   have hw : wt w {0, 3, 9} = 19 := by rw [h0.wt_eq hyp]; decide

@@ -3,7 +3,7 @@ import MwssClawFree.ComplementaryTrie
 import MwssClawFree.AlphaThree
 
 /-!
-# Algorithm 2 (MaxStableTriple) and the assembled Theorem 13
+# Algorithm 2 (MaxStableTriple) and the assembled Theorem 4.2
 
 This file covers the following objects of the paper (Sections 4.4–4.5):
 
@@ -12,24 +12,24 @@ This file covers the following objects of the paper (Sections 4.4–4.5):
   is computed by `cand4Trie` (lines `mt:c4`–`mt:endstep2`): a bound vertex `â`, the split of
   `F_T(s)` into `Z_1 = F_T(s) ∩ N(â)` and `Z_2 = F_T(s) ∖ N(â)`, and two calls of
   `ComplementaryTrie(W_T(s,t), F_T(t), Z_j)` (Algorithm 1, `complementaryTrie`).
-* **Theorem 11** (`thm:maxtriple`), correctness: `thm11_maxStableTriple` (in a claw-free graph,
+* **Theorem 4.1** (`thm:maxtriple`), correctness: `thm4_1_maxStableTriple` (in a claw-free graph,
   the output is an optimal triple, or `none` exactly when `G` has no stable triple), with
-  `thm11_eq_none_iff` and `thm11_eq_some`. The key step, that the two calls compute `C_4` as in
-  Definition 6, is `cand4TrieAt_spec`; it holds for *every* choice of `â ∈ W_T(s,t)`.
-* **Theorem 13** (`thm:alpha3`), assembled: `mwssAlphaLeThree` is the procedure
-  `alphaThreeMWSS` of `MwssClawFree.AlphaThree` instantiated with Lemma 3 (`optPair`) and
-  Algorithm 2; `thm13_mwssAlphaLeThree` is its correctness, conditional only on the external
-  hypothesis `IsCardinalityCertificate` (Proposition 12, NS17, Theorem 2.1).
+  `thm4_1_eq_none_iff` and `thm4_1_eq_some`. The key step, that the two calls compute `C_4` as in
+  Definition 3.2, is `cand4TrieAt_spec`; it holds for *every* choice of `â ∈ W_T(s,t)`.
+* **Theorem 4.2** (`thm:alpha3`), assembled: `mwssAlphaLeThree` is the procedure
+  `alphaThreeMWSS` of `MwssClawFree.AlphaThree` instantiated with Lemma 3.1 (`optPair`) and
+  Algorithm 2; `thm4_2_mwssAlphaLeThree` is its correctness, conditional only on the external
+  hypothesis `IsCardinalityCertificate` (Proposition 4.2, NS17, Theorem 2.1).
 
 Running times are proved in `MwssClawFree.Cost.MaxStableTriple`.
 
 ## Modelling choices
 
 * As in `MwssClawFree.StablePair`, the vertices are given as a list `vs` with `∀ v, v ∈ vs`
-  (repetitions allowed). The sets of Definition 4 are obtained by filtering `vs`.
+  (repetitions allowed). The sets of Definition 3.1 are obtained by filtering `vs`.
 * Line `tr:sort` of Algorithm 1 (sorting `Z_j` and `F_T(t)` by non-increasing
   weight) are performed here by `sortByWeightList` (duplicate removal and a merge sort); the
-  correctness theorem of Algorithm 1 (`prop10_trie`) holds for every such order, so the
+  correctness theorem of Algorithm 1 (`prop4_1_trie`) holds for every such order, so the
   tie-breaking is irrelevant.
 * The bound vertex `â` of line `mt:split` is the first vertex of `W_T(s,t)` in `vs`; since
   `cand4TrieAt_spec` holds for every `â ∈ W_T(s,t)`, this is no loss of generality.
@@ -125,14 +125,14 @@ theorem MaxSpec.bestOf_two (h1 : MaxSpec P f o1) (h2 : MaxSpec Q f o2) :
         exact hba'.trans (hle a' (by simp [e]))
 
 omit [Fintype V] in
-/-- **Proposition 10** (prop:trie), restated as a maximizer specification on sets: the output of
+/-- **Proposition 4.1** (prop:trie), restated as a maximizer specification on sets: the output of
 `ComplementaryTrie`, seen as a set, is a heaviest `(X,Y,Z)`-triple, or `none` if there is none. -/
-theorem prop10_maxSpec (hG : ClawFree G) {X Y Z : Finset V} (hXYZ : XYZHyp G X Y Z) {w : V → R}
+theorem prop4_1_maxSpec (hG : ClawFree G) {X Y Z : Finset V} (hXYZ : XYZHyp G X Y Z) {w : V → R}
     {xs ys zs : List V} (hxs : ∀ v, v ∈ xs ↔ v ∈ X) (hys : IsWeightOrder w Y ys)
     (hzs : IsWeightOrder w Z zs) :
     MaxSpec (fun C => ∃ x y z, IsXYZTriple G X Y Z x y z ∧ C = {x, y, z}) (wt w)
       ((complementaryTrie G w xs ys zs).map tripleSet) := by
-  obtain ⟨hnone, hsome⟩ := prop10_trie hG hXYZ hxs hys hzs
+  obtain ⟨hnone, hsome⟩ := prop4_1_trie hG hXYZ hxs hys hzs
   rcases hr : complementaryTrie G w xs ys zs with _ | ⟨x, y, z⟩
   · rintro C ⟨x, y, z, h, -⟩
     exact hnone.1 hr ⟨x, y, z, h⟩
@@ -142,8 +142,8 @@ theorem prop10_maxSpec (hG : ClawFree G) {X Y Z : Finset V} (hXYZ : XYZHyp G X Y
     exact hmax x' y' z' h'
 
 /-- The hypotheses of Algorithm 1 hold for the two calls of line `mt:calls`: `W_T(s,t)`,
-`F_T(t)` and `Z_j` are pairwise disjoint, and `Z_j` is a clique by Lemma 5 (proof of
-Theorem 11). -/
+`F_T(t)` and `Z_j` are pairwise disjoint, and `Z_j` is a clique by Lemma 3.2 (proof of
+Theorem 4.1). -/
 theorem xyzHyp_of_sub (hG : ClawFree G) {s t a : V} (hadj : ¬ G.Adj s t) (ha : a ∈ WT G s t)
     {Z : Finset V} (hZ : Z = FT G s t ∩ nbhd G a ∨ Z = FT G s t \ nbhd G a) :
     XYZHyp G (WT G s t) (FT G t s) Z := by
@@ -162,12 +162,12 @@ theorem xyzHyp_of_sub (hG : ClawFree G) {s t a : V} (hadj : ¬ G.Adj s t) (ha : 
     intro x hx hx'
     exact (mem_FT.1 (hZF hx')).2 (mem_FT.1 hx).1
   · rcases hZ with rfl | rfl
-    · exact (lemma5_structure hG hadj ha).1
-    · exact (lemma5_structure hG hadj ha).2
+    · exact (lemma3_2_structure hG hadj ha).1
+    · exact (lemma3_2_structure hG hadj ha).2
 
 /-- The `C_4` triples are exactly the `(W_T(s,t), F_T(t), Z_1)`-triples and the
 `(W_T(s,t), F_T(t), Z_2)`-triples, since `F_T(s)` is the disjoint union of `Z_1` and `Z_2`
-(proof of Theorem 11). -/
+(proof of Theorem 4.1). -/
 theorem isC4Triple_iff_split {s t a : V} (C : Finset V) :
     IsC4Triple G s t C ↔
       (∃ x y z, IsXYZTriple G (WT G s t) (FT G t s) (FT G s t ∩ nbhd G a) x y z ∧
@@ -186,9 +186,9 @@ theorem isC4Triple_iff_split {s t a : V} (C : Finset V) :
 
 end C4
 
-/-- Lines `mt:split`–`mt:endstep2` of Algorithm 2 compute `C_4` as in **Definition 6**
+/-- Lines `mt:split`–`mt:endstep2` of Algorithm 2 compute `C_4` as in **Definition 3.2**
 (def:candidates), for **every** bound vertex `â ∈ W_T(s,t)`: this is the core of the proof of
-**Theorem 11** (thm:maxtriple), via Lemma 5 and Proposition 10. Only `s ≁ t` is used. -/
+**Theorem 4.1** (thm:maxtriple), via Lemma 3.2 and Proposition 10. Only `s ≁ t` is used. -/
 theorem cand4TrieAt_spec (hG : ClawFree G) (w : V → R) {vs : List V} (hvs : ∀ v, v ∈ vs)
     {s t a : V} (hadj : ¬ G.Adj s t) (ha : a ∈ WT G s t) :
     C4Spec G w s t (cand4TrieAt G w vs s t a) := by
@@ -201,12 +201,12 @@ theorem cand4TrieAt_spec (hG : ClawFree G) (w : V → R) {vs : List V} (hvs : �
   have hZ2 : IsWeightOrder w (FT G s t \ nbhd G a)
       (sortByWeightList w ((vs.filter (· ∈ FT G s t)).filter fun v => ¬ G.Adj a v)) :=
     isWeightOrder_sortByWeightList w fun v => by simp [hvs]; tauto
-  have h1 := prop10_maxSpec hG (xyzHyp_of_sub hG hadj ha (Or.inl rfl)) hW hFt hZ1
-  have h2 := prop10_maxSpec hG (xyzHyp_of_sub hG hadj ha (Or.inr rfl)) hW hFt hZ2
+  have h1 := prop4_1_maxSpec hG (xyzHyp_of_sub hG hadj ha (Or.inl rfl)) hW hFt hZ1
+  have h2 := prop4_1_maxSpec hG (xyzHyp_of_sub hG hadj ha (Or.inr rfl)) hW hFt hZ2
   exact (h1.bestOf_two h2).congr fun C => (isC4Triple_iff_split C).symm
 
-/-- Lines `mt:c4`–`mt:endstep2` of **Algorithm 2** compute `C_4` as in **Definition 6**
-(def:candidates): `cand4Trie` meets `C4Spec` (proof of **Theorem 11**, thm:maxtriple). -/
+/-- Lines `mt:c4`–`mt:endstep2` of **Algorithm 2** compute `C_4` as in **Definition 3.2**
+(def:candidates): `cand4Trie` meets `C4Spec` (proof of **Theorem 4.1**, thm:maxtriple). -/
 theorem cand4Trie_spec (hG : ClawFree G) (w : V → R) {vs : List V} (hvs : ∀ v, v ∈ vs)
     {s t : V} (hadj : ¬ G.Adj s t) : C4Spec G w s t (cand4Trie G w vs s t) := by
   unfold cand4Trie
@@ -226,7 +226,7 @@ theorem cand4Trie_spec (hG : ClawFree G) (w : V → R) {vs : List V} (hvs : ∀ 
 variable (G)
 
 /-- **Algorithm 2** (alg:maxtriple), `MaxStableTriple(G)`, where `vs` lists the vertices of `G`.
-Step 1: an optimal pair `T = {s, t}` by Lemma 3 (line `mt:pair`), or the report that `G` has no
+Step 1: an optimal pair `T = {s, t}` by Lemma 3.1 (line `mt:pair`), or the report that `G` has no
 stable triple (`none`, line `mt:nopair`). Step 2: the defined candidates, `C_1 = {s, t, u}` with
 `u` a heaviest vertex of `SF_T` (lines `mt:u`, `mt:c1`), `C_2`, `C_3` by a heaviest pair of
 `F_T(t)`, `F_T(s)` (lines `mt:c2`, `mt:c3`), and `C_4` by two calls of `ComplementaryTrie`
@@ -246,28 +246,28 @@ theorem maxStableTriple_eq_tripleViaCandidates (w : V → R) (vs : List V) :
 
 variable {G}
 
-/-- **Theorem 11** (thm:maxtriple), correctness: for a claw-free graph `G` with arbitrary
+/-- **Theorem 4.1** (thm:maxtriple), correctness: for a claw-free graph `G` with arbitrary
 weights, Algorithm 2 returns a maximum-weight stable triple, and it returns `none` (the report
 "`G` has no stable triple") exactly when `G` has no stable triple. -/
-theorem thm11_maxStableTriple (hG : ClawFree G) (w : V → R) {vs : List V} (hvs : ∀ v, v ∈ vs) :
+theorem thm4_1_maxStableTriple (hG : ClawFree G) (w : V → R) {vs : List V} (hvs : ∀ v, v ∈ vs) :
     MaxSpec (fun S : Finset V => S.card = 3 ∧ IsStable G S) (wt w) (maxStableTriple G w vs) :=
   tripleViaCandidates_spec hG w hvs fun _ _ hT => cand4Trie_spec hG w hvs hT.pair_spec.2.1
 
-/-- **Theorem 11** (thm:maxtriple): Algorithm 2 reports that `G` has no stable triple exactly
+/-- **Theorem 4.1** (thm:maxtriple): Algorithm 2 reports that `G` has no stable triple exactly
 when this is the case. -/
-theorem thm11_eq_none_iff (hG : ClawFree G) {w : V → R} {vs : List V} (hvs : ∀ v, v ∈ vs) :
+theorem thm4_1_eq_none_iff (hG : ClawFree G) {w : V → R} {vs : List V} (hvs : ∀ v, v ∈ vs) :
     maxStableTriple G w vs = none ↔ ¬ ∃ S : Finset V, S.card = 3 ∧ IsStable G S := by
-  rw [(thm11_maxStableTriple hG w hvs).eq_none_iff]
+  rw [(thm4_1_maxStableTriple hG w hvs).eq_none_iff]
   simp
 
-/-- **Theorem 11** (thm:maxtriple): if Algorithm 2 returns `S`, then `S` is an optimal triple. -/
-theorem thm11_eq_some (hG : ClawFree G) {w : V → R} {vs : List V} (hvs : ∀ v, v ∈ vs)
+/-- **Theorem 4.1** (thm:maxtriple): if Algorithm 2 returns `S`, then `S` is an optimal triple. -/
+theorem thm4_1_eq_some (hG : ClawFree G) {w : V → R} {vs : List V} (hvs : ∀ v, v ∈ vs)
     {S : Finset V} (h : maxStableTriple G w vs = some S) : IsMaxStableOfCard G w 3 S := by
-  have := thm11_maxStableTriple hG w hvs
+  have := thm4_1_maxStableTriple hG w hvs
   rw [h] at this
   exact ⟨this.1.1, this.1.2, fun S' h1 h2 => this.2 S' ⟨h1, h2⟩⟩
 
-/-! ## Theorem 13, assembled -/
+/-! ## Theorem 4.2, assembled -/
 
 omit [Fintype V] [DecidableEq V] [DecidableRel G.Adj] [IsOrderedAddMonoid R] in
 /-- A maximizer specification of stable sets with `k` vertices meets the solver specification
@@ -281,8 +281,8 @@ theorem isOptimalOfCardAnswer_of_maxSpec {w : V → R} {k : ℕ} {o : Option (Fi
 
 variable (G)
 
-/-- The algorithm of **Theorem 13** (thm:alpha3), fully assembled: the procedure
-`alphaThreeMWSS` with the optimal pair of Lemma 3 (`optPair`) and the optimal triple of
+/-- The algorithm of **Theorem 4.2** (thm:alpha3), fully assembled: the procedure
+`alphaThreeMWSS` with the optimal pair of Lemma 3.1 (`optPair`) and the optimal triple of
 Algorithm 2 (`maxStableTriple`). It receives the stable set `cert` of Proposition 12. -/
 def mwssAlphaLeThree (cert : Finset V) (w : V → R) (vs : List V) : AlphaThreeResult V :=
   alphaThreeMWSS (fun w vs => (optPair G w vs).map fun p => ({p.1, p.2} : Finset V))
@@ -290,30 +290,30 @@ def mwssAlphaLeThree (cert : Finset V) (w : V → R) (vs : List V) : AlphaThreeR
 
 variable {G}
 
-/-- **Theorem 13** (thm:alpha3), correctness of the fully assembled algorithm, conditional only
-on the external hypothesis `IsCardinalityCertificate G cert` (Proposition 12, NS17,
+/-- **Theorem 4.2** (thm:alpha3), correctness of the fully assembled algorithm, conditional only
+on the external hypothesis `IsCardinalityCertificate G cert` (Proposition 4.2, NS17,
 Theorem 2.1). Let `G` be claw-free with arbitrary weights and let `vs` list its vertices. Then:
 
 * if `α(G) ≤ 3`, the algorithm certifies it and returns a maximum-weight stable set;
 * if `α(G) ≥ 4`, it returns the stable set `cert`, which has four vertices.
 
-See also `thm13_mwssAlphaLeThree_eq_mwss` and `thm13_eq_stableFour` for the soundness of each
+See also `thm4_2_mwssAlphaLeThree_eq_mwss` and `thm4_2_eq_stableFour` for the soundness of each
 answer. -/
-theorem thm13_mwssAlphaLeThree (hG : ClawFree G) {cert : Finset V}
+theorem thm4_2_mwssAlphaLeThree (hG : ClawFree G) {cert : Finset V}
     (hcert : IsCardinalityCertificate G cert) (w : V → R) {vs : List V} (hvs : ∀ v, v ∈ vs) :
     (alpha G ≤ 3 → ∃ S, mwssAlphaLeThree G cert w vs = .mwss S ∧ IsMWSS G w S) ∧
     (4 ≤ alpha G →
       mwssAlphaLeThree G cert w vs = .stableFour cert ∧ IsStable G cert ∧ cert.card = 4) :=
-  thm13_alphaThree hcert hvs (isOptimalOfCardAnswer_of_maxSpec (lemma3_optPair_spec w hvs))
-    (isOptimalOfCardAnswer_of_maxSpec (thm11_maxStableTriple hG w hvs))
+  thm4_2_alphaThree hcert hvs (isOptimalOfCardAnswer_of_maxSpec (lemma3_1_optPair_spec w hvs))
+    (isOptimalOfCardAnswer_of_maxSpec (thm4_1_maxStableTriple hG w hvs))
 
-/-- **Theorem 13** (thm:alpha3), soundness of the answer `mwss` of the assembled algorithm: it
+/-- **Theorem 4.2** (thm:alpha3), soundness of the answer `mwss` of the assembled algorithm: it
 certifies `α(G) ≤ 3`, and the returned set is a maximum-weight stable set. -/
-theorem thm13_mwssAlphaLeThree_eq_mwss (hG : ClawFree G) {cert : Finset V}
+theorem thm4_2_mwssAlphaLeThree_eq_mwss (hG : ClawFree G) {cert : Finset V}
     (hcert : IsCardinalityCertificate G cert) {w : V → R} {vs : List V} (hvs : ∀ v, v ∈ vs)
     {S : Finset V} (h : mwssAlphaLeThree G cert w vs = .mwss S) :
     alpha G ≤ 3 ∧ IsMWSS G w S :=
-  thm13_eq_mwss hcert hvs (isOptimalOfCardAnswer_of_maxSpec (lemma3_optPair_spec w hvs))
-    (isOptimalOfCardAnswer_of_maxSpec (thm11_maxStableTriple hG w hvs)) h
+  thm4_2_eq_mwss hcert hvs (isOptimalOfCardAnswer_of_maxSpec (lemma3_1_optPair_spec w hvs))
+    (isOptimalOfCardAnswer_of_maxSpec (thm4_1_maxStableTriple hG w hvs)) h
 
 end MwssClawFree

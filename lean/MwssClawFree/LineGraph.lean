@@ -3,12 +3,12 @@ import MwssClawFree.Replacement
 /-!
 # Line graphs of multigraphs: stable sets are matchings
 
-Paper objects covered (Section 5, `sec:fos` and proof of Corollary 16,
+Paper objects covered (Section 5, `sec:fos` and proof of Corollary 5.1,
 `cor:matching-cardinality`):
 
 * loopless multigraphs with possibly parallel edges (`Multigraph`), their line graphs
   (`Multigraph.lineGraph`) and their matchings (`Multigraph.IsMatching`);
-* the correspondence used in the construction of `H⁺` in Section 5.1 (Proposition 14 (iv) until version 22) and in the proof of Corollary 16: the stable sets
+* the correspondence used in the construction of `H⁺` in Section 5.1 (Proposition 14 (iv) until version 22) and in the proof of Corollary 5.1: the stable sets
   of the line graph `L(H)` are exactly the matchings of `H` (`Multigraph.isStable_lineGraph_iff`),
   with the same cardinality and the same weight, also after the deletion of a set of edges
   (`Multigraph.isMaxWeightMatchingOn_iff`: an induced subgraph of `L(H)` is the line graph of the
@@ -62,7 +62,7 @@ def IsMatching (M : Finset E) : Prop :=
 
 omit [DecidableEq E] in
 /-- **Stable sets of a line graph are matchings** (used in the construction of `H⁺` in Section 5.1 (Proposition 14 (iv) until version 22) and in the proof of
-Corollary 16): a set of edges of `H` is a stable set of `L(H)` if and only if it is a matching of
+Corollary 5.1): a set of edges of `H` is a stable set of `L(H)` if and only if it is a matching of
 `H`. The correspondence is the identity on sets of edges, so it preserves cardinality and weight. -/
 theorem isStable_lineGraph_iff {M : Finset E} : IsStable H.lineGraph M ↔ H.IsMatching M := by
   constructor

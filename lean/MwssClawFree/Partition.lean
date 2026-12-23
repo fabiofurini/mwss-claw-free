@@ -5,15 +5,15 @@ import MwssClawFree.StablePair
 
 This file covers the following objects of the paper (Section 3.2):
 
-* **Definition 4** (`def:partition`): the sets `F_T(s)`, `F_T(t)`, `W_T(s,t)` and `SF_T`
+* **Definition 3.1** (`def:partition`): the sets `F_T(s)`, `F_T(t)`, `W_T(s,t)` and `SF_T`
   (`FT G s t`, `FT G t s`, `WT G s t`, `SFT G s t`).
-* The facts stated after Definition 4: the sets `{s}`, `{t}`, `W_T(s,t)`, `F_T(s)`, `F_T(t)` and
-  `SF_T` partition `V` (`def4_partition`), `N(s) = W_T(s,t) ∪ F_T(s)` and
+* The facts stated after Definition 3.1: the sets `{s}`, `{t}`, `W_T(s,t)`, `F_T(s)`, `F_T(t)` and
+  `SF_T` partition `V` (`def3_1_partition`), `N(s) = W_T(s,t) ∪ F_T(s)` and
   `N(t) = W_T(s,t) ∪ F_T(t)` (`nbhd_eq_WT_union_FT`, `nbhd_eq_WT_union_FT'`).
 * The claim of the caption of Figure 2 (`fig:zones`): in a claw-free graph no edge joins
   `W_T(s,t)` and `SF_T` (`fig2_no_edge_WT_SFT`); also `s` has no neighbour in `F_T(t) ∪ SF_T`.
-* **Lemma 5** (`lem:structure`): `F_T(s) ∩ N(â)` and `F_T(s) ∖ N(â)` are cliques
-  (`lemma5_structure`).
+* **Lemma 3.2** (`lem:structure`): `F_T(s) ∩ N(â)` and `F_T(s) ∖ N(â)` are cliques
+  (`lemma3_2_structure`).
 
 ## API
 
@@ -29,14 +29,14 @@ open Finset
 
 variable {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
 
-/-- **Definition 4** (def:partition): `F_T(s) := N(s) ∖ N(t)`, the free vertices adjacent to `s`.
+/-- **Definition 3.1** (def:partition): `F_T(s) := N(s) ∖ N(t)`, the free vertices adjacent to `s`.
 The set `F_T(t)` is `FT G t s`. -/
 def FT (s t : V) : Finset V := nbhd G s \ nbhd G t
 
-/-- **Definition 4** (def:partition): `W_T(s,t) := N(s) ∩ N(t)`, the bound vertices. -/
+/-- **Definition 3.1** (def:partition): `W_T(s,t) := N(s) ∩ N(t)`, the bound vertices. -/
 def WT (s t : V) : Finset V := nbhd G s ∩ nbhd G t
 
-/-- **Definition 4** (def:partition): `SF_T := V ∖ (N[s] ∪ N[t])`, the superfree vertices. -/
+/-- **Definition 3.1** (def:partition): `SF_T := V ∖ (N[s] ∪ N[t])`, the superfree vertices. -/
 def SFT (s t : V) : Finset V := univ \ (cnbhd G s ∪ cnbhd G t)
 
 variable {G}
@@ -66,10 +66,10 @@ theorem nbhd_eq_WT_union_FT (s t : V) : nbhd G s = WT G s t ∪ FT G s t := by
 theorem nbhd_eq_WT_union_FT' (s t : V) : nbhd G t = WT G s t ∪ FT G t s := by
   rw [WT_comm]; exact nbhd_eq_WT_union_FT t s
 
-/-- **Definition 4** (def:partition) and the remark after it: if `T = {s, t}` is a stable pair,
+/-- **Definition 3.1** (def:partition) and the remark after it: if `T = {s, t}` is a stable pair,
 the six sets `{s}`, `{t}`, `W_T(s,t)`, `F_T(s)`, `F_T(t)`, `SF_T` are pairwise disjoint and their
 union is `V`. (Optimality of `T` is not needed.) -/
-theorem def4_partition {s t : V} (hst : s ≠ t) (hadj : ¬ G.Adj s t) :
+theorem def3_1_partition {s t : V} (hst : s ≠ t) (hadj : ¬ G.Adj s t) :
     [{s}, {t}, WT G s t, FT G s t, FT G t s, SFT G s t].Pairwise Disjoint ∧
       {s} ∪ {t} ∪ WT G s t ∪ FT G s t ∪ FT G t s ∪ SFT G s t = univ := by
   have hadj' : ¬ G.Adj t s := fun h => hadj h.symm
@@ -102,9 +102,9 @@ theorem fig2_no_edge_WT_SFT (hG : ClawFree G) {s t : V} (hst : s ≠ t) (hadj : 
   · exact hv.2.2.1 h
   · exact hv.2.2.2 h
 
-/-- **Lemma 5** (lem:structure): let `G` be claw-free, let `{s, t}` be a stable pair (only `s ≁ t`
+/-- **Lemma 3.2** (lem:structure): let `G` be claw-free, let `{s, t}` be a stable pair (only `s ≁ t`
 is used) and let `â ∈ W_T(s,t)`. Then `F_T(s) ∩ N(â)` and `F_T(s) ∖ N(â)` are cliques. -/
-theorem lemma5_structure (hG : ClawFree G) {s t a : V} (hadj : ¬ G.Adj s t) (ha : a ∈ WT G s t) :
+theorem lemma3_2_structure (hG : ClawFree G) {s t a : V} (hadj : ¬ G.Adj s t) (ha : a ∈ WT G s t) :
     G.IsClique (↑(FT G s t ∩ nbhd G a) : Set V) ∧ G.IsClique (↑(FT G s t \ nbhd G a) : Set V) := by
   rw [mem_WT] at ha
   constructor

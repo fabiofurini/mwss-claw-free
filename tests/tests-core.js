@@ -349,12 +349,12 @@
     t.eq(R.local, [[2], [5], [7, 10], [12], []], 'S2.2 / Figure S12: local sets {v2}, {v5}, {v7,v10}, {v12}, {}');
     t.eq([R.S, R.weightS], [[2, 5, 7, 10, 12], 57], 'S2.2: reconstructed S = {v2,v5,v7,v10,v12}, weight 57 = alpha_w(G)');
     t.eq([R.splus.length, R.S.length, R.alpha], [2, 5, 7], 'S2.2: |S+| = 2 <= |S| = 5 <= alpha(G) = 7');
-    // proof of Corollary 16: v_g in U_i \ U_i(g); for the 3-edge matching {y1P1, x2P2, P3y5}: v2 (or v3), v6, v14
-    t.eq(['g1_1', 'g2_2', 'g5_1'].map(n => R.gstar.find(x => x.name === n).witness), [2, 6, 14], 'Corollary 16 (proof): v_g = v2, v6, v14 for {y1P1, x2P2, P3y5}');
-    t.ok(R.witnessOk, 'Corollary 16 (proof): for every matching of H+, the vertices v_g form a stable set of G');
+    // proof of Corollary 5.1: v_g in U_i \ U_i(g); for the 3-edge matching {y1P1, x2P2, P3y5}: v2 (or v3), v6, v14
+    t.eq(['g1_1', 'g2_2', 'g5_1'].map(n => R.gstar.find(x => x.name === n).witness), [2, 6, 14], 'Corollary 5.1 (proof): v_g = v2, v6, v14 for {y1P1, x2P2, P3y5}');
+    t.ok(R.witnessOk, 'Corollary 5.1 (proof): for every matching of H+, the vertices v_g form a stable set of G');
     // Section S2.2: H+ has matchings with three edges, such as {y1P1, x2P2, P3y5}
     t.ok(R.maxCardHPlus === 3 && R.maxCardHPlusAll.some(M => J(sorted(M.map(k => names[k]))) === J(['g1_1', 'g2_2', 'g5_1'])), 'S2.2: H+ has the 3-edge matching {y1P1, x2P2, P3y5}');
-    // Section S2.3 and Figure S13: H+ is simple; doubled graph has a perfect matching of weight 2*30 = 60, using the twin
+    // Section S2.3 and Figure S13 of the SI until 23 December 2026: H+ is simple; doubled graph has a perfect matching of weight 2*30 = 60, using the twin
     // edges of x2, x3 and y5
     t.ok(R.hBarSimple, 'S2.3: H+ is simple');
     t.eq([R.double.val, sorted(R.double.twinsUsed)], [60, sorted(['x2', 'x3', 'y5'])], 'S2.3 / Figure S13: perfect matching of weight 60, twin edges of x2, x3, y5');
@@ -452,7 +452,7 @@
           'EX3 composition identity alpha_w(G) = sum delta + max matching(H+) ' + tag, 'sum delta ' + R.sumDelta / sc + ', matching ' + R.maxMatchingHPlus / sc + ', brute force ' + top);
         t.ok(R.deltas.every((d, i) => approx(d / sc, Math.max(0, maxOver(inner[i], w)))), 'EX3 baselines delta_i ' + tag, J(R.deltas.map(d => d / sc)));
         t.ok(R.splus.length <= S.length && S.length <= alpha && R.alpha === alpha, 'EX3 |S+| <= |S| <= alpha(G) ' + tag, R.splus.length + ', ' + S.length + ', ' + alpha);
-        t.ok(R.gstar.every(x => x.w >= 0) && R.optPlus.every(sp => sp.length <= alpha), 'EX3 nonnegative w*, Corollary 16 ' + tag);
+        t.ok(R.gstar.every(x => x.w >= 0) && R.optPlus.every(sp => sp.length <= alpha), 'EX3 nonnegative w*, Corollary 5.1 ' + tag);
         t.ok(R.allOk, 'EX3 built-in checks ' + tag, R.checks.filter(c => !c.ok).map(c => c.id).join(','));
       });
     }

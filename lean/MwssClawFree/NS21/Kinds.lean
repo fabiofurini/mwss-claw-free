@@ -5,7 +5,7 @@ import MwssClawFree.NS21.Structure
 
 This file proves, from `NS21Lemma47weak` and `NS21Lemma412weak` (consequences of the literal
 statements `NS21Lemma47` and `NS21Lemma412`: `NS21Lemma47.weak`, `NS21Lemma412.weak`) and
-`FouquetLemma`, the facts on the kinds of the strips used for Proposition 14 (iii) and derived in
+`FouquetLemma`, the facts on the kinds of the strips used for Proposition 5.1 (iii) and derived in
 Section S3 of the Supplementary Information:
 
 * **regularity in the lifting** (`regular_gplus_inl_of_not_mem`, `regular_gplus_inl_of_mem`,
@@ -258,7 +258,7 @@ theorem alpha_le_three_of_irregular (hF : FouquetLemma) (h412 : NS21Lemma412weak
   exact this ▸ hαC'
 
 /-- **The `{claw, net}`-free case**: if `𝒮 = ∅`, then `G` is `{claw, net}`-free (Section S3 of the
-Supplementary Information, the first alternative of Proposition 14), from Fouquet's lemma and [NS21, Lemmas 4.7 and 4.12] (weak form). -/
+Supplementary Information, the first alternative of Proposition 5.1), from Fouquet's lemma and [NS21, Lemmas 4.7 and 4.12] (weak form). -/
 theorem clawNetFree_of_sArt_eq_empty (hF : FouquetLemma) (h412 : NS21Lemma412weak)
     (h47 : NS21Lemma47weak) (hconn : G.Connected) (hcf : ClawFree G) (hα : 4 ≤ alpha G)
     (hcan : IsCanonical G S) (hemp : SArt G S = ∅) : ClawNetFree G := by

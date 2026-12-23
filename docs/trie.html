@@ -58,7 +58,7 @@
         <div><b id="k13-skips">–</b><span>skips, against \(e(X,Y)\)</span></div>
       </div>
       <div class="tr-pre" id="pre13"></div>
-      <p class="demo-note">Every step is computed in your browser from the weights above, by an implementation of Algorithm 1 that follows the pseudocode line by line (<code>assets/trie-engine.js</code>). The result is then compared with the enumeration of all the triples of \(X\times Y\times Z\), and Lemmas 8 and 9 are checked on every pair and at every position.</p>
+      <p class="demo-note">Every step is computed in your browser from the weights above, by an implementation of Algorithm 1 that follows the pseudocode line by line (<code>assets/trie-engine.js</code>). The result is then compared with the enumeration of all the triples of \(X\times Y\times Z\), and Lemmas 4.1 and 4.2 are checked on every pair and at every position.</p>
     </div>
     <div class="visual">
       <div class="vis-top"><span>Algorithm 1 · \(|X|=3\), \(|Y|=4\), \(\ell=|Z|=5\)</span><span class="live-tag">recomputed in your browser</span></div>
@@ -84,7 +84,7 @@
 
 <section class="wrap tr-section" aria-labelledby="pairs-title">
   <div class="section-head tr-head">
-    <div><p class="eyebrow">Section 4.2 of the paper, Lemma 8 · Table S2</p><h2 id="pairs-title">The twelve pairs of \(X\times Y\), <em>by Lemma 8.</em></h2></div>
+    <div><p class="eyebrow">Section 4.2 of the paper, Lemma 4.1 · Table S2</p><h2 id="pairs-title">The twelve pairs of \(X\times Y\), <em>by Lemma 8.</em></h2></div>
     <p>For a non-adjacent pair, only the first position at which the two strings agree matters. If they agree nowhere, or first agree on \(\mathtt{1}\) (a common neighbour), the pair is not extendable; if they first agree on \(\mathtt{0}\), at position \(i\), then \(k(x,y)=i\) and the vertex at position \(i\) completes the pair.</p>
   </div>
   <div class="table-wrap">
@@ -114,7 +114,7 @@
 <section class="wrap tr-section" aria-labelledby="s14-title">
   <div class="section-head tr-head">
     <div><p class="eyebrow">Supplementary Information, Section S1.4</p><h2 id="s14-title">The candidate \(C_4\) of the <em>running example.</em></h2></div>
-    <p>Back to the eleven-vertex running example of Example 1, with the optimal pair \(T=\{s,t\}\). The bound vertex \(\hat a=a_1\) splits \(\Fs\) into the cliques \(Z_1\) and \(Z_2\) (Lemma 5), and Algorithm 2 calls ComplementaryTrie on \((\Wst,\Ft,Z_1)\) and on \((\Wst,\Ft,Z_2)\).</p>
+    <p>Back to the eleven-vertex running example of Example 1, with the optimal pair \(T=\{s,t\}\). The bound vertex \(\hat a=a_1\) splits \(\Fs\) into the cliques \(Z_1\) and \(Z_2\) (Lemma 3.2), and Algorithm 2 calls ComplementaryTrie on \((\Wst,\Ft,Z_1)\) and on \((\Wst,\Ft,Z_2)\).</p>
   </div>
   <div class="explorer tr-explorer" id="ex14">
     <div class="side">
@@ -164,7 +164,7 @@
 
 <section class="wrap" style="padding-bottom:90px" aria-label="Notes">
   <details class="help"><summary>What is computed in your browser, and what is fixed</summary><div>
-    <p><strong>Computed live</strong> (recomputed at every change of a weight, by <code>assets/trie-engine.js</code>): the order of \(Z\) and of \(Y\), the adjacency strings, the table of the pairs with the verdicts of Lemma 8, the trie with its lists, the walks with their queries, skips, records, moves and stops, the heaviest recorded triple \(R\) and the returned triple, every explanation of the step player, the column “Computed now” of the comparison tables, the precondition test (disjointness, clique, claw-freeness), and the checks: the enumeration of all the triples of \(X\times Y\times Z\), Lemma 8 on every non-adjacent pair, Lemma 9 at every position of every walk, the lists of the trie and the bound on the skips of Proposition 10. In Section S1.4, the two calls and \(C_4\), compared with the enumeration of \(\Wst\times\Fs\times\Ft\).</p>
+    <p><strong>Computed live</strong> (recomputed at every change of a weight, by <code>assets/trie-engine.js</code>): the order of \(Z\) and of \(Y\), the adjacency strings, the table of the pairs with the verdicts of Lemma 4.1, the trie with its lists, the walks with their queries, skips, records, moves and stops, the heaviest recorded triple \(R\) and the returned triple, every explanation of the step player, the column “Computed now” of the comparison tables, the precondition test (disjointness, clique, claw-freeness), and the checks: the enumeration of all the triples of \(X\times Y\times Z\), Lemma 4.1 on every non-adjacent pair, Lemma 4.2 at every position of every walk, the lists of the trie and the bound on the skips of Proposition 10. In Section S1.4, the two calls and \(C_4\), compared with the enumeration of \(\Wst\times\Fs\times\Ft\).</p>
     <p><strong>Fixed</strong>: the graphs, the names and positions of the vertices (the coordinates of the figures of the Supplementary Information), the sets \(X\), \(Y\), \(Z\) and, in Section S1.4, \(\Wst\), \(\Fs\), \(\Ft\), \(\hat a\), \(Z_1\), \(Z_2\); the default weights; the column “Supplementary Information” of the comparison tables; the references to the statements. When the trie has the shape of Figure S7 (or S9), its nodes are drawn at the coordinates of that figure; for other weights the trie may have another shape, and it is then laid out automatically. Nothing is uploaded.</p>
   </div></details>
   <details class="help"><summary>Why the precondition holds for every choice of weights</summary><div>
@@ -174,13 +174,13 @@
     <p>The paper breaks ties among equal weights arbitrarily. This page sorts \(Z\) and \(Y\) stably: vertices of equal weight keep the order \(z_1,\dots,z_5\), \(y_1,\dots,y_4\) (or \(b_1,b_2,b_3\) and \(c_1,c_2\)). Line 15 replaces \(R\) only by a strictly heavier triple, so line 28 returns the first recorded triple of maximum weight. With other choices the procedure may return a different triple, of the same weight, and the exhaustive check compares weights.</p>
   </div></details>
   <details class="help"><summary>Why this takes linear time in general</summary><div>
-    <p>By the proof of Proposition 10, excluding the preprocessing of lines 1–2, Algorithm 1 runs in \(\OO\bigl((|X|+|Y|)(|Z|+1)+e(X,Y)\bigr)\) time: every vertex of \(Y\) appears in \(\ell+1\) lists, every walk has at most \(\ell\) positions, and every edge between \(X\) and \(Y\) causes at most one skip, because the subtrees queried by a walk are pairwise disjoint. When \(X\), \(Y\) and \(Z\) are local sets of a claw-free graph and \(Z\) is a clique, this is \(\OO(m+1)\) by Lemma 1, and the whole procedure takes \(\OO(n+m)\) time. The exhaustive check of this page, instead, enumerates all the triples of \(X\times Y\times Z\), and is only meant for small examples.</p>
+    <p>By the proof of Proposition 4.1, excluding the preprocessing of lines 1–2, Algorithm 1 runs in \(\OO\bigl((|X|+|Y|)(|Z|+1)+e(X,Y)\bigr)\) time: every vertex of \(Y\) appears in \(\ell+1\) lists, every walk has at most \(\ell\) positions, and every edge between \(X\) and \(Y\) causes at most one skip, because the subtrees queried by a walk are pairwise disjoint. When \(X\), \(Y\) and \(Z\) are local sets of a claw-free graph and \(Z\) is a clique, this is \(\OO(m+1)\) by Lemma 2.1, and the whole procedure takes \(\OO(n+m)\) time. The exhaustive check of this page, instead, enumerates all the triples of \(X\times Y\times Z\), and is only meant for small examples.</p>
   </div></details>
 </section>
 </main>
 <footer class="site-footer">
   <div class="wrap footer-inner">
-    <p>Companion website of the paper “A linear-time algorithm for the maximum-weight stable set problem in claw-free graphs with bounded stability number”, by F. Ciccarelli, F. Furini and P. Nobili. Paper: <a data-link="paper" data-empty="in preparation">paper</a> · Supplementary Information: <a data-link="si" data-empty="in preparation">PDF</a> · Repository: <a data-link="repository" data-empty="in preparation">code and Lean sources</a>.</p>
+    <p>Companion website of the paper “An O(n²) algorithm for the maximum-weight stable set problem in claw-free graphs with bounded stability number”, by F. Ciccarelli, F. Furini and P. Nobili. Paper: <a data-link="paper" data-empty="in preparation">paper</a> · Supplementary Information: <a data-link="si" data-empty="in preparation">PDF</a> · Repository: <a data-link="repository" data-empty="in preparation">code and Lean sources</a>.</p>
     <p>A static site: formulas typeset with KaTeX, served from this site; the interactive checks run in your browser and nothing is uploaded. <a href="results.html">Results</a> · <a href="formalization.html">Lean formalization</a> · <a href="index.html#examples">Examples</a></p>
   </div>
 </footer>

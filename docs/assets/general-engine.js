@@ -3,20 +3,20 @@
 // (SI), following Section 5 of the paper and the reference script checks/check_recombination.py, of which it is a port:
 //   - the optimal values of the boundary variants of the five strips;
 //   - the baselines delta_i and the replacement weights w*, by the formulas of FOS14 (Section 2.1), which give them
-//     in three cases according to the extremities of the strip and their classes (Proposition 14(i)-(ii));
-//   - the replacement line graph G*, G+ and its root multigraph H+ (Section 5.1, Corollary 16); the multigraph H of
+//     in three cases according to the extremities of the strip and their classes (Proposition 5.1(i)-(ii));
+//   - the replacement line graph G*, G+ and its root multigraph H+ (Section 5.1, Corollary 5.1); the multigraph H of
 //     all the replacement vertices (H+ plus the edges of weight zero) is only a drawing aid of this page: the paper
 //     builds H+ directly from G+ since version 23 (23 December 2026);
-//   - the vertices v_g of U_i \ U_i(g) of the proof of Corollary 16, for every matching of H+;
+//   - the vertices v_g of U_i \ U_i(g) of the proof of Corollary 5.1, for every matching of H+;
 //   - a maximum-weight matching of H+ (equivalently a maximum-weight stable set of G+, and of G*);
 //   - the reconstruction of a maximum-weight stable set of G (FOS14, Lemma 2.8);
-//   - the reduction to perfect matching (Section 5.4, SI Section S2.3).
+//   - the reduction to perfect matching (Section 5.4; SI Section S2.3 until 23 December 2026).
 // The strip decomposition itself (strips, extremities, classes) is structural, i.e. weight-independent: it is the
 // one of the SI, given below as data. It is NOT computed here (the paper uses the decomposition of NS21 as a black box).
 //
 // HOW the optimisation steps are done here (this is not how the paper's algorithm does them):
 //   - boundary variants of a strip: exhaustive enumeration of the stable sets of the (at most 4-vertex) strip. The
-//     paper solves them with Theorem 13 (stability number at most three) or the claw/net-free algorithm of NS16.
+//     paper solves them with Theorem 4.2 (stability number at most three) or the claw/net-free algorithm of NS16.
 //   - the maximum-weight matching of H+: exhaustive enumeration of all matchings (at most 9 edges). The paper uses
 //     the algorithm of Galil, Micali and Gabow (GMG86), or the perfect-matching algorithm of DPS18 for integers.
 //   - the global check alpha_w(G) = sum_i delta_i + alpha_w*(G*): exhaustive enumeration of all the stable sets of G.
@@ -152,7 +152,7 @@
 
   // The formulas of FOS14 (Section 2.1), in its three cases ('i': one extremity; 'ii': two extremities in the same
   // class; 'iii': two extremities in different classes), as gadget() of check_recombination.py. The paper restates
-  // them as Proposition 14(i)-(ii), without the case names.
+  // them as Proposition 5.1(i)-(ii), without the case names.
   // otherExt: the set U_i(g) of Section 5.1 (the other extremity if g belongs to the class of only one of two
   // extremities in different classes, the empty set otherwise).
   // Returns {kase, variants: [{label, tex, forbid, val, sets}], delta, base (baseline sets), gv: [gadget vertices]}
@@ -239,7 +239,7 @@
     R.deltas = R.strips.map(g => g.delta);
     R.sumDelta = R.deltas.reduce((a, b) => a + b, 0);
 
-    // (3) G* (Section 5.1, Proposition 14(i)) and the ends of the root edge of every replacement vertex; H (all the
+    // (3) G* (Section 5.1, Proposition 5.1(i)) and the ends of the root edge of every replacement vertex; H (all the
     //     replacement vertices) is a drawing aid of this page, H+ is its subgraph of the edges of positive weight
     const gv = [];
     R.strips.forEach((g, si) => g.gv.forEach(x => {
@@ -275,7 +275,7 @@
     const bm = best(mH, M => M.reduce((t, j) => t + R.hEdges[j].w, 0));
     R.maxMatchingH = bm.val; R.optMatchingsH = bm.sets;     // edge j of H is gadget vertex j of G*
 
-    // (5) G+ and H+ (Section 5.1, Corollary 16)
+    // (5) G+ and H+ (Section 5.1, Corollary 5.1)
     const plus = gidx.filter(k => gv[k].w > 0);
     R.zeroVerts = gidx.filter(k => gv[k].w === 0);
     R.plus = plus;
@@ -294,7 +294,7 @@
     R.maxCardHPlus = Math.max(...mPlus.map(M => M.length));
     R.maxCardHPlusAll = mPlus.filter(M => M.length === R.maxCardHPlus).map(M => M.map(j => R.hPlusEdges[j].g));
     R.maxCardHPlusExample = R.maxCardHPlusAll[0];
-    // proof of Corollary 16: for g of the strip G_i, v_g is a vertex of U_i \ U_i(g) (here the smallest one); for every
+    // proof of Corollary 5.1: for g of the strip G_i, v_g is a vertex of U_i \ U_i(g) (here the smallest one); for every
     // matching of H+, the vertices v_g are distinct and pairwise non-adjacent in G
     gv.forEach(x => {
       const s = E.STRIPS[x.strip], U = union(s.ext[0], s.ext[1] || []);
@@ -322,7 +322,7 @@
     const rec = reconstruct(R.splus);
     R.local = rec.local; R.S = rec.S; R.weightS = wsum(w, R.S);
     R.selected = new Map(R.splus.map(k => [gv[k].strip, k]));
-    // every maximum-weight stable set of G+ and every choice among the optimal local sets (Proposition 14(iv)); the
+    // every maximum-weight stable set of G+ and every choice among the optimal local sets (Proposition 5.1(iv)); the
     // inequalities |S+| <= |S| <= alpha(G) are those of SI Section S2.2 (Lemma 16(ii) until version 21 of the paper)
     let lemmaOk = true, combos = 0;
     R.optPlus.forEach(sp => {
@@ -340,7 +340,7 @@
     });
     R.lemmaCombos = combos;
 
-    // (7) reduction to perfect matching (Section 5.4, SI Section S2.3): Hbar = H+ without parallel edges, doubled
+    // (7) reduction to perfect matching (Section 5.4; SI Section S2.3 until 23 December 2026): Hbar = H+ without parallel edges, doubled
     const bestPair = new Map();
     R.hPlusEdges.forEach(e => { const k = key(e.a, e.b); if (!bestPair.has(k) || e.w > bestPair.get(k).w) bestPair.set(k, e); });
     R.hBarEdges = [...bestPair.values()];
@@ -352,7 +352,7 @@
     R.double = {verts: dv, edges: de};
     const pm = perfectMatching(dv, de);
     R.double.val = pm.val; R.double.M = pm.M;
-    // the perfect matching of SI Figure S13: the chosen matching in both copies + twin edges of the unmatched vertices
+    // the perfect matching of SI Figure S13 (until 23 December 2026): the chosen matching in both copies + twin edges of the unmatched vertices
     const mm = R.splus.map(k => R.hPlusEdges.find(e => e.g === k));
     const covered = new Set(mm.flatMap(e => [e.a, e.b]));
     R.double.twinsUsed = R.hPlusVerts.filter(v => !covered.has(v));
@@ -361,18 +361,18 @@
     check('nm', R.n === 14 && R.m === 18, `G has n = ${R.n} vertices and m = ${R.m} edges (SI: 14 and 18)`);
     check('claw', R.claw === null && R.stripsClawFree, 'G is claw-free and every strip is a claw-free strip (FOS14, Definition 2.5)');
     check('cases', R.strips.map(g => g.kase).join() === 'i,iii,iii,ii,i', 'G1 and G5 have one extremity, G2 and G3 two extremities in different classes, G4 two extremities in the same class (SI Section S2.1)');
-    check('nonneg', R.deltas.every(d => d >= 0) && gv.every(x => x.w >= 0), 'every baseline and every replacement weight is nonnegative (Section 5.1, after Proposition 14)');
+    check('nonneg', R.deltas.every(d => d >= 0) && gv.every(x => x.w >= 0), 'every baseline and every replacement weight is nonnegative (Section 5.1, after Proposition 5.1)');
     check('line', R.lineGraphPlusOk, 'G+ is the line graph of its root multigraph H+ (Section 5.1)');
     check('hsize', R.hPlusEdges.length === R.plus.length && R.hPlusVerts.length <= 8,
       `H+ has one edge for each vertex of G+: ${R.hPlusVerts.length} vertices and ${R.hPlusEdges.length} edges (SI: 7 and 8)`);
     check('bij', R.stableGplusCount === R.matchingHPlusCount && R.alphaPlus === R.maxMatchingHPlus,
       `stable sets of G+ (${R.stableGplusCount}) correspond to matchings of H+ (${R.matchingHPlusCount}), same optimum`);
-    check('identity', R.sumDelta + R.alphaWstar === R.alphaW, 'composition identity alpha_w(G) = sum delta_i + alpha_w*(G*) (Proposition 14(iv))');
+    check('identity', R.sumDelta + R.alphaWstar === R.alphaW, 'composition identity alpha_w(G) = sum delta_i + alpha_w*(G*) (Proposition 5.1(iv))');
     check('lemma16', R.alphaPlus === R.alphaWstar, 'every maximum-weight stable set of G+ is one of G*: same optimum (Section 5.1)');
     check('recon', isStable(G.adj, R.S) && R.weightS === R.alphaW, 'the reconstructed set S is stable in G and has maximum weight (FOS14, Lemma 2.8)');
-    check('reconall', lemmaOk, `every reconstruction is a maximum-weight stable set of G, with non-empty local sets and |S+| <= |S| <= alpha(G), for all ${R.optPlus.length} optimal S+ and ${combos} reconstructions (Proposition 14(iv); SI Section S2.2)`);
-    check('witness', R.witnessOk, `for all ${R.witnessMatchings} matchings of H+, the vertices v_g of U_i \\ U_i(g) are distinct and pairwise non-adjacent in G (proof of Corollary 16)`);
-    check('cor16', R.maxCardHPlus <= R.alpha && R.optPlus.every(sp => sp.length <= R.alpha), 'every matching of H+ has at most alpha(G) edges (Corollary 16)');
+    check('reconall', lemmaOk, `every reconstruction is a maximum-weight stable set of G, with non-empty local sets and |S+| <= |S| <= alpha(G), for all ${R.optPlus.length} optimal S+ and ${combos} reconstructions (Proposition 5.1(iv); SI Section S2.2)`);
+    check('witness', R.witnessOk, `for all ${R.witnessMatchings} matchings of H+, the vertices v_g of U_i \\ U_i(g) are distinct and pairwise non-adjacent in G (proof of Corollary 5.1)`);
+    check('cor5_1', R.maxCardHPlus <= R.alpha && R.optPlus.every(sp => sp.length <= R.alpha), 'every matching of H+ has at most alpha(G) edges (Corollary 5.1)');
     check('double', R.double.val === 2 * R.alphaPlus, 'the doubled graph has a perfect matching of weight 2 alpha_w*(G*) (Section 5.4)');
     R.allOk = R.checks.every(c => c.ok);
     return R;

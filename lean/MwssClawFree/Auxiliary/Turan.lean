@@ -1,10 +1,10 @@
 import MwssClawFree.Basic
 
 /-!
-# The bound of Turán (Lemma 2)
+# The bound of Turán (Lemma 2.2)
 
-* **Lemma 2** (lem:density, [Tur41]): a graph with `n` vertices and `m` edges satisfies
-  `n² ≤ α(G) (n + 2m)` (`lemma2_density`). The paper assumes `n ≥ 1`; the bound holds for `n = 0`
+* **Lemma 2.2** (lem:density, [Tur41]): a graph with `n` vertices and `m` edges satisfies
+  `n² ≤ α(G) (n + 2m)` (`lemma2_2_density`). The paper assumes `n ≥ 1`; the bound holds for `n = 0`
   as well, so the hypothesis is dropped.
 
 Mathlib (at the pinned revision) contains Turán's extremal theorem for `K_{r+1}`-free graphs but
@@ -83,9 +83,9 @@ theorem exists_stable_sq_le (U : Finset V) :
         (fun u hu => hmin u (hNU hu))
       rwa [card_insert_of_not_mem hvN, smul_eq_mul] at this
 
-/-- **Lemma 2** (lem:density, Turán [Tur41]): a graph with `n` vertices and `m` edges satisfies
+/-- **Lemma 2.2** (lem:density, Turán [Tur41]): a graph with `n` vertices and `m` edges satisfies
 `n² ≤ α(G) (n + 2m)`. (The paper assumes `n ≥ 1`; the statement here holds for every `n`.) -/
-theorem lemma2_density [Fintype V] :
+theorem lemma2_2_density [Fintype V] :
     Fintype.card V ^ 2 ≤ alpha G * (Fintype.card V + 2 * G.edgeFinset.card) := by
   obtain ⟨S, -, hS, h⟩ := exists_stable_sq_le G univ
   have hdeg : ∑ u ∈ (univ : Finset V), (univ.filter (G.Adj u)).card = 2 * G.edgeFinset.card := by
@@ -95,10 +95,10 @@ theorem lemma2_density [Fintype V] :
   rw [hdeg, card_univ] at h
   exact h.trans (Nat.mul_le_mul_right _ (card_le_alpha G hS))
 
-/-- Lemma 2 with a bound on the stability number, the form used in the proof of Corollary 19: if
+/-- Lemma 2.2 with a bound on the stability number, the form used for the bound in terms of `n + m` at the end of Section 5.3: if
 `α(G) ≤ k` then `n² ≤ k (n + 2m)`. -/
-theorem lemma2_density_of_alpha_le [Fintype V] {k : ℕ} (hk : alpha G ≤ k) :
+theorem lemma2_2_density_of_alpha_le [Fintype V] {k : ℕ} (hk : alpha G ≤ k) :
     Fintype.card V ^ 2 ≤ k * (Fintype.card V + 2 * G.edgeFinset.card) :=
-  (lemma2_density G).trans (Nat.mul_le_mul_right _ hk)
+  (lemma2_2_density G).trans (Nat.mul_le_mul_right _ hk)
 
 end MwssClawFree

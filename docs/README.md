@@ -1,6 +1,6 @@
 # Editing the website
 
-This folder is the companion website of the paper *A linear-time algorithm for the maximum-weight stable set problem in claw-free graphs with bounded stability number* (F. Ciccarelli, F. Furini, P. Nobili). It is a static site served by GitHub Pages from `/docs`: plain HTML, CSS and JavaScript, no build step, no external CDN, relative links only. `docs/.nojekyll` disables Jekyll.
+This folder is the companion website of the paper *An O(n²) algorithm for the maximum-weight stable set problem in claw-free graphs with bounded stability number* (F. Ciccarelli, F. Furini, P. Nobili). It is a static site served by GitHub Pages from `/docs`: plain HTML, CSS and JavaScript, no build step, no external CDN, relative links only. `docs/.nojekyll` disables Jekyll.
 
 All external links are in one file, `assets/links.js` (see below).
 
@@ -20,13 +20,13 @@ docs/
   index.html              home page (short): title and authors, FIG. 01 (running example, checkable), the three example
                           cards, main result, two compact contribution cards, Table 2, Lean summary, paper (links,
                           abstract in a closed <details>, BibTeX)
-  results.html            Scientific results: three phases, the two contributions in full, why bounded alpha (Lemma 2,
+  results.html            Scientific results: three phases, the two contributions in full, why bounded alpha (Lemma 2.2,
                           Turán), notes on Table 2 and implications, why claw-free (claw example of Section 4.5)
   formalization.html      Lean formalization: results of the paper and their Lean proofs, results of the literature
                           assumed, routine steps assumed, verification and trusted base (aligned with the root README.md)
-  stable-triple.html      Example 1: SI Sections S1.1–S1.2 (11-vertex graph, optimal pair, partition, C1–C4, Proposition 7)
+  stable-triple.html      Example 1: SI Sections S1.1–S1.2 (11-vertex graph, optimal pair, partition, C1–C4, Proposition 3.1)
   trie.html               Example 2: SI Sections S1.3–S1.4 (complementary trie: strings, trie, walks; two players)
-  general.html            Example 3: SI Section S2 (14-vertex general example: strips, gadgets, G*, G+, H+, Corollary 16)
+  general.html            Example 3: SI Section S2 (14-vertex general example: strips, gadgets, G*, G+, H+, Corollary 5.1)
   assets/
     style.css             house style (palette, typography, header, sections, explorer, status, footer) + framework styles
     site.js               shared by all pages: menu toggle, links.js wiring, KaTeX helpers, number formatting, BibTeX
@@ -63,12 +63,12 @@ Every link to one of these targets is written as
 Links to Lean declarations are written as
 
 ```html
-<a data-lean="lean/MwssClawFree/Cost/Main.lean#L89"><code>main_theorem17</code></a>
+<a data-lean="lean/MwssClawFree/Cost/Main.lean#L89"><code>main_theorem5_1</code></a>
 ```
 
 with the same `file#Lline` targets as the README.md at the root of the repository. `site.js` prefixes the value with `repository` + `/blob/main/`; if `repository` is empty, the name is shown without a link.
 
-References to statements are plain text ("Lemma 3", "Proposition 7", "SI Section S1.2"), never links to PDFs.
+References to statements are plain text ("Lemma 3.1", "Proposition 3.1", "SI Section S1.2"), never links to PDFs.
 
 ## Navigation
 
@@ -108,7 +108,7 @@ House-style building blocks (classes in `style.css`): `.wrap`, `.section`, `.alt
 
 ## Vertex classes and colours
 
-One colour per class of the partition of Definition 4, the same on every page (CSS variables in `:root`, following the colour figures of the earlier drafts of the paper):
+One colour per class of the partition of Definition 3.1, the same on every page (CSS variables in `:root`, following the colour figures of the earlier drafts of the paper):
 
 | class key | meaning | colour |
 |---|---|---|
@@ -184,7 +184,7 @@ const player = MWSS.createPlayer({
   steps: [{
     title: 'The optimal pair T = {s, t}',          // plain text (button tooltips, aria)
     titleHTML: 'optional HTML title (with MWSS.tex)',
-    ref: 'Lemma 3',                                // shown as "Paper: Lemma 3"; refs starting with "SI" are shown as is
+    ref: 'Lemma 3.1',                                // shown as "Paper: Lemma 3.1"; refs starting with "SI" are shown as is
     show(i) { view.setState({...}); return '<p>HTML with \\(TeX\\)</p>'; }   // draws the figure, returns the explanation
   }, ...],
   interval: 5000,     // autoplay period (ms)
@@ -213,8 +213,8 @@ Vertices are indices `0..n-1` of `ids`. Ties: the first vertex of maximum weight
 - `weightOf(w, set)` (sum in index order: the same set always gives the same float), `isStable`, `isClique`, `findClaw(G)` → `[centre, x, y, z]` or `null`
 - `stableSets(G, k, pool?)`, `bestStable(G, w, k, pool?)` → `{weight, sets, count}`: exhaustive enumeration, the check of the pages
 - `heaviest(w, list)`, `sortByWeight(w, list)`, `heaviestPair(G, w, set)` → `{best, pairs, scanned}`
-- `lemma3(G, w)` → `{h, hp, outside, Nh, caseI, caseII, pairsII, T}` (Lemma 3)
-- `partition(G, s, t)` → `{Fs, Ft, W, SF}` (Definition 4)
+- `lemma3(G, w)` → `{h, hp, outside, Nh, caseI, caseII, pairsII, T}` (Lemma 3.1)
+- `partition(G, s, t)` → `{Fs, Ft, W, SF}` (Definition 3.1)
 - `complementaryTrie(G, w, X, Y, Z)` → `{Z, Y, X, chi (Map v → '0101'), nodes (Map string → list of y in insertion order), walks: [{x, chi, events: [{type: 'query', i, node, skipped, record} | {type: 'move', i, node} | {type: 'stop', i, node}]}], recorded, best}` (Algorithm 1, line by line; positions i are 1-based)
 - `maxStableTriple(G, w)` → `{lemma3, T, s, t, part, u, hpFt, hpFs, ahat, Z1, Z2, calls (the two trie traces), cand: {C1..C4: {set, weight} | null}, best, bestName}` (Algorithm 2; `s` is the heavier vertex of T)
 

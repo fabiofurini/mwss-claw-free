@@ -2,29 +2,29 @@ import MwssClawFree.Cost.MaxStableTriple
 import MwssClawFree.Auxiliary.Turan
 
 /-!
-# Running time of Theorem 13 (maximum-weight stable sets when `α(G) ≤ 3`)
+# Running time of Theorem 4.2 (maximum-weight stable sets when `α(G) ≤ 3`)
 
-This file covers the running-time claim of **Theorem 13** (thm:alpha3): "Let `G` be a claw-free
+This file covers the running-time claim of **Theorem 4.2** (thm:alpha3): "Let `G` be a claw-free
 graph with `n` vertices, `m` edges and arbitrary real vertex weights. In `O(n + m)` deterministic
 time one can either produce a stable set of cardinality at least four, or certify that
 `α(G) ≤ 3` and produce a maximum-weight stable set of `G`."
 
-* **Proposition 12** (prop:cardinality, [NS17, Theorem 2.1]) is a literature result and enters as
+* **Proposition 4.2** (prop:cardinality, [NS17, Theorem 2.1]) is a literature result and enters as
   an explicit hypothesis `IsNS17CardTest G c₀ cardTest` on a procedure
   `cardTest : AdjList G → TimeM (Finset V)`: its output is a stable set with `min{α(G), 4}`
   vertices (`IsCardinalityCertificate`) and it performs at most `c₀ (n + m + 1)` steps.
   `NS17Hypothesis c₀ T` is the same hypothesis for a family `T` of procedures, one for every
   graph, with one constant `c₀`.
-* `mwssAlphaLeThreeM cardTest I w` is the algorithm of the proof of Theorem 13: run `cardTest`,
+* `mwssAlphaLeThreeM cardTest I w` is the algorithm of the proof of Theorem 4.2: run `cardTest`,
   count the vertices of the certificate; if there are four, stop; otherwise a heaviest vertex
-  (scan), an optimal pair (`optPairM`, Lemma 3), an optimal triple (`maxStableTripleM`,
-  Theorem 11) and a heaviest of the at most four candidate sets.
+  (scan), an optimal pair (`optPairM`, Lemma 3.1), an optimal triple (`maxStableTripleM`,
+  Theorem 4.1) and a heaviest of the at most four candidate sets.
 * `ret_mwssAlphaLeThreeM`: its value is exactly `mwssAlphaLeThree G (cardTest I).ret w I.vs` (for
   every `cardTest`, with no hypothesis); `time_mwssAlphaLeThreeM_le`: on a claw-free graph it
   performs at most `(cardTest I).time + 1250 (n + m + 1)` steps (for every `cardTest`);
-  `thm13_time_mwssAlphaLeThreeM`: under `IsNS17CardTest G c₀ cardTest`, value and
-  `(1250 + c₀)(n + m + 1)` steps; `thm13_mwssAlphaLeThreeM`: correctness (via
-  `thm13_mwssAlphaLeThree`) and running time together; `thm13_time_uniform`: the uniform
+  `thm4_2_time_mwssAlphaLeThreeM`: under `IsNS17CardTest G c₀ cardTest`, value and
+  `(1250 + c₀)(n + m + 1)` steps; `thm4_2_mwssAlphaLeThreeM`: correctness (via
+  `thm4_2_mwssAlphaLeThree`) and running time together; `thm4_2_time_uniform`: the uniform
   statement over all `V : Type` and all claw-free graphs, used by Section 5.
 
 ## Modelling choices
@@ -86,14 +86,14 @@ theorem cardM_multiset (s : Multiset V) :
 
 end Count
 
-/-! ## The algorithm of Theorem 13 -/
+/-! ## The algorithm of Theorem 4.2 -/
 
 section Alg
 
 variable {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} [DecidableRel G.Adj]
 variable {R : Type} [AddCommGroup R] [LinearOrder R]
 
-/-- The algorithm of the proof of **Theorem 13** (thm:alpha3) in the cost model. -/
+/-- The algorithm of the proof of **Theorem 4.2** (thm:alpha3) in the cost model. -/
 def mwssAlphaLeThreeM (cardTest : AdjList G → TimeM (Finset V)) (I : AdjList G) (w : V → R) :
     TimeM (AlphaThreeResult V) := do
   let cert ← cardTest I
@@ -128,7 +128,7 @@ omit [AddCommGroup R] in
 theorem length_toList_le {α : Type} (o : Option α) : o.toList.length ≤ 1 := by
   cases o <;> simp
 
-/-- Running time of the algorithm of Theorem 13, excluding the cardinality test: for any
+/-- Running time of the algorithm of Theorem 4.2, excluding the cardinality test: for any
 procedure `cardTest`, at most `(cardTest I).time + 1250 (n + m + 1)` steps on a claw-free
 graph. -/
 theorem time_mwssAlphaLeThreeM_le (hG : ClawFree G) (cardTest : AdjList G → TimeM (Finset V))
@@ -146,7 +146,7 @@ theorem time_mwssAlphaLeThreeM_le (hG : ClawFree G) (cardTest : AdjList G → Ti
     set ot := (maxStableTripleM I w).ret
     have t1 := time_targmax_read_le w none I.vs
     rw [I.length_vs] at t1
-    have t2 := lemma3_time_optPairM hG I w
+    have t2 := lemma3_1_time_optPairM hG I w
     have t3 := time_maxStableTripleM_le hG I w
     have l1 := length_toList_le (oh.map fun h => ({h} : Finset V))
     have l2 := length_toList_le (op.map fun p => ({p.1, p.2} : Finset V))
@@ -166,9 +166,9 @@ theorem time_mwssAlphaLeThreeM_le (hG : ClawFree G) (cardTest : AdjList G → Ti
     simp only [List.length_cons, List.length_append] at t4
     nlinarith
 
-/-! ## The hypothesis of Proposition 12 (NS17, Theorem 2.1) -/
+/-! ## The hypothesis of Proposition 4.2 (NS17, Theorem 2.1) -/
 
-/-- **External hypothesis: Proposition 12** (prop:cardinality), the linear-time cardinality test
+/-- **External hypothesis: Proposition 4.2** (prop:cardinality), the linear-time cardinality test
 of Nobili and Sassano [NS17, Theorem 2.1]: "Let `G` be a claw-free graph. In `O(n + m)` time one
 can construct a stable set of `G` of cardinality `min{α(G), 4}`." For a procedure
 `cardTest : AdjList G → TimeM (Finset V)` working on the adjacency lists and a constant `c₀`:
@@ -178,7 +178,7 @@ can construct a stable set of `G` of cardinality `min{α(G), 4}`." For a procedu
 * `time_le`: it performs at most `c₀ (n + m + 1)` steps.
 
 The paper states the bound as `O(n + m)` ([NS17, Theorem 2.1, p. 3] states `O(|E|)` for every
-claw-free graph; the paper's remark after Proposition 12 writes `O(n + m)` to cover isolated
+claw-free graph; the paper's remark after Proposition 4.2 writes `O(n + m)` to cover isolated
 vertices, which are removed in `O(n)` time, the returned set being completed with them). The form
 `c₀ (n + m + 1)` is implied by `O(n + m)` (the `+ 1` only matters for the empty graph). This is a
 literature result, not a contribution of the paper; it is the only hypothesis of the running-time
@@ -197,13 +197,13 @@ theorem exists_cardTest_cert [Fintype V] [DecidableEq V] (G : SimpleGraph V)
   obtain ⟨C, hC⟩ := exists_isCardinalityCertificate G
   exact ⟨fun _ => pure C, fun _ => hC⟩
 
-/-! ## Theorem 13 -/
+/-! ## Theorem 4.2 -/
 
-/-- **Theorem 13** (thm:alpha3), value and running time: the algorithm in the cost model returns
+/-- **Theorem 4.2** (thm:alpha3), value and running time: the algorithm in the cost model returns
 exactly `mwssAlphaLeThree G (cardTest I).ret w I.vs` (the verified function), and, under the
-hypothesis of Proposition 12 (NS17) with constant `c₀`, performs at most
+hypothesis of Proposition 4.2 (NS17) with constant `c₀`, performs at most
 `(1250 + c₀)(n + m + 1)` steps on a claw-free graph. -/
-theorem thm13_time_mwssAlphaLeThreeM (hG : ClawFree G) {c₀ : ℕ}
+theorem thm4_2_time_mwssAlphaLeThreeM (hG : ClawFree G) {c₀ : ℕ}
     {cardTest : AdjList G → TimeM (Finset V)} (hT : IsNS17CardTest G c₀ cardTest)
     (I : AdjList G) (w : V → R) :
     (mwssAlphaLeThreeM cardTest I w).ret = mwssAlphaLeThree G (cardTest I).ret w I.vs ∧
@@ -214,15 +214,15 @@ theorem thm13_time_mwssAlphaLeThreeM (hG : ClawFree G) {c₀ : ℕ}
   have h2 := hT.time_le I
   rw [Nat.add_mul]; omega
 
-/-- **Theorem 13** (thm:alpha3), correctness and running time together. Let `G` be a claw-free
+/-- **Theorem 4.2** (thm:alpha3), correctness and running time together. Let `G` be a claw-free
 graph with `n` vertices, `m` edges and arbitrary weights, given by adjacency lists, and let
-`cardTest` be the cardinality test of Proposition 12 (NS17, Theorem 2.1, hypothesis
+`cardTest` be the cardinality test of Proposition 4.2 (NS17, Theorem 2.1, hypothesis
 `IsNS17CardTest` with constant `c₀`). Then the algorithm in the cost model
 
 * returns a stable set with four vertices (the certificate) when `α(G) ≥ 4`;
 * certifies `α(G) ≤ 3` and returns a maximum-weight stable set when `α(G) ≤ 3`;
 * performs at most `(1250 + c₀)(n + m + 1)` steps, i.e. runs in `O(n + m)` time. -/
-theorem thm13_mwssAlphaLeThreeM [IsOrderedAddMonoid R] (hG : ClawFree G) {c₀ : ℕ}
+theorem thm4_2_mwssAlphaLeThreeM [IsOrderedAddMonoid R] (hG : ClawFree G) {c₀ : ℕ}
     {cardTest : AdjList G → TimeM (Finset V)} (hT : IsNS17CardTest G c₀ cardTest)
     (I : AdjList G) (w : V → R) :
     (alpha G ≤ 3 → ∃ S, (mwssAlphaLeThreeM cardTest I w).ret = .mwss S ∧ IsMWSS G w S) ∧
@@ -230,18 +230,18 @@ theorem thm13_mwssAlphaLeThreeM [IsOrderedAddMonoid R] (hG : ClawFree G) {c₀ :
         IsStable G (cardTest I).ret ∧ (cardTest I).ret.card = 4) ∧
     (mwssAlphaLeThreeM cardTest I w).time ≤
         (1250 + c₀) * (Fintype.card V + G.edgeFinset.card + 1) := by
-  obtain ⟨hret, htime⟩ := thm13_time_mwssAlphaLeThreeM hG hT I w
+  obtain ⟨hret, htime⟩ := thm4_2_time_mwssAlphaLeThreeM hG hT I w
   rw [hret]
-  exact ⟨(thm13_mwssAlphaLeThree hG (hT.cert I) w I.mem_vs).1,
-    (thm13_mwssAlphaLeThree hG (hT.cert I) w I.mem_vs).2, htime⟩
+  exact ⟨(thm4_2_mwssAlphaLeThree hG (hT.cert I) w I.mem_vs).1,
+    (thm4_2_mwssAlphaLeThree hG (hT.cert I) w I.mem_vs).2, htime⟩
 
-/-! ## The remark after Theorem 13: `O(m + 1)` when `α(G) ≤ 3` -/
+/-! ## The remark after Theorem 4.2: `O(m + 1)` when `α(G) ≤ 3` -/
 
-/-- **The remark after Theorem 13** (first part): "When `α(G) ≤ 3`, Lemma 2 gives
+/-- **The remark after Theorem 4.2** (first part): "When `α(G) ≤ 3`, Lemma 2.2 gives
 `n² ≤ 3 (n + 2m)`, hence `n ≤ 3 + √(6m)`" (with `⌊√·⌋`, `Nat.sqrt`). -/
 theorem card_le_three_add_sqrt (h3 : alpha G ≤ 3) :
     Fintype.card V ≤ 3 + Nat.sqrt (6 * G.edgeFinset.card) := by
-  have hden := lemma2_density_of_alpha_le G h3
+  have hden := lemma2_2_density_of_alpha_le G h3
   set n := Fintype.card V
   set m := G.edgeFinset.card
   by_cases hn : n ≤ 3
@@ -259,14 +259,14 @@ theorem card_add_edges_le_of_alpha_le_three (h3 : alpha G ≤ 3) :
   have h2 := Nat.sqrt_le_self (6 * G.edgeFinset.card)
   omega
 
-/-- **The remark after Theorem 13** (second part): "so the bound of Theorem 13 is `O(m + 1)`":
-under the hypothesis of Proposition 12 (NS17) with constant `c₀`, on a claw-free graph with
-`α(G) ≤ 3` the algorithm of Theorem 13 performs at most `7 (1250 + c₀)(m + 1)` steps. -/
-theorem thm13_time_le_edges (hG : ClawFree G) {c₀ : ℕ}
+/-- **The remark after Theorem 4.2** (second part): "so the bound of Theorem 4.2 is `O(m + 1)`":
+under the hypothesis of Proposition 4.2 (NS17) with constant `c₀`, on a claw-free graph with
+`α(G) ≤ 3` the algorithm of Theorem 4.2 performs at most `7 (1250 + c₀)(m + 1)` steps. -/
+theorem thm4_2_time_le_edges (hG : ClawFree G) {c₀ : ℕ}
     {cardTest : AdjList G → TimeM (Finset V)} (hT : IsNS17CardTest G c₀ cardTest)
     (I : AdjList G) (w : V → R) (h3 : alpha G ≤ 3) :
     (mwssAlphaLeThreeM cardTest I w).time ≤ 7 * (1250 + c₀) * (G.edgeFinset.card + 1) := by
-  have h := (thm13_time_mwssAlphaLeThreeM hG hT I w).2
+  have h := (thm4_2_time_mwssAlphaLeThreeM hG hT I w).2
   have h2 := Nat.mul_le_mul_left (1250 + c₀) (card_add_edges_le_of_alpha_le_three h3)
   calc _ ≤ _ := h
     _ ≤ (1250 + c₀) * (7 * (G.edgeFinset.card + 1)) := h2
@@ -274,31 +274,31 @@ theorem thm13_time_le_edges (hG : ClawFree G) {c₀ : ℕ}
 
 end Alg
 
-/-! ## Interface: Theorem 13 for every graph, with a uniform constant -/
+/-! ## Interface: Theorem 4.2 for every graph, with a uniform constant -/
 
 /-- A cardinality test for every graph (on `V : Type`): the procedure of Proposition 12. -/
 abbrev CardTestFamily : Type 1 :=
   ∀ {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj],
     AdjList G → TimeM (Finset V)
 
-/-- **External hypothesis: Proposition 12** (NS17, Theorem 2.1) for every claw-free graph, with
+/-- **External hypothesis: Proposition 4.2** (NS17, Theorem 2.1) for every claw-free graph, with
 one constant `c₀`: `IsNS17CardTest G c₀ (T G)` for every claw-free `G`. -/
 def NS17Hypothesis (c₀ : ℕ) (T : CardTestFamily) : Prop :=
   ∀ {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj],
     ClawFree G → IsNS17CardTest G c₀ (T G)
 
-/-- **Theorem 13, running time, uniform form** (the interface used by the running-time results
-of Section 5): under the hypothesis of Proposition 12 (NS17) with constant `c₀`, for every
+/-- **Theorem 4.2, running time, uniform form** (the interface used by the running-time results
+of Section 5): under the hypothesis of Proposition 4.2 (NS17) with constant `c₀`, for every
 `V : Type`, every claw-free graph `G` on `V` given by adjacency lists `I`, and all weights `w`,
 the algorithm `mwssAlphaLeThreeM (T G)` returns exactly `mwssAlphaLeThree G (T G I).ret w I.vs`
 and performs at most `(1250 + c₀)(n + m + 1)` steps. -/
-theorem thm13_time_uniform {c₀ : ℕ} {T : CardTestFamily} (hT : NS17Hypothesis c₀ T) :
+theorem thm4_2_time_uniform {c₀ : ℕ} {T : CardTestFamily} (hT : NS17Hypothesis c₀ T) :
     ∀ {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj],
       ClawFree G → ∀ (I : AdjList G) {R : Type} [AddCommGroup R] [LinearOrder R] (w : V → R),
         (mwssAlphaLeThreeM (T G) I w).ret = mwssAlphaLeThree G (T G I).ret w I.vs ∧
         (mwssAlphaLeThreeM (T G) I w).time ≤
           (1250 + c₀) * (Fintype.card V + G.edgeFinset.card + 1) :=
-  fun G _ hG I _ _ _ w => thm13_time_mwssAlphaLeThreeM hG (hT G hG) I w
+  fun G _ hG I _ _ _ w => thm4_2_time_mwssAlphaLeThreeM hG (hT G hG) I w
 
 end Cost
 

@@ -73,7 +73,7 @@ window.MWSS = window.MWSS || {};
     const L = M.links, lines = [
       '@misc{CiccarelliFuriniNobili,',
       '  author = {Ciccarelli, Fabio and Furini, Fabio and Nobili, Paolo},',
-      '  title  = {A linear-time algorithm for the maximum-weight stable set problem',
+      '  title  = {An $\\mathcal{O}(n^2)$ algorithm for the maximum-weight stable set problem',
       '            in claw-free graphs with bounded stability number},'];
     if (L.year) lines.push(`  year   = {${L.year}},`);
     if (L.arxivId) lines.push(`  eprint = {${L.arxivId}},`, '  archivePrefix = {arXiv},');

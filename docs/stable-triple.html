@@ -51,7 +51,7 @@
         <div><b id="k-np">–</b><span>stable pairs enumerated</span></div>
         <div><b id="k-nt">–</b><span>stable triples enumerated</span></div>
       </div>
-      <p class="demo-note">Every step is computed in your browser from the weights above, by an implementation of the procedures of the paper (Lemma 3, Definition 4, Lemma 5, Definition 6, Algorithm 1, Proposition 7). The result is then compared with the enumeration of all the stable pairs and triples of this small graph. The names of the vertices and their positions are those of the Supplementary Information.</p>
+      <p class="demo-note">Every step is computed in your browser from the weights above, by an implementation of the procedures of the paper (Lemma 3.1, Definition 3.1, Lemma 3.2, Definition 3.2, Algorithm 1, Proposition 3.1). The result is then compared with the enumeration of all the stable pairs and triples of this small graph. The names of the vertices and their positions are those of the Supplementary Information.</p>
     </div>
     <div class="visual">
       <div class="vis-top"><span>The running example · 11 vertices · 19 edges</span><span class="live-tag">recomputed in your browser</span></div>
@@ -82,21 +82,21 @@
   <p class="note" id="compare-note"></p>
 
   <details class="help"><summary>What is computed in your browser, and what is fixed</summary><div>
-    <p><strong>Computed live</strong> (recomputed at every change of a weight): the heaviest vertex and the two cases of Lemma 3, the optimal pair, the partition of Definition 4, the cliques of Lemma 5, the four candidates of Definition 6, the two calls of the procedure ComplementaryTrie (Algorithm 1) that compute \(C_4\), the selection of Proposition 7, the claw-freeness test, and the enumeration of all the stable pairs and triples used as a check. The candidate \(C_4\) is also compared with a brute-force search over \(\Wst\times\Fs\times\Ft\).</p>
+    <p><strong>Computed live</strong> (recomputed at every change of a weight): the heaviest vertex and the two cases of Lemma 3.1, the optimal pair, the partition of Definition 3.1, the cliques of Lemma 3.2, the four candidates of Definition 3.2, the two calls of the procedure ComplementaryTrie (Algorithm 1) that compute \(C_4\), the selection of Proposition 3.1, the claw-freeness test, and the enumeration of all the stable pairs and triples used as a check. The candidate \(C_4\) is also compared with a brute-force search over \(\Wst\times\Fs\times\Ft\).</p>
     <p><strong>Fixed</strong>: the graph, the names and positions of its vertices (those of the paper), the default weights, the column “Supplementary Information” above, and the references to the statements. Nothing is uploaded.</p>
   </div></details>
   <details class="help"><summary>Conventions for ties and for the names of the vertices</summary><div>
-    <p>The paper breaks ties among equal weights arbitrarily. This page takes the first vertex of maximum weight in the order \(s, t, a_1, a_2, b_1, b_2, b_3, c_1, c_2, u, u'\), prefers case (i) of Lemma 3 when the two cases give the same weight, chooses \(\hat a\) as the first bound vertex, and calls \(s\) the heavier vertex of the optimal pair. With other choices the algorithm may return a different triple, of the same weight. When the optimal pair is not \(\{s,t\}\), the vertices keep their names and the figure marks the roles with tags.</p>
+    <p>The paper breaks ties among equal weights arbitrarily. This page takes the first vertex of maximum weight in the order \(s, t, a_1, a_2, b_1, b_2, b_3, c_1, c_2, u, u'\), prefers case (i) of Lemma 3.1 when the two cases give the same weight, chooses \(\hat a\) as the first bound vertex, and calls \(s\) the heavier vertex of the optimal pair. With other choices the algorithm may return a different triple, of the same weight. When the optimal pair is not \(\{s,t\}\), the vertices keep their names and the figure marks the roles with tags.</p>
     <p>The figure of the home page shows the same graph with neutral names, numbered from top to bottom and from left to right: \(v_1=b_1\), \(v_2=c_1\), \(v_3=b_2\), \(v_4=a_1\), \(v_5=s\), \(v_6=t\), \(v_7=a_2\), \(v_8=b_3\), \(v_9=c_2\), \(v_{10}=u\), \(v_{11}=u'\).</p>
   </div></details>
   <details class="help"><summary>Why the algorithm for stable triples runs in linear time</summary><div>
-    <p>On this graph every step is instantaneous. In every claw-free graph, Lemma 3 finds an optimal pair in \(\OO(n+m)\) time, candidates \(C_1\), \(C_2\), \(C_3\) are elementary scans of local sets, and \(C_4\) takes two calls of ComplementaryTrie, each in \(\OO(n+m)\) time (Proposition 10). Theorem 11 states the resulting \(\OO(n+m)\) bound for Max Stable Triple. The exhaustive check of this page, instead, takes cubic time and is only meant for small graphs.</p>
+    <p>On this graph every step is instantaneous. In every claw-free graph, Lemma 3.1 finds an optimal pair in \(\OO(n+m)\) time, candidates \(C_1\), \(C_2\), \(C_3\) are elementary scans of local sets, and \(C_4\) takes two calls of ComplementaryTrie, each in \(\OO(n+m)\) time (Proposition 4.1). Theorem 4.1 states the resulting \(\OO(n+m)\) bound for Max Stable Triple. The exhaustive check of this page, instead, takes cubic time and is only meant for small graphs.</p>
   </div></details>
 </section>
 </main>
 <footer class="site-footer">
   <div class="wrap footer-inner">
-    <p>Companion website of the paper “A linear-time algorithm for the maximum-weight stable set problem in claw-free graphs with bounded stability number”, by F. Ciccarelli, F. Furini and P. Nobili. Paper: <a data-link="paper" data-empty="in preparation">paper</a> · Supplementary Information: <a data-link="si" data-empty="in preparation">PDF</a> · Repository: <a data-link="repository" data-empty="in preparation">code and Lean sources</a>.</p>
+    <p>Companion website of the paper “An O(n²) algorithm for the maximum-weight stable set problem in claw-free graphs with bounded stability number”, by F. Ciccarelli, F. Furini and P. Nobili. Paper: <a data-link="paper" data-empty="in preparation">paper</a> · Supplementary Information: <a data-link="si" data-empty="in preparation">PDF</a> · Repository: <a data-link="repository" data-empty="in preparation">code and Lean sources</a>.</p>
     <p>A static site: formulas typeset with KaTeX, served from this site; the interactive checks run in your browser and nothing is uploaded. <a href="results.html">Results</a> · <a href="formalization.html">Lean formalization</a> · <a href="index.html#examples">Examples</a></p>
   </div>
 </footer>

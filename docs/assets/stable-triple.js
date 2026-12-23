@@ -1,6 +1,6 @@
 // Example 1 (Supplementary Information, Sections S1.1-S1.2): the algorithm MaxStableTriple on the 11-vertex running
-// example. Every step is recomputed in the browser from the current weights by MWSS.alg (Lemma 3, Definition 4,
-// Lemma 5, Definition 6 with C4 by two calls of ComplementaryTrie, Proposition 7), and the result is checked by
+// example. Every step is recomputed in the browser from the current weights by MWSS.alg (Lemma 3.1, Definition 3.1,
+// Lemma 3.2, Definition 3.2 with C4 by two calls of ComplementaryTrie, Proposition 3.1), and the result is checked by
 // enumerating all the stable pairs and triples.
 (() => {
   'use strict';
@@ -82,7 +82,7 @@
         <p>${CHECK.claw ? `<strong>Not claw-free:</strong> \\(${nm(CHECK.claw[0])}\\) has three pairwise non-adjacent neighbours.` : `\\(G\\) is claw-free: no vertex has three pairwise non-adjacent neighbours. <span class="live-tag">checked in your browser on every vertex</span>`}</p>
         <p>The problem <em>Max Stable Triple</em> asks for a stable set with three vertices of maximum weight. The algorithm of Section 4.4 first computes an optimal pair, then four candidate triples.</p>`;
     }},
-    {title: 'A heaviest vertex h, and case (i) of Lemma 3', titleHTML: `A heaviest vertex ${X`h`}, and case (i) of Lemma 3`, ref: 'Lemma 3 (i)', show() {
+    {title: 'A heaviest vertex h, and case (i) of Lemma 3.1', titleHTML: `A heaviest vertex ${X`h`}, and case (i) of Lemma 3.1`, ref: 'Lemma 3.1 (i)', show() {
       const L = R.lemma3, h = L.h, tags = {}, cls = {};
       cls[ids[h]] = 'dark'; tags[ids[h]] = {text: 'h', kind: '', pos: tagPos[ids[h]]};
       L.outside.forEach(v => { cls[ids[v]] = cls[ids[v]] || ''; });
@@ -91,12 +91,12 @@
       // fade the neighbours of h: they cannot be h'
       L.Nh.forEach(v => { cls[ids[v]] = 'fade'; });
       view.setState(st);
-      return `<p>A heaviest vertex is \\(h=${nm(h)}\\), of weight ${f(w[h])}. Lemma 3 says that some optimal pair is either \\(\\{h,h'\\}\\), with \\(h'\\) a heaviest vertex of \\(V\\setminus N[h]\\), or a pair of non-adjacent vertices of \\(N(h)\\).</p>
+      return `<p>A heaviest vertex is \\(h=${nm(h)}\\), of weight ${f(w[h])}. Lemma 3.1 says that some optimal pair is either \\(\\{h,h'\\}\\), with \\(h'\\) a heaviest vertex of \\(V\\setminus N[h]\\), or a pair of non-adjacent vertices of \\(N(h)\\).</p>
         ${L.hp !== null ? `<p>Case (i). The vertices non-adjacent to \\(h\\) are \\(${setT(L.outside)}\\). The heaviest of them is \\(h'=${nm(L.hp)}\\), of weight ${f(w[L.hp])}, so case (i) gives the pair <span class="calc">\\(${setT(L.caseI.pair)}\\), of weight ${f(w[h])} + ${f(w[L.hp])} = <strong>${f(L.caseI.weight)}</strong></span>.</p>`
           : `<p>Case (i). Every vertex is adjacent to \\(h\\), so case (i) gives no pair.</p>`}
         <p class="small muted">The neighbours of \\(h\\) are greyed out: they cannot be \\(h'\\).</p>`;
     }},
-    {title: 'Case (ii) of Lemma 3: pairs inside N(h)', titleHTML: `Case (ii) of Lemma 3: pairs inside ${X`N(h)`}`, ref: 'Lemma 3 (ii)', show() {
+    {title: 'Case (ii) of Lemma 3.1: pairs inside N(h)', titleHTML: `Case (ii) of Lemma 3.1: pairs inside ${X`N(h)`}`, ref: 'Lemma 3.1 (ii)', show() {
       const L = R.lemma3, h = L.h, cls = {}, tags = {};
       cls[ids[h]] = 'dark'; tags[ids[h]] = {text: 'h', pos: tagPos[ids[h]]};
       L.Nh.forEach(v => { cls[ids[v]] = 'focus'; });
@@ -106,9 +106,9 @@
       return `<p>Case (ii). The neighbours of \\(h=${nm(h)}\\) are \\(N(h)=${setT(L.Nh)}\\). The algorithm scans the pairs of \\(N(h)\\) and keeps a heaviest pair of non-adjacent vertices.</p>
         ${pairTable(L.pairsII, L.caseII)}
         ${L.caseII ? `<p>Case (ii) gives \\(${setT(L.caseII.pair)}\\), of weight <strong>${f(L.caseII.weight)}</strong>.</p>` : `<p>\\(N(h)\\) is a clique, so case (ii) gives no pair.</p>`}
-        <p class="small muted">In a claw-free graph, \\(N(h)\\) is a local set with \\(\\OO(\\sqrt m)\\) vertices (Lemma 1), so this scan takes \\(\\OO(m+1)\\) time.</p>`;
+        <p class="small muted">In a claw-free graph, \\(N(h)\\) is a local set with \\(\\OO(\\sqrt m)\\) vertices (Lemma 2.1), so this scan takes \\(\\OO(m+1)\\) time.</p>`;
     }},
-    {title: 'The optimal pair T = {s, t}', titleHTML: `The optimal pair ${X`T=\{s,t\}`}`, ref: 'Lemma 3', show() {
+    {title: 'The optimal pair T = {s, t}', titleHTML: `The optimal pair ${X`T=\{s,t\}`}`, ref: 'Lemma 3.1', show() {
       const L = R.lemma3, cls = {}, T = R.T.pair;
       cls[ids[R.s]] = 's'; cls[ids[R.t]] = 't';
       view.setState({classes: cls, rings: T.map(v => ids[v]), lines: [{a: ids[R.s], b: ids[R.t], kind: 'nonedge'}], tags: roleTags(), fadeOthers: true});
@@ -119,7 +119,7 @@
         ${rolesNote()}
         <p><span class="live-tag">Checked in your browser</span> the maximum weight over all ${CHECK.B2.count} stable pairs of \\(G\\) is ${f(CHECK.B2.weight)}${CHECK.pairOk ? ', the weight of \\(T\\).' : `, <strong>not</strong> the weight of \\(T\\).`}</p>`;
     }},
-    {title: 'The partition induced by T', titleHTML: `The partition induced by ${X`T`}`, ref: 'Definition 4', show() {
+    {title: 'The partition induced by T', titleHTML: `The partition induced by ${X`T`}`, ref: 'Definition 3.1', show() {
       const P = R.part, tags = roleTags();
       if (R.u !== null) tags[ids[R.u]] = {text: 'u', kind: '', pos: tagPos[ids[R.u]]};
       view.setState({classes: partClasses(), tags, lines: [{a: ids[R.s], b: ids[R.t], kind: 'nonedge'}]});
@@ -133,7 +133,7 @@
         <p>${R.u !== null ? `The vertex \\(u\\) of the algorithm, a heaviest superfree vertex, is \\(${nm(R.u)}\\), of weight ${f(w[R.u])}.` : `\\(\\SF\\) is empty, so \\(u\\) is not defined.`} No edge joins \\(\\Wst\\) and \\(\\SF\\): a bound vertex adjacent to a superfree vertex would have three neighbours in a stable set, against Eq. (1).</p>
         ${rolesNote()}`;
     }},
-    {title: 'A bound vertex splits F_T(s) into two cliques', titleHTML: `A bound vertex splits ${X`\Fs`} into two cliques`, ref: 'Lemma 5', show() {
+    {title: 'A bound vertex splits F_T(s) into two cliques', titleHTML: `A bound vertex splits ${X`\Fs`} into two cliques`, ref: 'Lemma 3.2', show() {
       const P = R.part, cls = partClasses(), tags = roleTags();
       P.SF.forEach(v => { cls[ids[v]] = 'sf fade'; });
       if (R.ahat === null) {
@@ -145,15 +145,15 @@
       if (R.Z1.length) boxes.push({ids: R.Z1.map(v => ids[v]), label: 'Z_1', kind: 's', margin: 8});
       if (R.Z2.length) boxes.push({ids: R.Z2.map(v => ids[v]), label: 'Z_2', kind: 's', margin: 8, labelPos: 'bottom'});
       view.setState({classes: cls, tags, boxes});
-      return `<p>Choose any bound vertex, here the first one, \\(\\hat a=${nm(R.ahat)}\\). By Lemma 5, in a claw-free graph the sets
+      return `<p>Choose any bound vertex, here the first one, \\(\\hat a=${nm(R.ahat)}\\). By Lemma 3.2, in a claw-free graph the sets
         \\[Z_1=\\Fs\\cap N(\\hat a)=${setT(R.Z1)},\\]\\[Z_2=\\Fs\\setminus N(\\hat a)=${setT(R.Z2)}\\]
         are cliques. ${CHECK.cliquesOk ? '<span class="live-tag">both checked in your browser</span>' : '<strong>Check failed: one of them is not a clique.</strong>'}</p>
         <p>Two non-adjacent vertices of \\(\\Fs\\) both adjacent to \\(\\hat a\\) would give the claw \\((\\hat a:b,b',t)\\); both non-adjacent to \\(\\hat a\\), the claw \\((s:\\hat a,b,b')\\). The procedure that computes \\(C_4\\) needs one of its three sets to be a clique.</p>${rolesNote()}`;
     }},
-    candStep('C1', 'Candidate C1: keep both vertices of T', `Candidate ${X`C_1`}: keep both vertices of ${X`T`}`, 'Definition 6 (C1)'),
-    candStep('C2', 'Candidate C2: replace t by two free neighbours of t', `Candidate ${X`C_2`}: replace ${X`t`} by two of its free neighbours`, 'Definition 6 (C2)'),
-    candStep('C3', 'Candidate C3: replace s by two free neighbours of s', `Candidate ${X`C_3`}: replace ${X`s`} by two of its free neighbours`, 'Definition 6 (C3)'),
-    {title: 'Candidate C4: replace both vertices of T', titleHTML: `Candidate ${X`C_4`}: replace both vertices of ${X`T`}`, ref: 'Definition 6 (C4), Algorithm 1, SI Section S1.4', show() {
+    candStep('C1', 'Candidate C1: keep both vertices of T', `Candidate ${X`C_1`}: keep both vertices of ${X`T`}`, 'Definition 3.2 (C1)'),
+    candStep('C2', 'Candidate C2: replace t by two free neighbours of t', `Candidate ${X`C_2`}: replace ${X`t`} by two of its free neighbours`, 'Definition 3.2 (C2)'),
+    candStep('C3', 'Candidate C3: replace s by two free neighbours of s', `Candidate ${X`C_3`}: replace ${X`s`} by two of its free neighbours`, 'Definition 3.2 (C3)'),
+    {title: 'Candidate C4: replace both vertices of T', titleHTML: `Candidate ${X`C_4`}: replace both vertices of ${X`T`}`, ref: 'Definition 3.2 (C4), Algorithm 1, SI Section S1.4', show() {
       const P = R.part, cls = partClasses(), tags = roleTags(), c4 = R.cand.C4;
       cls[ids[R.s]] = 's fade'; cls[ids[R.t]] = 't fade'; P.SF.forEach(v => { cls[ids[v]] = 'sf fade'; });
       const st = {classes: cls, tags, edges: {}};
@@ -181,7 +181,7 @@
         <p class="small muted">Cross-check by brute force over the ${CHECK.bfCount} triples of \\(\\Wst\\times\\Fs\\times\\Ft\\): ${CHECK.bf === null ? 'no stable triple' : 'maximum ' + f(CHECK.bf)}. ${CHECK.c4Ok ? 'Same result.' : '<strong>Different result.</strong>'} Section S1.3 of the Supplementary Information (Example 2 on this site) follows the procedure in detail.</p>`}
         ${rolesNote()}`;
     }},
-    {title: 'The heaviest candidate is an optimal triple', ref: 'Proposition 7', show() {
+    {title: 'The heaviest candidate is an optimal triple', ref: 'Proposition 3.1', show() {
       const C = R.cand, rows = ['C1', 'C2', 'C3', 'C4'].map(k => {
         const c = C[k];
         return `<tr${k === R.bestName ? ' class="best"' : ''}><td>\\(C_${k[1]}\\)</td><td>${c ? `\\(${setT(c.set)}\\)` : 'not defined'}</td><td class="num">${c ? f(c.weight) : '–'}</td></tr>`;
@@ -190,7 +190,7 @@
       if (R.best) { st.rings = R.best.set.map(v => ids[v]); st.lines = nonEdges(R.best.set); }
       view.setState(st);
       return `<table><thead><tr><th>Candidate</th><th>Triple</th><th class="num">Weight</th></tr></thead><tbody>${rows}</tbody></table>
-        <p>${R.best ? `The heaviest defined candidate is \\(C_${R.bestName[1]}=${setT(R.best.set)}\\), of weight <strong>${f(R.best.weight)}</strong>. By Proposition 7, it is an optimal triple of \\(G\\)${R.best.set.some(v => v === R.s || v === R.t) ? '.' : ', although it contains no vertex of the optimal pair.'}` : 'No candidate is defined, so \\(G\\) has no stable triple.'}</p>
+        <p>${R.best ? `The heaviest defined candidate is \\(C_${R.bestName[1]}=${setT(R.best.set)}\\), of weight <strong>${f(R.best.weight)}</strong>. By Proposition 3.1, it is an optimal triple of \\(G\\)${R.best.set.some(v => v === R.s || v === R.t) ? '.' : ', although it contains no vertex of the optimal pair.'}` : 'No candidate is defined, so \\(G\\) has no stable triple.'}</p>
         <p><span class="live-tag">Checked in your browser</span> the maximum weight over all ${CHECK.B3.count} stable triples of \\(G\\) (out of ${G.n * (G.n - 1) * (G.n - 2) / 6} triples of vertices) is ${f(CHECK.B3.weight)}${CHECK.tripleOk ? ', the weight of the triple returned by the algorithm.' : '. <strong>The algorithm returned a different weight.</strong>'}</p>`;
     }}
   ];
@@ -308,14 +308,14 @@
     const cand = k => R.cand[k] ? [idsOf(R.cand[k].set), R.cand[k].weight] : null;
     const rows = [
       ['Heaviest vertex \\(h\\)', sT([S.h]), liveT([R.lemma3.h]), ids[R.lemma3.h] === S.h],
-      ['Case (i) of Lemma 3', `${sT([S.h, S.hp])}, ${S.caseI}`, R.lemma3.caseI ? `${liveT(R.lemma3.caseI.pair)}, ${f(R.lemma3.caseI.weight)}` : '–', R.lemma3.caseI && R.lemma3.caseI.weight === S.caseI && sameSet(idsOf(R.lemma3.caseI.pair), [S.h, S.hp])],
-      ['Case (ii) of Lemma 3', `${sT(S.pair)}, ${S.caseII}`, R.lemma3.caseII ? `${liveT(R.lemma3.caseII.pair)}, ${f(R.lemma3.caseII.weight)}` : '–', R.lemma3.caseII && R.lemma3.caseII.weight === S.caseII && sameSet(idsOf(R.lemma3.caseII.pair), S.pair)],
+      ['Case (i) of Lemma 3.1', `${sT([S.h, S.hp])}, ${S.caseI}`, R.lemma3.caseI ? `${liveT(R.lemma3.caseI.pair)}, ${f(R.lemma3.caseI.weight)}` : '–', R.lemma3.caseI && R.lemma3.caseI.weight === S.caseI && sameSet(idsOf(R.lemma3.caseI.pair), [S.h, S.hp])],
+      ['Case (ii) of Lemma 3.1', `${sT(S.pair)}, ${S.caseII}`, R.lemma3.caseII ? `${liveT(R.lemma3.caseII.pair)}, ${f(R.lemma3.caseII.weight)}` : '–', R.lemma3.caseII && R.lemma3.caseII.weight === S.caseII && sameSet(idsOf(R.lemma3.caseII.pair), S.pair)],
       ['Optimal pair \\(T\\)', `${sT(S.pair)}, ${S.pairWeight}`, `${liveT(R.T.pair)}, ${f(R.T.weight)}`, R.T.weight === S.pairWeight && sameSet(idsOf(R.T.pair), S.pair)],
       ['\\(\\Wst\\)', sT(S.W), liveT(R.part.W), sameSet(idsOf(R.part.W), S.W)],
       ['\\(\\Fs\\)', sT(S.Fs), liveT(R.part.Fs), sameSet(idsOf(R.part.Fs), S.Fs)],
       ['\\(\\Ft\\)', sT(S.Ft), liveT(R.part.Ft), sameSet(idsOf(R.part.Ft), S.Ft)],
       ['\\(\\SF\\), and its heaviest vertex', `${sT(S.SF)}, heaviest \\(${M.texLabel(label0[S.u])}\\)`, `${liveT(R.part.SF)}${R.u !== null ? `, heaviest \\(${nm(R.u)}\\)` : ''}`, sameSet(idsOf(R.part.SF), S.SF) && R.u !== null && ids[R.u] === S.u],
-      ['\\(Z_1\\), \\(Z_2\\) (Lemma 5)', `${sT(S.Z1)}, ${sT(S.Z2)}`, `${liveT(R.Z1)}, ${liveT(R.Z2)}`, sameSet(idsOf(R.Z1), S.Z1) && sameSet(idsOf(R.Z2), S.Z2)],
+      ['\\(Z_1\\), \\(Z_2\\) (Lemma 3.2)', `${sT(S.Z1)}, ${sT(S.Z2)}`, `${liveT(R.Z1)}, ${liveT(R.Z2)}`, sameSet(idsOf(R.Z1), S.Z1) && sameSet(idsOf(R.Z2), S.Z2)],
       ...['C1', 'C2', 'C3', 'C4'].map(k => {
         const c = cand(k);
         return [`\\(C_${k[1]}\\)`, `${sT(S[k][0])}, ${S[k][1]}`, c ? `${liveT(R.cand[k].set)}, ${f(c[1])}` : 'not defined', !!c && c[1] === S[k][1] && sameSet(c[0], S[k][0])];

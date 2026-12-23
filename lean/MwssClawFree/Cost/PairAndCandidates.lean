@@ -3,16 +3,16 @@ import MwssClawFree.Cost.Sorting
 import MwssClawFree.MaxStableTriple
 
 /-!
-# Running time of Lemma 3, of the candidates `C_1`, `C_2`, `C_3` and of the preparation of `C_4`
+# Running time of Lemma 3.1, of the candidates `C_1`, `C_2`, `C_3` and of the preparation of `C_4`
 
 This file covers the running-time claims of the following parts of the paper, for the verified
 functions of `MwssClawFree.StablePair`, `MwssClawFree.Candidates` and
 `MwssClawFree.MaxStableTriple`:
 
-* **Lemma 3** (lem:pair), "if `G` is claw-free, an optimal pair is computed in `O(n + m)` time":
+* **Lemma 3.1** (lem:pair), "if `G` is claw-free, an optimal pair is computed in `O(n + m)` time":
   `optPairM` returns exactly `optPair G w I.vs` (`ret_optPairM`) and performs at most
-  `60 (n + m + 1)` steps on a claw-free graph (`lemma3_time_optPairM`).
-* **Algorithm 2** (alg:maxtriple), lines `mt:u`, `mt:c1`–`mt:c3` and the proof of Theorem 11
+  `60 (n + m + 1)` steps on a claw-free graph (`lemma3_1_time_optPairM`).
+* **Algorithm 2** (alg:maxtriple), lines `mt:u`, `mt:c1`–`mt:c3` and the proof of Theorem 4.1
   ("`C_1` costs `O(1)`", "`C_2` and `C_3` cost `O(m + 1)`", after the `O(n)` marking of `N(s)`,
   `N(t)` and the `O(n + m)` local adjacency matrix): `cand1M`, `cand2M`, `cand3M` return
   exactly `cand1`, `cand2`, `cand3` (`ret_cand1M`, `ret_cand2M`, `ret_cand3M`) in at most
@@ -116,12 +116,12 @@ theorem time_targmax_read_le (w : V → R) (acc : Option V) (l : List V) :
 omit [DecidableEq V] in
 theorem degree_le_card (v : V) : G.degree v ≤ Fintype.card V := (G.degree_lt_card_verts v).le
 
-/-! ## Lemma 3: the optimal pair -/
+/-! ## Lemma 3.1: the optimal pair -/
 
-/-- The proof of **Lemma 3** (lem:pair), after the choice of a heaviest vertex `h`: the mark array
+/-- The proof of **Lemma 3.1** (lem:pair), after the choice of a heaviest vertex `h`: the mark array
 of `N(h)` (`O(n)`), a scan for a heaviest vertex `h'` of `V ∖ N[h]` (`O(n)`), the list of `N(h)`
 (`O(n)`), the adjacency matrix of the local set `N(h)` (`O(n + m)`), the scan of the
-pairs of `N(h)` for a heaviest stable one (`O(|N(h)|²) = O(m + 1)` by Lemma 1), and the heavier of
+pairs of `N(h)` for a heaviest stable one (`O(|N(h)|²) = O(m + 1)` by Lemma 2.1), and the heavier of
 the two candidates. -/
 def optPairAtM (I : AdjList G) (w : V → R) (h : V) : TimeM (Option (V × V)) := do
   let A ← nbrMarksM I h
@@ -133,7 +133,7 @@ def optPairAtM (I : AdjList G) (w : V → R) (h : V) : TimeM (Option (V × V)) :
   let c₂ ← heaviestPairM M w Nh
   bestOfM (pairWeightM w) [c₁, c₂]
 
-/-- **Lemma 3** (lem:pair), the algorithm `optPair` in the cost model: a scan for the first
+/-- **Lemma 3.1** (lem:pair), the algorithm `optPair` in the cost model: a scan for the first
 heaviest vertex `h` (`targmax`, as `List.argmax`), then `optPairAtM`. -/
 def optPairM (I : AdjList G) (w : V → R) : TimeM (Option (V × V)) := do
   let oh ← targmax (Arr.read w) none I.vs
@@ -158,7 +158,7 @@ theorem ret_optPairAtM (I : AdjList G) (w : V → R) (h : V) :
     ret_heaviestPairM _ w _ (localMatrixM_spec I _)]
 
 omit [IsOrderedAddMonoid R] in
-/-- **Lemma 3** (lem:pair): `optPairM` computes exactly the verified function `optPair`. -/
+/-- **Lemma 3.1** (lem:pair): `optPairM` computes exactly the verified function `optPair`. -/
 theorem ret_optPairM (I : AdjList G) (w : V → R) : (optPairM I w).ret = optPair G w I.vs := by
   simp only [optPairM, ret_bind]
   rw [ret_targmax_none (Arr.read w) w (fun _ => rfl)]
@@ -197,10 +197,10 @@ theorem time_optPairAtM_le (hG : ClawFree G) (I : AdjList G) (w : V → R) (h : 
   nlinarith
 
 omit [IsOrderedAddMonoid R] in
-/-- **Lemma 3** (lem:pair), running time: on a claw-free graph with `n` vertices and `m` edges,
+/-- **Lemma 3.1** (lem:pair), running time: on a claw-free graph with `n` vertices and `m` edges,
 given by adjacency lists, `optPairM` (which returns exactly `optPair G w I.vs`, `ret_optPairM`)
 performs at most `60 (n + m + 1)` unit-cost steps. -/
-theorem lemma3_time_optPairM (hG : ClawFree G) (I : AdjList G) (w : V → R) :
+theorem lemma3_1_time_optPairM (hG : ClawFree G) (I : AdjList G) (w : V → R) :
     (optPairM I w).time ≤ 60 * (Fintype.card V + G.edgeFinset.card + 1) := by
   simp only [optPairM, time_bind]
   have t0 := time_targmax_read_le w none I.vs
@@ -223,7 +223,7 @@ def cand1AtM (As At : V → Bool) (vs : List V) (w : V → R) (s t : V) :
   steps 3 (ou.map fun u => ({s, t, u} : Finset V))
 
 /-- Candidate `C_1` in the cost model: the mark arrays of `N(s)`, `N(t)` (the marking of Step 1
-of the proof of Theorem 11), then `cand1AtM`. -/
+of the proof of Theorem 4.1), then `cand1AtM`. -/
 def cand1M (I : AdjList G) (w : V → R) (s t : V) : TimeM (Option (Finset V)) := do
   let As ← nbrMarksM I s
   let At ← nbrMarksM I t
@@ -299,7 +299,7 @@ theorem time_cand2CoreM_le (M : V → V → Bool) (ft : List V) (w : V → R) (s
 
 omit [IsOrderedAddMonoid R] in
 /-- **Candidate `C_2`**, running time: at most `60 (n + m + 1)` steps on a claw-free graph, for
-any `s, t` (`F_T(t) ⊆ N(t)` is local, so it has `O(m + 1)` pairs by Lemma 1). -/
+any `s, t` (`F_T(t) ⊆ N(t)` is local, so it has `O(m + 1)` pairs by Lemma 2.1). -/
 theorem time_cand2M_le (hG : ClawFree G) (I : AdjList G) (w : V → R) (s t : V) :
     (cand2M I w s t).time ≤ 60 * (Fintype.card V + G.edgeFinset.card + 1) := by
   simp only [cand2M, time_bind]
@@ -425,7 +425,7 @@ theorem c4_sets_local (s t : V) :
     (FT_subset_nbhd t s).trans (subset_insert _ _)⟩
 
 /-- `|W_T(s,t) ∪ F_T(s) ∪ F_T(t)|² ≤ 4 (8m + 2)` in a claw-free graph (a union of two local
-sets, Lemma 1). -/
+sets, Lemma 2.1). -/
 theorem c4_union_card_sq_le (hG : ClawFree G) (s t : V) :
     (WT G s t ∪ FT G s t ∪ FT G t s).card ^ 2 ≤ 4 * (8 * G.edgeFinset.card + 2) := by
   have h := union_local_card_sq_le hG {s, t} (U := WT G s t ∪ FT G s t ∪ FT G t s) (by
@@ -468,7 +468,7 @@ theorem c4_union_nodup (I : AdjList G) (w : V → R) (s t : V) :
 
 omit [AddCommGroup R] [IsOrderedAddMonoid R] in
 /-- `|U|² ≤ 16m` for the list `U = W ++ F_T(s) ++ F_T(t)` of a claw-free graph: `W ++ F_T(s)` is a
-duplicate-free list of neighbours of `s`, and `F_T(t)` of neighbours of `t` (Lemma 1). -/
+duplicate-free list of neighbours of `s`, and `F_T(t)` of neighbours of `t` (Lemma 2.1). -/
 theorem c4_union_length_sq_le (hG : ClawFree G) (I : AdjList G) (w : V → R) (s t : V) :
     (I.vs.filter (· ∈ WT G s t) ++ I.vs.filter (· ∈ FT G s t) ++
       sortByWeightList w (I.vs.filter (· ∈ FT G t s))).length ^ 2 ≤ 16 * G.edgeFinset.card := by
@@ -484,8 +484,8 @@ theorem c4_union_length_sq_le (hG : ClawFree G) (I : AdjList G) (w : V → R) (s
     simp only [List.mem_filter, decide_eq_true_eq, mem_FT] at hx
     exact hx.2.1
   have h3 := length_sortByWeightList_le w (I.vs.filter (· ∈ FT G t s))
-  have e1 := lemma1_degree_sq_le hG s
-  have e2 := lemma1_degree_sq_le hG t
+  have e1 := lemma2_1_degree_sq_le hG s
+  have e2 := lemma2_1_degree_sq_le hG t
   rw [List.length_append]
   set a := (I.vs.filter (· ∈ WT G s t) ++ I.vs.filter (· ∈ FT G s t)).length
   set b := (sortByWeightList w (I.vs.filter (· ∈ FT G t s))).length
@@ -496,7 +496,7 @@ theorem c4_union_length_sq_le (hG : ClawFree G) (I : AdjList G) (w : V → R) (s
 omit [AddCommGroup R] [IsOrderedAddMonoid R] in
 /-- The adjacency matrix of `U = W ++ F_T(s) ++ F_T(t)` (the constant-time adjacency
 tests of Section 2.1, for the two calls of lines `mt:calls`–`mt:calls2` of Algorithm 2) costs at most `3n + 20m` steps on a
-claw-free graph (by Lemma 1). -/
+claw-free graph (by Lemma 2.1). -/
 theorem time_localMatrixM_c4_union_le (hG : ClawFree G) (I : AdjList G) (w : V → R) (s t : V) :
     (localMatrixM I (I.vs.filter (· ∈ WT G s t) ++ I.vs.filter (· ∈ FT G s t) ++
       sortByWeightList w (I.vs.filter (· ∈ FT G t s)))).time ≤
@@ -521,7 +521,7 @@ theorem card_edges_between_le [Fintype V] [DecidableRel G.Adj] [DecidableEq V] {
     · exact Prod.ext he.1 he.2
     · exact (disjoint_left.1 hAB hp.1.1 hp'.1.2).elim
 
-/-- `e(W_T(s,t), F_T(t)) ≤ m` (proof of Proposition 10, for the two calls of line `mt:calls`). -/
+/-- `e(W_T(s,t), F_T(t)) ≤ m` (proof of Proposition 4.1, for the two calls of line `mt:calls`). -/
 theorem c4_edges_W_Ft_le (s t : V) :
     ((WT G s t ×ˢ FT G t s).filter (fun p => G.Adj p.1 p.2)).card ≤ G.edgeFinset.card := by
   refine card_edges_between_le (disjoint_left.2 fun x hx hx' => ?_)

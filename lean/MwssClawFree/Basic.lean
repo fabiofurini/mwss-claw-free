@@ -4,7 +4,7 @@ import Mathlib
 # Basic definitions
 
 Shared definitions for the formalization of the paper
-*A linear-time algorithm for the maximum-weight stable set problem in claw-free graphs with bounded
+*An O(n²) algorithm for the maximum-weight stable set problem in claw-free graphs with bounded
 stability number*
 (Section 2).
 

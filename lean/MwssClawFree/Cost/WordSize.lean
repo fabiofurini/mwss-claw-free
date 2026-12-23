@@ -3,8 +3,8 @@ import MwssClawFree.Cost.Main
 /-!
 # Theorem 20: the word size
 
-Theorem 20 (`thm:global-int`) is stated in the word RAM with words of `O(log(n w_max))` bits
-(Section 2, model of computation), and its running time (`theorem20`, `main_theorem20`) counts
+Theorem 20 (`thm:global-int`, a Lean extra since 23 December 2026) was stated in the word RAM with
+words of `O(log(n w_max))` bits (Section 2, model of computation, until that date), and its running time (`theorem20`, `main_theorem20`) counts
 unit-cost operations on integers. This file justifies the unit cost: **every integer formed by our
 algorithm** (outside the external algorithms) has absolute value at most `3 (n w_max + 1)`, hence
 fits in `⌊log₂ (n w_max)⌋ + 3` bits plus a sign bit (`Fits.natAbs_lt`), when the vertex weights
@@ -19,14 +19,14 @@ The algorithm only adds, subtracts and compares weights; the integers it forms a
   variant or on a component of it [`Cost/Components`, `Cost/Strips`]: the weight function there is
   `w ∘ φ` for an injective relabelling `φ` (the subtype inclusions), so it is bounded by `w_max`
   pointwise, on a vertex type with at most `n` elements (`relabel_bounds`).
-* **Theorem 13** (the algorithm of Section 4 for `α ≤ 3`, `Cost.mwssAlphaLeThreeM`, run on the
+* **Theorem 4.2** (the algorithm of Section 4 for `α ≤ 3`, `Cost.mwssAlphaLeThreeM`, run on the
   components and on the components of the boundary variants) [`Cost/AlphaThree`,
   `Cost/MaxStableTriple`, `Cost/PairAndCandidates`, `Cost/Local`, `Cost/Trie`, `Cost/Sorting`]:
   the pair weights `w(a) + w(b)` (`Cost.pairWeightM`), the triple weights `w(a) + w(b) + w(c)` and
   their partial sum `w(a) + w(b)` (`tripleWt`, recomputed by `argmaxStepM`), and the accumulators of
   `Cost.wtM` (the weight of a candidate set, by one scan of its elements, `Cost.wtStep`): every
   accumulator is the sum of `w` over a sub-multiset of the scanned set (`Cost.wtM_multiset`). The
-  sorts and the maxima only compare these values. Bounds: `thm13_integers`.
+  sorts and the maxima only compare these values. Bounds: `thm4_2_integers`.
 * **Phase II** [`Cost/Strips`]: the optimal value of every boundary variant, computed by
   `solveVariant` as `wt w S` (one addition per vertex of the returned set `S`, whose partial sums
   are sums over subsets of `S`, `abs_multiset_sum_le`) and stored in the table `T` returned by
@@ -74,15 +74,15 @@ literature statements, recorded here for the word-size claim (nothing in Lean de
 
 * `abs_wt_le_card_mul`, `abs_wt_le`, `abs_multiset_sum_le`, `relabel_bounds`: sums of weights of
   vertex sets, and their partial sums, have absolute value at most `n w_max`;
-* `thm13_integers`: the integers of Theorem 13 (`Cost.pairWeightM`, `tripleWt`, `Cost.wtStep`
+* `thm4_2_integers`: the integers of Theorem 4.2 (`Cost.pairWeightM`, `tripleWt`, `Cost.wtStep`
   accumulators) are at most `3 w_max` in absolute value, or `n w_max` for the sums over sets;
 * `phaseBounds`: the integers of Phases II and III and the inputs of the matching algorithm lie in
   `[0, n w_max]`, or `[0, 2 n w_max]` for `2 w*` (structure `PhaseBounds`);
 * `solveConnected_wordBounds`: for the algorithm for a connected claw-free graph, whenever it runs
-  Phases II and III (Theorem 13 answers `stableFour` and [NS21] returns strips), the run is Phase II
+  Phases II and III (Theorem 4.2 answers `stableFour` and [NS21] returns strips), the run is Phase II
   followed by Phase III with the table `T` of Phase II, and `PhaseBounds` holds for `T`;
 * **`theorem20_wordSize`**: for the algorithm of Theorem 20,
-  `mwssClawFree comps ns17 (thm13Proved ℤ) ns16 ns21 (intMatch gmg dps)`, every integer listed
+  `mwssClawFree comps ns17 (thm4_2Proved ℤ) ns16 ns21 (intMatch gmg dps)`, every integer listed
   above, on every component of `G`, satisfies `|x| ≤ 3 (n w_max + 1)` (`Fits`), hence fits in
   `⌊log₂ (n w_max)⌋ + 3` bits plus a sign (`Fits.natAbs_lt`).
 -/
@@ -179,18 +179,18 @@ theorem relabel_bounds [Fintype V] {X : Type} [Fintype X] (w : V → ℤ) (Wm : 
 
 end Sums
 
-/-! ## Theorem 13 -/
+/-! ## Theorem 4.2 -/
 
-section Thm13
+section Thm4_2
 
 variable {V : Type} [Fintype V]
 
-/-- **The integers formed by the algorithm of Theorem 13** (`Cost.mwssAlphaLeThreeM`), for weights
+/-- **The integers formed by the algorithm of Theorem 4.2** (`Cost.mwssAlphaLeThreeM`), for weights
 bounded by `w_max` on a vertex type with `n` elements: the weights read, the pair weights
 (`Cost.pairWeightM`), the triple weights `tripleWt` and their partial sums (`argmaxStepM`), and
 every accumulator of `Cost.wtM` on a set `C` (the fold `Cost.wtStep` over a sub-multiset of the
 elements of `C`). -/
-theorem thm13_integers (w : V → ℤ) (Wm : ℕ) (hw : ∀ v, |w v| ≤ Wm) :
+theorem thm4_2_integers (w : V → ℤ) (Wm : ℕ) (hw : ∀ v, |w v| ≤ Wm) :
     (∀ p : V × V, |(Cost.pairWeightM w p).ret| ≤ 2 * Wm) ∧
     (∀ t : V × V × V, |w t.1 + w t.2.1| ≤ 2 * Wm ∧ |tripleWt w t| ≤ 3 * Wm) ∧
     (∀ (C : Finset V) (s : Multiset V), s ≤ C.val →
@@ -205,15 +205,15 @@ theorem thm13_integers (w : V → ℤ) (Wm : ℕ) (hw : ∀ v, |w v| ≤ Wm) :
     exact (abs_multiset_sum_le w Wm hw C hs).trans
       (mul_le_mul_of_nonneg_right (by exact_mod_cast card_le_univ C) (by positivity))
 
-/-- The integers of Theorem 13 satisfy the word bound (`n ≥ 1` since a vertex exists). -/
-theorem thm13_fits (w : V → ℤ) (Wm : ℕ) (hw : ∀ v, |w v| ≤ Wm) :
+/-- The integers of Theorem 4.2 satisfy the word bound (`n ≥ 1` since a vertex exists). -/
+theorem thm4_2_fits (w : V → ℤ) (Wm : ℕ) (hw : ∀ v, |w v| ≤ Wm) :
     (∀ v, Fits (Fintype.card V) Wm (w v)) ∧
     (∀ p : V × V, Fits (Fintype.card V) Wm (Cost.pairWeightM w p).ret) ∧
     (∀ t : V × V × V, Fits (Fintype.card V) Wm (w t.1 + w t.2.1) ∧
       Fits (Fintype.card V) Wm (tripleWt w t)) ∧
     (∀ (C : Finset V) (s : Multiset V), s ≤ C.val →
       Fits (Fintype.card V) Wm (s.foldr (Cost.wtStep w) (pure 0)).ret) := by
-  obtain ⟨hp, ht, hs⟩ := thm13_integers w Wm hw
+  obtain ⟨hp, ht, hs⟩ := thm4_2_integers w Wm hw
   have hn : ∀ _v : V, (Wm : ℤ) ≤ (Fintype.card V : ℤ) * Wm := fun v => by
     have : (1 : ℤ) ≤ Fintype.card V := by exact_mod_cast Fintype.card_pos_iff.2 ⟨v⟩
     nlinarith
@@ -226,7 +226,7 @@ theorem thm13_fits (w : V → ℤ) (Wm : ℕ) (hw : ∀ v, |w v| ≤ Wm) :
   · have := hs C s h; have : (0 : ℤ) ≤ (Fintype.card V : ℤ) * Wm := by positivity
     linarith
 
-end Thm13
+end Thm4_2
 
 /-! ## Phases II and III -/
 
@@ -377,11 +377,11 @@ end Phases
 
 section Algorithm
 
-variable {comps : CompAlg} {ns17 : GraphAlg Finset} {thm13 : Thm13Cost ℤ} {ns16 : MWSSAlg ℤ}
+variable {comps : CompAlg} {ns17 : GraphAlg Finset} {thm4_2 : Thm4_2Cost ℤ} {ns16 : MWSSAlg ℤ}
   {ns21 : GraphAlg NS21Result} {mat : MatchAlg ℤ} {cc c17 c16 c21 : ℕ}
 
 /-- **Word bounds for the algorithm for a connected claw-free graph.** Whenever the run of
-`solveConnected` executes Phases II and III, that is the algorithm of Theorem 13 answers
+`solveConnected` executes Phases II and III, that is the algorithm of Theorem 4.2 answers
 `stableFour` (`hr`) and the decomposition of [NS21] returns the strips `o` (`hd`), the result is
 that of Phase III run on the table `T` of Phase II, the matching algorithm receives `H̄` with the
 weights `replW T`, and every integer of Phases II and III and every input weight of the matching
@@ -392,22 +392,22 @@ theorem solveConnected_wordBounds (h17 : NS17Spec ns17 c17) (hcomps : Components
     {W : Type} [Fintype W] [DecidableEq W] (G : SimpleGraph W) [DecidableRel G.Adj]
     (I : AdjList G) (w : W → ℤ) (Wm : ℕ) (hw : ∀ v, |w v| ≤ Wm) (hcf : ClawFree G)
     (hconn : G.Connected) {S : Finset W}
-    (hr : (thm13.alg G I (ns17 G I).ret w).ret = .stableFour S)
+    (hr : (thm4_2.alg G I (ns17 G I).ret w).ret = .stableFour S)
     {o : NS21Output W} {hL : o.ListsOK} (hd : (ns21 G I).ret = .strips o hL) :
-    (solveConnected comps ns17 thm13 ns16 ns21 mat G I w).ret =
-        (o.phase3M (NS21Output.phase2M comps ns17 thm13 ns16 hL I.vs w).ret mat).ret ∧
-      (o.phase3M (NS21Output.phase2M comps ns17 thm13 ns16 hL I.vs w).ret mat).ret =
-        (o.unionM (NS21Output.phase2M comps ns17 thm13 ns16 hL I.vs w).ret
-          (o.selectM (NS21Output.phase2M comps ns17 thm13 ns16 hL I.vs w).ret
-            (o.barList (NS21Output.phase2M comps ns17 thm13 ns16 hL I.vs w).ret)
-            (mat (o.barGraph (NS21Output.phase2M comps ns17 thm13 ns16 hL I.vs w).ret)
-              (o.replW (NS21Output.phase2M comps ns17 thm13 ns16 hL I.vs w).ret)).ret).ret).ret ∧
-      PhaseBounds o (NS21Output.phase2M comps ns17 thm13 ns16 hL I.vs w).ret
+    (solveConnected comps ns17 thm4_2 ns16 ns21 mat G I w).ret =
+        (o.phase3M (NS21Output.phase2M comps ns17 thm4_2 ns16 hL I.vs w).ret mat).ret ∧
+      (o.phase3M (NS21Output.phase2M comps ns17 thm4_2 ns16 hL I.vs w).ret mat).ret =
+        (o.unionM (NS21Output.phase2M comps ns17 thm4_2 ns16 hL I.vs w).ret
+          (o.selectM (NS21Output.phase2M comps ns17 thm4_2 ns16 hL I.vs w).ret
+            (o.barList (NS21Output.phase2M comps ns17 thm4_2 ns16 hL I.vs w).ret)
+            (mat (o.barGraph (NS21Output.phase2M comps ns17 thm4_2 ns16 hL I.vs w).ret)
+              (o.replW (NS21Output.phase2M comps ns17 thm4_2 ns16 hL I.vs w).ret)).ret).ret).ret ∧
+      PhaseBounds o (NS21Output.phase2M comps ns17 thm4_2 ns16 hL I.vs w).ret
         ((Fintype.card W : ℤ) * Wm) := by
   obtain ⟨hcert, -⟩ := h17 G I hcf
-  have hret := thm13.ret_eq G I _ w hcf hcert
+  have hret := thm4_2.ret_eq G I _ w hcf hcert
   rw [hr] at hret
-  have h4 := (thm13_eq_stableFour hcert hret.symm).2.2
+  have h4 := (thm4_2_eq_stableFour hcert hret.symm).2.2
   obtain ⟨hres, -⟩ := h21 G I hcf hconn h4
   rw [hd] at hres
   refine ⟨?_, NS21Output.ret_phase3M _ _ mat, phaseBounds
@@ -416,21 +416,21 @@ theorem solveConnected_wordBounds (h17 : NS17Spec ns17 c17) (hcomps : Components
   simp only [ret_bind, hr, hd]
 
 /-- **Word size of Theorem 20** (`thm:global-int`). For the algorithm of Theorem 20,
-`mwssClawFree comps ns17 (thm13Proved ℤ) ns16 ns21 (intMatch gmg dps)`, on a claw-free graph with
+`mwssClawFree comps ns17 (thm4_2Proved ℤ) ns16 ns21 (intMatch gmg dps)`, on a claw-free graph with
 `n` vertices and integer weights with `|w(v)| ≤ w_max`, the integers listed below satisfy
 `|x| ≤ 3 (n w_max + 1)` (`Fits n w_max x`), hence fit in `⌊log₂ (n w_max)⌋ + 3` bits plus a sign
 (`Fits.natAbs_lt`). The list is the set of weight-derived integers formed by the algorithm outside
 the external algorithms, as identified by reading the code of the cost model (module docstring);
 that it is exhaustive is not a Lean statement:
 
-1. **Theorem 13 and relabelled weights**: for every weight function `w ∘ φ` used by the algorithm
+1. **Theorem 4.2 and relabelled weights**: for every weight function `w ∘ φ` used by the algorithm
    (`φ` injective: the subtype inclusions of the components of `G`, of the boundary variants and of
    their components), the weights read, the pair weights of `Cost.pairWeightM`, the triple weights
    `tripleWt` and their partial sums, the accumulators of `Cost.wtM` (sums over sub-multisets of a
    set), and the weight of every vertex set (computed by `solveVariant`, with the partial sums of
    item 1);
 2. **Phases II and III**: on every component `K` of `G` on which the run executes Phases II and
-   III (Theorem 13 answers `stableFour` and [NS21] returns strips `o`), the run of the component is
+   III (Theorem 4.2 answers `stableFour` and [NS21] returns strips `o`), the run of the component is
    Phase III on the table `T` of Phase II, and the values stored in `T`, the values read from it,
    the baselines, the local values, the replacement weights (the root edge weights given to
    `intMatch`), the doubled weights `2 w*` given to [GMG86] and the weights of `H̄^{×2}` given to
@@ -443,7 +443,7 @@ theorem theorem20_wordSize {gmg dps : MatchAlg ℤ} (hcomps : ComponentsSpec com
     (h47 : NS21.NS21Lemma47weak) (h412 : NS21.NS21Lemma412weak) (hF : NS21.FouquetLemma)
     {W : Type} [Fintype W] [DecidableEq W] (G : SimpleGraph W) [DecidableRel G.Adj]
     (I : AdjList G) (w : W → ℤ) (Wm : ℕ) (hw : ∀ v, |w v| ≤ Wm) (hcf : ClawFree G) :
-    -- 1. relabelled weights, Theorem 13, sums over vertex sets
+    -- 1. relabelled weights, Theorem 4.2, sums over vertex sets
     (∀ {X : Type} [Fintype X] (φ : X → W), Function.Injective φ →
       (∀ x, Fits (Fintype.card W) Wm (w (φ x))) ∧
       (∀ p : X × X, Fits (Fintype.card W) Wm (Cost.pairWeightM (fun x => w (φ x)) p).ret) ∧
@@ -455,14 +455,14 @@ theorem theorem20_wordSize {gmg dps : MatchAlg ℤ} (hcomps : ComponentsSpec com
     -- 2. Phases II and III on every component
     (∀ K ∈ (comps G I).ret, ∀ {S : Finset {x // x ∈ K.D}} {o : NS21Output {x // x ∈ K.D}}
       {hL : o.ListsOK},
-      ((thm13Proved ℤ).alg (indG G K.D) K.I (ns17 (indG G K.D) K.I).ret
+      ((thm4_2Proved ℤ).alg (indG G K.D) K.I (ns17 (indG G K.D) K.I).ret
         (fun x => w x.1)).ret = .stableFour S →
       (ns21 (indG G K.D) K.I).ret = .strips o hL →
-      (solveConnected comps ns17 (thm13Proved ℤ) ns16 ns21 (intMatch gmg dps) (indG G K.D) K.I
+      (solveConnected comps ns17 (thm4_2Proved ℤ) ns16 ns21 (intMatch gmg dps) (indG G K.D) K.I
           (fun x => w x.1)).ret =
-        (o.phase3M (NS21Output.phase2M comps ns17 (thm13Proved ℤ) ns16 hL K.I.vs
+        (o.phase3M (NS21Output.phase2M comps ns17 (thm4_2Proved ℤ) ns16 hL K.I.vs
           (fun x => w x.1)).ret (intMatch gmg dps)).ret ∧
-      let T := (NS21Output.phase2M comps ns17 (thm13Proved ℤ) ns16 hL K.I.vs (fun x => w x.1)).ret
+      let T := (NS21Output.phase2M comps ns17 (thm4_2Proved ℤ) ns16 hL K.I.vs (fun x => w x.1)).ret
       (∀ i, ∀ r ∈ T i, Fits (Fintype.card W) Wm r.1) ∧
       (∀ i (j : ℕ), Fits (Fintype.card W) Wm (((T i).map Prod.fst).getD j 0)) ∧
       (∀ i, Fits (Fintype.card W) Wm (StripKind.deltaOf ((T i).map Prod.fst))) ∧
@@ -477,7 +477,7 @@ theorem theorem20_wordSize {gmg dps : MatchAlg ℤ} (hcomps : ComponentsSpec com
     have hc' : (Fintype.card X : ℤ) * Wm ≤ (Fintype.card W : ℤ) * Wm :=
       mul_le_mul_of_nonneg_right (by exact_mod_cast hc) (by positivity)
     have hW : (0 : ℤ) ≤ Wm := by positivity
-    obtain ⟨-, hp, ht, hs⟩ := thm13_fits (fun x => w (φ x)) Wm hwφ
+    obtain ⟨-, hp, ht, hs⟩ := thm4_2_fits (fun x => w (φ x)) Wm hwφ
     refine ⟨fun x => ?_, fun p => ?_, fun t => ⟨?_, ?_⟩, fun C s h => ?_, fun S => ?_⟩ <;>
       unfold Fits
     · have := hwφ x
@@ -493,7 +493,7 @@ theorem theorem20_wordSize {gmg dps : MatchAlg ℤ} (hcomps : ComponentsSpec com
       linarith
   · obtain ⟨hLc, -⟩ := hcomps G I
     have hwK : ∀ x : {x // x ∈ K.D}, |w x.1| ≤ Wm := fun x => hw x.1
-    obtain ⟨hrun, -, hB⟩ := solveConnected_wordBounds (thm13 := thm13Proved ℤ)
+    obtain ⟨hrun, -, hB⟩ := solveConnected_wordBounds (thm4_2 := thm4_2Proved ℤ)
       (mat := intMatch gmg dps) h17 hcomps h16 (NS21.ns21Spec_of_algSpec_weak ℤ h21 h47 h412 hF) (indG G K.D) K.I (fun x => w x.1) Wm hwK
       (hcf.indG K.D) (hLc.connected K hK) hr hd
     refine ⟨hrun, ?_⟩
@@ -501,7 +501,7 @@ theorem theorem20_wordSize {gmg dps : MatchAlg ℤ} (hcomps : ComponentsSpec com
       Fintype.card_le_of_injective _ Subtype.val_injective
     have hcard : (Fintype.card {x // x ∈ K.D} : ℤ) * Wm ≤ (Fintype.card W : ℤ) * Wm :=
       mul_le_mul_of_nonneg_right (by exact_mod_cast hcK) (by positivity)
-    have hB' : PhaseBounds o (NS21Output.phase2M comps ns17 (thm13Proved ℤ) ns16 hL K.I.vs
+    have hB' : PhaseBounds o (NS21Output.phase2M comps ns17 (thm4_2Proved ℤ) ns16 hL K.I.vs
         (fun x => w x.1)).ret ((Fintype.card W : ℤ) * Wm) :=
       ⟨fun i r hr => ⟨(hB.values i r hr).1, (hB.values i r hr).2.trans hcard⟩,
         fun i j => ⟨(hB.reads i j).1, (hB.reads i j).2.trans hcard⟩,

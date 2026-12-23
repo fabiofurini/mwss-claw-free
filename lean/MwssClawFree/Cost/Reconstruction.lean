@@ -1,17 +1,17 @@
 import MwssClawFree.Cost.Strips
 
 /-!
-# The reconstruction of a maximum-weight stable set of `G` (proof of Theorem 17)
+# The reconstruction of a maximum-weight stable set of `G` (proof of Theorem 5.1)
 
-Paper objects covered (Proposition 14 (iv), the reconstruction of FOS14, Lemma 2.8, and the last
-step of the proof of Theorem 17, `thm:global-real`): "a maximum-weight stable set of `G` is
+Paper objects covered (Proposition 5.1 (iv), the reconstruction of FOS14, Lemma 2.8, and the last
+step of the proof of Theorem 5.1, `thm:global-real`): "a maximum-weight stable set of `G` is
 reconstructed from it within the `O(n²)` bound". As in FOS14, the reconstruction replaces each
 selected gadget vertex by a maximum-weight stable set of the corresponding boundary variant and
 each unselected gadget by a baseline solution.
 
 Here this step is **proved**, for the constructed composition `G` of `MwssClawFree.Composition`,
-from the composition identity (Proposition 14 (iv)) and from the fact that the boundary variants
-are induced subgraphs of `G` (Proposition 14 (iii)); it does not use the field `reconstruction` of
+from the composition identity (Proposition 5.1 (iv)) and from the fact that the boundary variants
+are induced subgraphs of `G` (Proposition 5.1 (iii)); it does not use the field `reconstruction` of
 `FOS14Replacement` (FOS14, Lemma 2.8), which therefore is not needed by the algorithm of
 Theorem 17. Let `M` be a maximum-weight stable set of `G⁺` (a maximum-weight matching of `H⁺`).
 For every strip `i`, let `S_i` be a maximum-weight stable set of the boundary variant of `G_i`
@@ -62,7 +62,7 @@ theorem length_extCls_le (c₁ c₂ : κ) (k : StripKind V) : (k.extCls c₁ c�
   cases k <;> simp [extCls]
 
 /-- **A boundary variant keeps a vertex of an extremity only if its gadget vertex belongs to the
-class of that extremity** (Proposition 14 (i), the classes to which a replacement vertex belongs;
+class of that extremity** (Proposition 5.1 (i), the classes to which a replacement vertex belongs;
 the variants are those of the formulas of FOS14, Section 2.1). If the variant selected for `g` (`selIdx`) keeps the vertex
 `v`, and `v` lies in an extremity of class `c`, then a gadget vertex is selected and it belongs to
 `c`. -/
@@ -145,8 +145,8 @@ theorem Selects.ruleAt_mem {w : V → R} {M : Finset (ReplVertex C.strip)} {A : 
   rw [List.getD_eq_getElem _ _ (hA.lt_length i)]
   exact List.getElem_mem _
 
-/-- **The reconstruction** (Proposition 14 (iv) and proof of Theorem 17): with the composition identity
-(Proposition 14 (iv)) and boundary variants that are induced subgraphs of `G` (Proposition 14
+/-- **The reconstruction** (Proposition 5.1 (iv) and proof of Theorem 5.1): with the composition identity
+(Proposition 5.1 (iv)) and boundary variants that are induced subgraphs of `G` (Proposition 5.1
 (iii)), the union of maximum-weight stable sets of the variants selected by a maximum-weight stable
 set `M` of `G⁺` is a maximum-weight stable set of `G`. -/
 theorem recon_isMWSS (w : V → R) (hcomp : CompositionIdentity C.strip w C.graph C.replGraph)

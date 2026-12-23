@@ -2,9 +2,9 @@ import MwssClawFree.Cost.Model
 import MwssClawFree.ComplementaryTrie
 
 /-!
-# Running time of Algorithm 1 (`ComplementaryTrie`, Proposition 10)
+# Running time of Algorithm 1 (`ComplementaryTrie`, Proposition 4.1)
 
-Cost part of Proposition 10 (`prop:trie`): excluding the sorting of line `tr:sort`
+Cost part of Proposition 4.1 (`prop:trie`): excluding the sorting of line `tr:sort`
 and the preparation of the constant-time adjacency tests assumed in Section 2.1 (both done by the caller), Algorithm 1
 runs in `O((|X| + |Y|)(|Z| + 1) + e(X, Y))` time. The cost model is `MwssClawFree.Cost.Model`.
 
@@ -44,7 +44,7 @@ every iteration. The weight type `W` is used only through additions and comparis
 
 * `ret_complementaryTrieM` : `(complementaryTrieM M w xs ys zs).ret = complementaryTrie G w xs ys zs`
   when `M` agrees with `G.Adj` on a set `U` containing `xs`, `ys`, `zs`. So the time bound is about
-  the algorithm whose correctness is `prop10_trie`. The concrete trie represents the paper's trie
+  the algorithm whose correctness is `prop4_1_trie`. The concrete trie represents the paper's trie
   exactly (`get_builtTrie`: same nodes, lists `CTrie.nodeList` in the order of `ys`), and the
   concrete walks perform exactly the walks `trieWalk` (`ret_walkM`).
 * `time_complementaryTrieM` : the time is at most
@@ -669,7 +669,7 @@ theorem time_walkM_le (M : V → V → Bool) (w : V → W) (x : V) (str : V → 
         simp only
         omega
 
-/-- **The disjointness argument of the paper** (proof of Proposition 10, running time), stated on
+/-- **The disjointness argument of the paper** (proof of Proposition 4.1, running time), stated on
 the abstract trie: for a fixed `x`, if `χ_x(i) = 0`, then the list queried at position `i` (the
 list of the `0`-child of `π_i`) and the list queried at any later position `j > i` (contained in
 the subtree of the `1`-child `π_{i+1}` of `π_i`) have no common vertex. Hence every vertex of `Y`
@@ -760,7 +760,7 @@ theorem ret_walksM {G : SimpleGraph V} [DecidableRel G.Adj] (M : V → V → Boo
 variable {G : SimpleGraph V} [DecidableRel G.Adj]
 
 /-- **Algorithm 1 in `TimeM` returns exactly `complementaryTrie`** (whose correctness is
-Proposition 10, `prop10_trie`), provided the matrix `M` answers the adjacency tests correctly on
+Proposition 4.1, `prop4_1_trie`), provided the matrix `M` answers the adjacency tests correctly on
 a set `U` containing the vertices of `xs`, `ys`, `zs`. -/
 theorem ret_complementaryTrieM {M : V → V → Bool} {U : Set V}
     (hM : ∀ u ∈ U, ∀ v ∈ U, M u v = decide (G.Adj u v)) {xs ys zs : List V}
@@ -778,7 +778,7 @@ theorem ret_complementaryTrieM {M : V → V → Bool} {U : Set V}
     simp only [CTrie.nodeList, List.mem_filter] at hy
     exact hM x (hxs x hx) y (hys y hy.1)
 
-/-- **Proposition 10, running time** (excluding the sorting of line `tr:sort` and
+/-- **Proposition 4.1, running time** (excluding the sorting of line `tr:sort` and
 the preparation of the adjacency matrix, done by the caller): Algorithm 1 performs at most
 `17 ((|X| + |Y|) (|Z| + 1) + e(X, Y) + 1)` steps, where `e(X, Y)` is the number of adjacent pairs
 `(x, y) ∈ xs × ys` (counted with multiplicity in the lists). -/
@@ -821,10 +821,10 @@ theorem time_complementaryTrieM {M : V → V → Bool} {U : Set V}
   rw [← ht0]
   nlinarith
 
-/-- **Proposition 10, running time, in terms of two parameters `K` and `m`**: if the three lists
+/-- **Proposition 4.1, running time, in terms of two parameters `K` and `m`**: if the three lists
 have `(|X| + |Y| + |Z|)² ≤ K (m + 1)` and `e(X, Y) ≤ m`, then Algorithm 1 (excluding line
 `tr:sort` and the adjacency matrix) performs at most `17 (2K + 1)(m + 1)` steps. Here `m` is any number with these
-properties; the algorithm of Theorem 11 uses `time_complementaryTrieM` directly, with `m` the
+properties; the algorithm of Theorem 4.1 uses `time_complementaryTrieM` directly, with `m` the
 number of edges of the input graph (`time_cand4CoreM_le`). -/
 theorem time_complementaryTrieM_linear {M : V → V → Bool} {U : Set V}
     (hM : ∀ u ∈ U, ∀ v ∈ U, M u v = decide (G.Adj u v)) {xs ys zs : List V}

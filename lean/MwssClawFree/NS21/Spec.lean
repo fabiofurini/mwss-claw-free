@@ -2,7 +2,7 @@ import MwssClawFree.NS21.Kinds
 import MwssClawFree.Cost.Strips
 
 /-!
-# The output of the decomposition of [NS21], and Proposition 14 (iii) and the composition, proved
+# The output of the decomposition of [NS21], and Proposition 5.1 (iii) and the composition, proved
 
 This file states the **output specification** of the decomposition algorithm of [NS21]
 (`IsUngluingWith`, `IsUngluing`, `NS21AlgSpec`) in terms of the literal definitions of
@@ -160,7 +160,7 @@ theorem IsUngluingWith.cls_used [Nonempty V] (c : Fin o.kc) :
   obtain ⟨i, hxi⟩ := o.C.verts_cover x
   exact ⟨i, _, hu.mem_ext_of_mem h (hu.cl_mem c) hx hxi rfl, rfl⟩
 
-/-- **Every boundary variant of every strip is an induced subgraph of `G`** (Proposition 14 (iii)):
+/-- **Every boundary variant of every strip is an induced subgraph of `G`** (Proposition 5.1 (iii)):
 an edge of `G` inside a strip and missing from the strip joins two spikes of a common
 S-articulation clique, which are then two disjoint extremities of the strip in the same class
 (case (ii)), and every boundary variant of case (ii) omits one of them. -/
@@ -193,7 +193,7 @@ variable {G : SimpleGraph V} [DecidableRel G.Adj] {S : Finset V} {o : NS21Output
   {cl : Fin o.kc → Finset V}
 
 /-- **Every strip is of the first kind (all its boundary variants have stability number at most
-three) or of the second kind (`{claw, net}`-free)** (Proposition 14 (iii)), from Fouquet's lemma,
+three) or of the second kind (`{claw, net}`-free)** (Proposition 5.1 (iii)), from Fouquet's lemma,
 the weak form of [NS21, Lemma 4.12] and [NS21, Lemma 4.7]: a strip containing an irregular node
 has `α(G[V(C)]) ≤ 3`, and its boundary variants are induced subgraphs of `G[V(C)]`; a strip whose
 nodes are all regular is `{claw, net}`-free. -/
@@ -416,7 +416,7 @@ end Exists
 
 /-! ## The specification of the algorithm, and `NS21Spec` -/
 
-/-- **Output specification of the decomposition algorithm of [NS21]** (Proposition 14 of the
+/-- **Output specification of the decomposition algorithm of [NS21]** (Proposition 5.1 of the
 paper). On a connected claw-free graph `G` with `α(G) ≥ 4` given by adjacency lists, the algorithm
 
 * computes a canonical stable set `S` of `G` ([NS21, Theorem 5.1], `O(|E|)`), the S-cover and the
@@ -454,7 +454,7 @@ def NS21AlgSpec (ns21 : GraphAlg NS21Result) (c : ℕ) : Prop :=
       (ns21 G I).time ≤ c * (Fintype.card W ^ 2 + 1)
 
 /-- **`NS21Spec` from the output specification and the statements of the literature** (weak forms):
-the hypothesis `NS21Spec` of `MwssClawFree.Cost.Strips` (Proposition 14) follows from
+the hypothesis `NS21Spec` of `MwssClawFree.Cost.Strips` (Proposition 5.1) follows from
 
 * the output specification `NS21AlgSpec` of the algorithm of [NS21] (with its time bound);
 * the weak forms `NS21Lemma47weak` and `NS21Lemma412weak` of [NS21, Lemmas 4.7 and 4.12] and

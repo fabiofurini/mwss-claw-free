@@ -67,7 +67,7 @@ window.MWSS = window.MWSS || {};
     return {best, pairs, scanned: L.length * (L.length - 1) / 2};
   };
 
-  // ---- Lemma 3: an optimal pair from a heaviest vertex h. Case (i) {h, h'} with h' heaviest in V \ N[h];
+  // ---- Lemma 3.1: an optimal pair from a heaviest vertex h. Case (i) {h, h'} with h' heaviest in V \ N[h];
   // case (ii) a heaviest pair of N(h). The heavier of the two is optimal (ties: case (i)).
   A.lemma3 = (G, w) => {
     const all = [...Array(G.n).keys()];
@@ -85,7 +85,7 @@ window.MWSS = window.MWSS || {};
     return {h, hp, outside, Nh, caseI, caseII, pairsII: ii.pairs, T};
   };
 
-  // ---- Definition 4: the partition induced by T = {s, t}
+  // ---- Definition 3.1: the partition induced by T = {s, t}
   A.partition = (G, s, t) => {
     const Fs = [], Ft = [], W = [], SF = [];
     for (let v = 0; v < G.n; v++) {

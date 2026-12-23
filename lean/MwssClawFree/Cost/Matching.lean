@@ -9,7 +9,7 @@ Paper objects covered (Section 5.3, `sec:proof-real`):
 * the graphs `Γ` on which the weighted matching algorithm is run, given by a vertex list and an
   edge list (`EdgeListGraph`), with `n_Γ` vertices and `m_Γ` edges, simple (`EdgeListGraph.Simple`);
 * **the algorithm of Galil, Micali and Gabow [GMG86]** as an abstract stage-based process
-  (`GMGTrace`), and its four properties (P1)–(P4) of Section 5.3 as the explicit literature
+  (`GMGTrace`), and its four properties (P1)–(P4) (the names of Section 5.3 until 23 December 2026) as the explicit literature
   hypothesis `GMG86Spec`;
 * **the count of Section 5.3**: the number of augmentations equals the cardinality of the returned
   matching (`GMGTrace.numAug_eq_card_result`), hence, if every maximum-weight matching of `Γ` has at
@@ -22,7 +22,7 @@ Paper objects covered (Section 5.3, `sec:proof-real`):
   R. E. Tarjan, *Data Structures and Network Algorithms*, SIAM, 1983, Section 9.2), and repeats
   the analysis of [GMG86, Section 6] with the cardinality of the returned matching in place of the
   number of vertices; here it is proved from (P1)–(P4), without [Tar83];
-* **the removal of parallel edges** of the proof of Theorem 17 (`thm:global-real`): for each pair of
+* **the removal of parallel edges** of the proof of Theorem 5.1 (`thm:global-real`): for each pair of
   end vertices, one edge of maximum weight is kept, in `O(n + m)` time (`removeParallelM`,
   `removeParallelM_keepsHeaviest`, `removeParallelM_time_le`); the maximum-weight matchings of the
   simple graph obtained are maximum-weight matchings of the original multigraph
@@ -123,7 +123,7 @@ end EdgeListGraph
 
 /-! ## The algorithm of Galil, Micali and Gabow as a stage-based process -/
 
-/-- A run of the weighted matching algorithm of [GMG86], recorded stage by stage (Section 5.3: a
+/-- A run of the weighted matching algorithm of [GMG86], recorded stage by stage (Section 5.3 until 23 December 2026: a
 *stage* is the part of the computation that follows the previous augmentation, or the start of the
 algorithm, and ends with the next augmentation or with the termination of the algorithm). -/
 structure GMGTrace (E : Type*) where
@@ -177,7 +177,7 @@ theorem card_getLastD_of_chain : ∀ (a : Finset E) (l : List (Finset E)),
     rw [List.getLastD_cons, card_getLastD_of_chain b l h.2, h.1, List.length_cons]
     omega
 
-/-- **The number of augmentations equals the cardinality of the returned matching** (Section 5.3:
+/-- **The number of augmentations equals the cardinality of the returned matching** (Section 5.3 until 23 December 2026:
 "by (P1) and (P2), the matching held by the algorithm after `j` augmentations has exactly `j`
 edges"). -/
 theorem numAug_eq_card_result (h : t.AugmentsByOne) : t.numAug = t.result.card := by
@@ -193,7 +193,7 @@ variable [AddCommGroup R] [LinearOrder R] [IsOrderedAddMonoid R]
 /-- **Literature hypothesis: properties (P1)–(P4) of the algorithm of Galil, Micali and Gabow**
 ([GMG86]: Z. Galil, S. Micali and H. Gabow, *An `O(EV log V)` algorithm for finding a maximal
 weighted matching in general graphs*, SIAM J. Comput. 15 (1986) 120–130, as read off in Section 5.3
-of the paper, `sec:proof-real`). `alg Γ w` is the algorithm run on the graph `Γ` with edge weights `w`,
+of the paper until 23 December 2026, `sec:proof-real`). `alg Γ w` is the algorithm run on the graph `Γ` with edge weights `w`,
 written in the cost model, and `c` is the constant of (P4). For every simple graph `Γ`, there is a
 run of the algorithm, recorded stage by stage, such that the value and the running time of
 `alg Γ w` are the result and the time of the run, and:
@@ -210,7 +210,7 @@ run of the algorithm, recorded stage by stage, such that the value and the runni
   changes only at augmentations" (the rematching inside a blossom, which [GMG86, Section 4.3, p. 126]
   defers: "finding the alternating path within a blossom can be deferred to the time we expand it",
   belongs to the augmentation that requires it) is **read off**
-  [GMG86] in Section 5.3 of the paper; it is not a verbatim statement of [GMG86].
+  [GMG86] in Section 5.3 of the paper until 23 December 2026; it is not a verbatim statement of [GMG86].
 * (P3) the returned matching has maximum weight. [GMG86, Section 4.1, p. 124]: "The resulting
   matching therefore has maximal weight".
 * (P4) the initialization costs at most `c (n_Γ + m_Γ + 1)` and every stage costs at most
@@ -218,12 +218,12 @@ run of the algorithm, recorded stage by stage, such that the value and the runni
   Between two augmentations we consider each edge at most twice and have O(E) operations on
   (generalized) p.q.'s.", each operation on a generalized priority queue taking `O(log V)` time
   ([GMG86, abstract and Section 2]); and on the same page: "the total number of blossoms that we
-  traverse in one stage is O(V)". As stated in the paper's (P4), the augmentation that ends a
+  traverse in one stage is O(V)". As stated in the paper's (P4) until 23 December 2026, the augmentation that ends a
   stage, including the rematching inside the blossoms of the augmenting path, takes `O(n_Γ)` time,
   and the last stage performs the same search as the others; this is why the per-stage bound is
   written `c (n_Γ + m_Γ log n_Γ + 1)`, with the term `n_Γ` (the additive `1` is the usual reading
   of an `O(·)` bound by a function that can vanish). The per-stage form of (P4) is **read off**
-  [GMG86] in Section 5.3 of the paper; it is not a verbatim statement of [GMG86]. The term `n_Γ`
+  [GMG86] in Section 5.3 of the paper until 23 December 2026; it is not a verbatim statement of [GMG86]. The term `n_Γ`
   also makes the hypothesis literal on graphs with isolated vertices (Phase III deletes the
   isolated vertices of `H⁺` before the call, so that `n_Γ ≤ 2 m_Γ` there, but the hypothesis is
   stated for every simple graph).
@@ -298,7 +298,7 @@ namespace Multigraph
 
 variable (H : Multigraph X E)
 
-/-- The specification of the removal of parallel edges (proof of Theorem 17): `es'` is a sublist
+/-- The specification of the removal of parallel edges (proof of Theorem 5.1): `es'` is a sublist
 of `es` without repetitions and without two edges with the same ends, and for every edge of `es`
 it contains an edge with the same ends and at least the same weight. -/
 structure KeepsHeaviest (c : E → R) (es es' : List E) : Prop where
@@ -313,7 +313,7 @@ theorem src_mem_ends (e : E) : H.src e ∈ H.ends e := by simp [ends]
 variable {H}
 
 /-- **The maximum-weight matchings of `H̄` are maximum-weight matchings of `H⁺`** (proof of
-Theorem 17): "a matching uses at most one edge between two vertices". If `es'` keeps a heaviest
+Theorem 5.1): "a matching uses at most one edge between two vertices". If `es'` keeps a heaviest
 edge of `es` for each pair of ends, every maximum-weight matching of the edges `es'` is a
 maximum-weight matching of the edges `es`. -/
 theorem KeepsHeaviest.isMaxWeightMatchingOn {c : E → R} {es es' : List E}
@@ -429,7 +429,7 @@ def emitStep (st : (X → Option E) × List E) (e : E) : TimeM ((X → Option E)
     let best ← Arr.write st.1 b none
     step (best, e' :: st.2)
 
-/-- **Removal of parallel edges** (proof of Theorem 17): bucket the edges by their smaller end;
+/-- **Removal of parallel edges** (proof of Theorem 5.1): bucket the edges by their smaller end;
 then, for each vertex `a`, scan the bucket of `a` twice, the first time to record in the array
 `best` the heaviest edge for each larger end, the second time to emit the recorded edges and reset
 the array. The vertex list `xs` lists every vertex once. -/
@@ -859,7 +859,7 @@ theorem removeParallelM_time_le {xs : List X} (hxs : xs.Nodup) (hall : ∀ x, x 
 
 end Multigraph
 
-/-! ## The disjoint union of a family of graphs (proof of Corollary 18) -/
+/-! ## The disjoint union of a family of graphs (proof of Corollary 5.2) -/
 
 section Sigma
 
@@ -883,7 +883,7 @@ theorem Multigraph.fst_of_mem_ends_sigma (H : (i : ι) → Multigraph (X i) (E i
   simp only [Multigraph.ends, Multigraph.sigma, mem_insert, mem_singleton] at hx
   rcases hx with rfl | rfl <;> rfl
 
-/-- **The disjoint union of graphs given by edge lists** (proof of Corollary 18): the graphs
+/-- **The disjoint union of graphs given by edge lists** (proof of Corollary 5.2): the graphs
 `Γ i` for the indices of the list `idx`, with tagged vertices and edges. -/
 def EdgeListGraph.sigma (Γ : (i : ι) → EdgeListGraph (X i) (E i)) (idx : List ι) :
     EdgeListGraph (Σ i, X i) (Σ i, E i) :=
@@ -962,7 +962,7 @@ theorem simple_sigma (hidx : idx.Nodup) (hΓ : ∀ i ∈ idx, (Γ i).Simple) :
 variable {R : Type} [AddCommGroup R] [LinearOrder R] [IsOrderedAddMonoid R]
 
 /-- **A maximum-weight matching of a disjoint union restricts to a maximum-weight matching of each
-graph** (proof of Corollary 18: "a maximum-weight matching of their disjoint union restricts to a
+graph** (proof of Corollary 5.2: "a maximum-weight matching of their disjoint union restricts to a
 maximum-weight matching of each of them"). -/
 theorem isMaxWeightMatchingOn_restr {c : (Σ i, E i) → R} {M : Finset (Σ i, E i)}
     (hM : (EdgeListGraph.sigma Γ idx).H.IsMaxWeightMatchingOn c

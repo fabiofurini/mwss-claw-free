@@ -2,7 +2,7 @@ import MwssClawFree.Cost.PairAndCandidates
 import MwssClawFree.Cost.Trie
 
 /-!
-# Running time of Algorithm 2 (`MaxStableTriple`) and of Theorem 11
+# Running time of Algorithm 2 (`MaxStableTriple`) and of Theorem 4.1
 
 This file covers the running-time claims of the following parts of the paper, for the verified
 functions of `MwssClawFree.MaxStableTriple`, in the cost model of `MwssClawFree.Cost.Model`:
@@ -14,14 +14,14 @@ functions of `MwssClawFree.MaxStableTriple`, in the cost model of `MwssClawFree.
   (Algorithm 1 in `TimeM`, `complementaryTrieM`), the sets of the returned triples and the heavier
   one. `ret_cand4TrieM`: its value is exactly `cand4Trie G w I.vs s t`; `time_cand4TrieM_le`: on a
   claw-free graph it performs at most `800 (n + m + 1)` steps, for any `s, t`.
-  The edge term of Proposition 10 is bounded by `e(W_T(s,t), F_T(t)) ≤ m`
+  The edge term of Proposition 4.1 is bounded by `e(W_T(s,t), F_T(t)) ≤ m`
   (`length_flatMap_filter_adj_le` converts the list count of `time_complementaryTrieM` into the
   number of adjacent pairs, since the lists are duplicate-free, and `c4_edges_W_Ft_le` bounds it),
-  and `(|W| + |F_T(t)|)(|Z_j| + 1) ≤ |U| (|U| + 1) ≤ 16m + n` by Lemma 1 (`c4_union_length_sq_le`).
-* **Algorithm 2** and **Theorem 11** (thm:maxtriple): `maxStableTripleM` (Lemma 3, the four
+  and `(|W| + |F_T(t)|)(|Z_j| + 1) ≤ |U| (|U| + 1) ≤ 16m + n` by Lemma 2.1 (`c4_union_length_sq_le`).
+* **Algorithm 2** and **Theorem 4.1** (thm:maxtriple): `maxStableTripleM` (Lemma 3.1, the four
   candidates and Step 3). `ret_maxStableTripleM`: its value is exactly `maxStableTriple G w I.vs`;
   `time_maxStableTripleM_le`: at most `1050 (n + m + 1)` steps on a claw-free graph;
-  `thm11_maxStableTripleM`: correctness (via `thm11_maxStableTriple`) and running time together.
+  `thm4_1_maxStableTripleM`: correctness (via `thm4_1_maxStableTriple`) and running time together.
 
 ## Modelling choices
 
@@ -39,9 +39,9 @@ functions of `MwssClawFree.MaxStableTriple`, in the cost model of `MwssClawFree.
   building the set of a returned triple is charged `3` steps.
 * Each candidate procedure (`cand1M`, `cand2M`, `cand3M`, `cand4TrieM`) recomputes the mark arrays
   of `N(s)`, `N(t)` it needs (`O(n)` each), instead of sharing them as in the proof of
-  Theorem 11; this only changes the constant.
+  Theorem 4.1; this only changes the constant.
 * All the bounds of the candidates hold for any vertices `s, t`; claw-freeness is used only
-  through Lemma 1 (locality) and Lemma 3.
+  through Lemma 2.1 (locality) and Lemma 3.
 -/
 
 namespace MwssClawFree
@@ -119,7 +119,7 @@ instance (w : V → R) : LeftCommutative (wtStep w) :=
 /-- The weight `w(C) = ∑_{v ∈ C} w(v)` of a set `C`, by one scan of its elements (the set is
 stored as the list of its elements, the underlying `Multiset` of the `Finset`): one read of the
 weight array and one addition per element, `2 |C|` steps. For the candidates of Algorithm 2 and
-of Theorem 13, `|C| ≤ 3`, so this is at most `3` reads and `3` additions. -/
+of Theorem 4.2, `|C| ≤ 3`, so this is at most `3` reads and `3` additions. -/
 def wtM (w : V → R) (C : Finset V) : TimeM R := C.val.foldr (wtStep w) (pure 0)
 
 theorem wtM_multiset (w : V → R) (s : Multiset V) :
@@ -372,10 +372,10 @@ theorem time_cand4CoreM_le (I : AdjList G) (w : V → R) {W Fs Ft Z₁ Z₂ : Li
 
 /-- **Candidate `C_4`**, running time: on a claw-free graph, `cand4TrieM` (which returns exactly
 `cand4Trie G w I.vs s t`, `ret_cand4TrieM`) performs at most `800 (n + m + 1)` steps, for any
-`s, t`. This is the `O(n + m)` bound of the proof of Theorem 11 for lines `mt:c4`–`mt:endstep2`:
+`s, t`. This is the `O(n + m)` bound of the proof of Theorem 4.1 for lines `mt:c4`–`mt:endstep2`:
 the preparation (`O(n + m)`, `time_c4PrepM_le`), the local adjacency matrix on
-`W_T(s,t) ∪ F_T(s) ∪ F_T(t)` (constant-time adjacency tests, Section 2.1, built in linear time by Lemma 1), and the two calls of Algorithm 1, each
-`O((|X| + |Y|)(|Z| + 1) + e(X, Y)) = O(n + m)` by Proposition 10 with Lemma 1 and
+`W_T(s,t) ∪ F_T(s) ∪ F_T(t)` (constant-time adjacency tests, Section 2.1, built in linear time by Lemma 2.1), and the two calls of Algorithm 1, each
+`O((|X| + |Y|)(|Z| + 1) + e(X, Y)) = O(n + m)` by Proposition 4.1 with Lemma 2.1 and
 `e(W_T(s,t), F_T(t)) ≤ m`. -/
 theorem time_cand4TrieM_le (hG : ClawFree G) (I : AdjList G) (w : V → R) (s t : V) :
     (cand4TrieM I w s t).time ≤ 800 * (Fintype.card V + G.edgeFinset.card + 1) := by
@@ -404,7 +404,7 @@ theorem time_cand4TrieM_le (hG : ClawFree G) (I : AdjList G) (w : V → R) (s t 
 
 end C4
 
-/-! ## Algorithm 2 and Theorem 11 -/
+/-! ## Algorithm 2 and Theorem 4.1 -/
 
 section Alg2
 
@@ -412,7 +412,7 @@ variable {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} [DecidableRe
 variable {R : Type} [AddCommGroup R] [LinearOrder R]
 
 /-- **Algorithm 2** (alg:maxtriple), `MaxStableTriple(G)`, in the cost model. Step 1: an optimal
-pair by Lemma 3 (`optPairM`, line `mt:pair`), or the report `none` (line `mt:nopair`). Step 2:
+pair by Lemma 3.1 (`optPairM`, line `mt:pair`), or the report `none` (line `mt:nopair`). Step 2:
 the four candidates (`cand1M`, `cand2M`, `cand3M`, `cand4TrieM`, lines `mt:partition`–
 `mt:endstep2`; each recomputes the mark arrays of `N(s)`, `N(t)` it needs, which only changes the
 constant). Step 3: a heaviest defined candidate (`bestOfM`, the weight of each candidate, a set
@@ -429,8 +429,8 @@ def maxStableTripleM (I : AdjList G) (w : V → R) : TimeM (Option (Finset V)) :
     let c₄ ← cand4TrieM I w s t
     bestOfM (wtM w) [c₁, c₂, c₃, c₄]
 
-/-- **Theorem 11**, value: `maxStableTripleM` computes exactly the verified function
-`maxStableTriple` (Algorithm 2, whose correctness is `thm11_maxStableTriple`). -/
+/-- **Theorem 4.1**, value: `maxStableTripleM` computes exactly the verified function
+`maxStableTriple` (Algorithm 2, whose correctness is `thm4_1_maxStableTriple`). -/
 theorem ret_maxStableTripleM (I : AdjList G) (w : V → R) :
     (maxStableTripleM I w).ret = maxStableTriple G w I.vs := by
   unfold maxStableTripleM maxStableTriple
@@ -441,12 +441,12 @@ theorem ret_maxStableTripleM (I : AdjList G) (w : V → R) :
     rw [ret_cand1M, ret_cand2M, ret_cand3M, ret_cand4TrieM]
     exact ret_bestOfM (wtM w) (wt w) (ret_wtM w) _
 
-/-- **Theorem 11** (thm:maxtriple), running time: on a claw-free graph with `n` vertices and `m`
+/-- **Theorem 4.1** (thm:maxtriple), running time: on a claw-free graph with `n` vertices and `m`
 edges given by adjacency lists, Algorithm 2 in the cost model performs at most
 `1050 (n + m + 1)` unit-cost steps. -/
 theorem time_maxStableTripleM_le (hG : ClawFree G) (I : AdjList G) (w : V → R) :
     (maxStableTripleM I w).time ≤ 1050 * (Fintype.card V + G.edgeFinset.card + 1) := by
-  have t0 := lemma3_time_optPairM hG I w
+  have t0 := lemma3_1_time_optPairM hG I w
   unfold maxStableTripleM
   rw [time_bind]
   rcases (optPairM I w).ret with _ | ⟨s, t⟩
@@ -469,17 +469,17 @@ theorem time_maxStableTripleM_le (hG : ClawFree G) (I : AdjList G) (w : V → R)
     simp only [List.length_cons, List.length_nil] at t5
     omega
 
-/-- **Theorem 11** (thm:maxtriple), correctness and running time together: for a claw-free graph
+/-- **Theorem 4.1** (thm:maxtriple), correctness and running time together: for a claw-free graph
 `G` with `n` vertices, `m` edges and arbitrary weights (in a linearly ordered abelian group, e.g.
 the reals), given by adjacency lists, Algorithm 2 in the cost model returns a maximum-weight
 stable triple, or `none` exactly when `G` has no stable triple, and performs at most
 `1050 (n + m + 1)` steps, i.e. runs in `O(n + m)` time. -/
-theorem thm11_maxStableTripleM [IsOrderedAddMonoid R] (hG : ClawFree G) (I : AdjList G)
+theorem thm4_1_maxStableTripleM [IsOrderedAddMonoid R] (hG : ClawFree G) (I : AdjList G)
     (w : V → R) :
     MaxSpec (fun S : Finset V => S.card = 3 ∧ IsStable G S) (wt w) (maxStableTripleM I w).ret ∧
       (maxStableTripleM I w).time ≤ 1050 * (Fintype.card V + G.edgeFinset.card + 1) := by
   rw [ret_maxStableTripleM]
-  exact ⟨thm11_maxStableTriple hG w I.mem_vs, time_maxStableTripleM_le hG I w⟩
+  exact ⟨thm4_1_maxStableTriple hG w I.mem_vs, time_maxStableTripleM_le hG I w⟩
 
 end Alg2
 

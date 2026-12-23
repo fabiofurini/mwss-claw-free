@@ -15,22 +15,22 @@ Paper objects covered (Section 5.1, `sec:fos`):
   chooses the algorithm for a strip"). The combinator `byComponents` runs a solver on every
   component and takes the union; its correctness (`byComponents_isMWSS`) and its cost
   (`time_byComponents_le`) are proved, together with the sums over the components used in the
-  proofs of Lemma 15 and Theorem 17: `∑_D n_D = n` (`sum_card_D`), `∑_D m_D ≤ m` (`sum_edges_le`),
+  proofs of Lemma 5.1 and Theorem 5.1: `∑_D n_D = n` (`sum_card_D`), `∑_D m_D ≤ m` (`sum_edges_le`),
   `∑_D α(D) ≤ α(G)` (`sum_alpha_le`), and the number of components is at most `n`;
 * the choice of the algorithm for a component (`chooseSolve`, Section 5.1): the routine of
-  Theorem 13 decides, and the algorithm of [NS16] is called when it returns a stable set of
+  Theorem 4.2 decides, and the algorithm of [NS16] is called when it returns a stable set of
   cardinality four (`chooseSolve_isMWSS`, `time_chooseSolve_le`);
 * **nets** and `{claw, net}`-free graphs (`NetFree`, `ClawNetFree`), hereditary for induced
   subgraphs (`ClawNetFree.indG`, `ClawFree.indG`).
 
-## Literature hypotheses and the parameter of Theorem 13
+## Literature hypotheses and the parameter of Theorem 4.2
 
 * `ComponentsSpec` (linear-time computation of the connected components, [HT73]);
-* `NS17Spec` (Proposition 12, [NS17, Theorem 2.1]);
+* `NS17Spec` (Proposition 4.2, [NS17, Theorem 2.1]);
 * `NS16Spec` ([NS16]);
-* `Thm13Cost`: **not a literature hypothesis**. It is the running time of the algorithm of
-  Theorem 13, a result of the paper, proved in `MwssClawFree.Cost.AlphaThree` and packaged in
-  `MwssClawFree.Cost.Main` (`thm13Proved`). It is taken here as an explicit parameter so that the final
+* `Thm4_2Cost`: **not a literature hypothesis**. It is the running time of the algorithm of
+  Theorem 4.2, a result of the paper, proved in `MwssClawFree.Cost.AlphaThree` and packaged in
+  `MwssClawFree.Cost.Main` (`thm4_2Proved`). It is taken here as an explicit parameter so that the final
   theorems can be instantiated with it.
 
 Every algorithm takes as input a graph given by adjacency lists (`AdjList`) on a finite vertex type
@@ -405,7 +405,7 @@ theorem time_byComponents_le (L : List (Component G))
 
 end Components
 
-/-! ## The literature routines used on a component, and the parameter of Theorem 13 -/
+/-! ## The literature routines used on a component, and the parameter of Theorem 4.2 -/
 
 section Routines
 
@@ -436,7 +436,7 @@ def ComponentsSpec (comps : CompAlg) (c : ℕ) : Prop :=
     (I : AdjList G), IsComponentList G (comps G I).ret ∧
       (comps G I).time ≤ c * (Fintype.card W + G.edgeFinset.card + 1)
 
-/-- **Literature hypothesis: Proposition 12** ([NS17, Theorem 2.1]): for a claw-free graph `G`, in
+/-- **Literature hypothesis: Proposition 4.2** ([NS17, Theorem 2.1]): for a claw-free graph `G`, in
 `O(n + m)` time one can construct a stable set of `G` of cardinality `min{α(G), 4}`
 (`IsCardinalityCertificate`). The paper writes `O(n + m)` for the `O(|E|)` of [NS17] to cover
 isolated vertices (Section 4.5). -/
@@ -451,7 +451,7 @@ def NS17Spec (ns17 : GraphAlg Finset) (c : ℕ) : Prop :=
 `{claw, net}`-free graph with `α(G) ≥ 4` and arbitrary real weights, a maximum-weight stable set is
 computed in `O(n √m)` time. The bound is written `c (n ⌊√m⌋ + n + m + 1)`, which is the same up to
 the constant on these graphs (connected with `n ≥ 4`, so `1 ≤ m`, `n ≤ n √m` and `m ≤ n √m`); the
-terms `n + m + 1` also cover reading the input, as in Lemma 15 ("a component with `n'` vertices and
+terms `n + m + 1` also cover reading the input, as in Lemma 5.1 ("a component with `n'` vertices and
 `m'` edges is solved in `O(n' + m' + n' √m')` time"). -/
 def NS16Spec (ns16 : MWSSAlg R) (c : ℕ) : Prop :=
   ∀ {W : Type} [Fintype W] [DecidableEq W] (G : SimpleGraph W) [DecidableRel G.Adj]
@@ -460,14 +460,14 @@ def NS16Spec (ns16 : MWSSAlg R) (c : ℕ) : Prop :=
       (ns16 G I w).time ≤ c * (Fintype.card W * Nat.sqrt G.edgeFinset.card + Fintype.card W +
         G.edgeFinset.card + 1)
 
-/-- **The running time of Theorem 13** (a result of the paper, proved and packaged in
-`MwssClawFree.Cost.Main` (`thm13Proved`); not a hypothesis of the final theorems). `alg G I cert w` is the algorithm `mwssAlphaLeThree` of Theorem 13 written
+/-- **The running time of Theorem 4.2** (a result of the paper, proved and packaged in
+`MwssClawFree.Cost.Main` (`thm4_2Proved`); not a hypothesis of the final theorems). `alg G I cert w` is the algorithm `mwssAlphaLeThree` of Theorem 4.2 written
 in the cost model: on a claw-free graph given by adjacency lists `I`, with the certificate `cert` of
-Proposition 12, it returns the value of `mwssAlphaLeThree G cert w I.vs` and takes at most
-`C (n + m + 1)` steps. This structure is the interface through which the running time of Theorem 13 enters the
+Proposition 4.2, it returns the value of `mwssAlphaLeThree G cert w I.vs` and takes at most
+`C (n + m + 1)` steps. This structure is the interface through which the running time of Theorem 4.2 enters the
 theorems of Section 5. -/
-structure Thm13Cost (R : Type) [AddCommGroup R] [LinearOrder R] [IsOrderedAddMonoid R] where
-  /-- The algorithm of Theorem 13 in the cost model. -/
+structure Thm4_2Cost (R : Type) [AddCommGroup R] [LinearOrder R] [IsOrderedAddMonoid R] where
+  /-- The algorithm of Theorem 4.2 in the cost model. -/
   alg : ∀ {W : Type} [Fintype W] [DecidableEq W] (G : SimpleGraph W) [DecidableRel G.Adj],
     AdjList G → Finset W → (W → R) → TimeM (AlphaThreeResult W)
   /-- The constant of the linear bound. -/
@@ -484,18 +484,18 @@ structure Thm13Cost (R : Type) [AddCommGroup R] [LinearOrder R] [IsOrderedAddMon
 variable {W : Type} [Fintype W] [DecidableEq W] (G : SimpleGraph W) [DecidableRel G.Adj]
 
 /-- **The choice of the algorithm for a component** (Section 5.1, "how Phase II chooses the
-algorithm for a strip"): run the cardinality test of Proposition 12 and the algorithm of
-Theorem 13; if it certifies `α ≤ 3`, its maximum-weight stable set is returned; if it returns a
+algorithm for a strip"): run the cardinality test of Proposition 4.2 and the algorithm of
+Theorem 4.2; if it certifies `α ≤ 3`, its maximum-weight stable set is returned; if it returns a
 stable set of cardinality four, the algorithm of [NS16] is called. -/
-def chooseSolve (ns17 : GraphAlg Finset) (thm13 : Thm13Cost R) (ns16 : MWSSAlg R)
+def chooseSolve (ns17 : GraphAlg Finset) (thm4_2 : Thm4_2Cost R) (ns16 : MWSSAlg R)
     (I : AdjList G) (w : W → R) : TimeM (Finset W) := do
   let cert ← ns17 G I
-  let r ← thm13.alg G I cert w
+  let r ← thm4_2.alg G I cert w
   match r with
   | .mwss S => pure S
   | .stableFour _ => ns16 G I w
 
-variable {G} {ns17 : GraphAlg Finset} {thm13 : Thm13Cost R} {ns16 : MWSSAlg R} {c17 c16 : ℕ}
+variable {G} {ns17 : GraphAlg Finset} {thm4_2 : Thm4_2Cost R} {ns16 : MWSSAlg R} {c17 c16 : ℕ}
 
 /-- **Correctness of the choice of the algorithm** (Section 5.1): on a connected claw-free graph
 that is `{claw, net}`-free whenever its stability number is at least four, `chooseSolve` returns a
@@ -503,31 +503,31 @@ maximum-weight stable set. -/
 theorem chooseSolve_isMWSS (h17 : NS17Spec ns17 c17) (h16 : NS16Spec ns16 c16)
     (I : AdjList G) (w : W → R) (hcf : ClawFree G) (hconn : G.Connected)
     (hcnf : 4 ≤ alpha G → ClawNetFree G) :
-    IsMWSS G w (chooseSolve G ns17 thm13 ns16 I w).ret := by
+    IsMWSS G w (chooseSolve G ns17 thm4_2 ns16 I w).ret := by
   obtain ⟨hcert, -⟩ := h17 G I hcf
-  have hret := thm13.ret_eq G I _ w hcf hcert
+  have hret := thm4_2.ret_eq G I _ w hcf hcert
   unfold chooseSolve
   simp only [ret_bind]
   revert hret
-  generalize (thm13.alg G I (ns17 G I).ret w).ret = r
+  generalize (thm4_2.alg G I (ns17 G I).ret w).ret = r
   intro hret
   cases r with
   | mwss S =>
-    exact (thm13_mwssAlphaLeThree_eq_mwss hcf hcert I.mem_vs hret.symm).2
+    exact (thm4_2_mwssAlphaLeThree_eq_mwss hcf hcert I.mem_vs hret.symm).2
   | stableFour S =>
-    have h4 := (thm13_eq_stableFour hcert hret.symm).2.2
+    have h4 := (thm4_2_eq_stableFour hcert hret.symm).2.2
     exact (h16 G I w (hcnf h4) hconn h4).1
 
-/-- **Cost of the choice of the algorithm**: `O(n + m + n √m)` (proof of Lemma 15). -/
+/-- **Cost of the choice of the algorithm**: `O(n + m + n √m)` (proof of Lemma 5.1). -/
 theorem time_chooseSolve_le (h17 : NS17Spec ns17 c17) (h16 : NS16Spec ns16 c16)
     (I : AdjList G) (w : W → R) (hcf : ClawFree G) (hconn : G.Connected)
     (hcnf : 4 ≤ alpha G → ClawNetFree G) :
-    (chooseSolve G ns17 thm13 ns16 I w).time ≤
-      (c17 + thm13.C + c16) * (Fintype.card W * Nat.sqrt G.edgeFinset.card + Fintype.card W +
+    (chooseSolve G ns17 thm4_2 ns16 I w).time ≤
+      (c17 + thm4_2.C + c16) * (Fintype.card W * Nat.sqrt G.edgeFinset.card + Fintype.card W +
         G.edgeFinset.card + 1) := by
   obtain ⟨hcert, h17t⟩ := h17 G I hcf
-  have hret := thm13.ret_eq G I _ w hcf hcert
-  have h13t := thm13.time_le G I _ w hcf hcert
+  have hret := thm4_2.ret_eq G I _ w hcf hcert
+  have h13t := thm4_2.time_le G I _ w hcf hcert
   beta_reduce at h17t h13t hret hcert
   have h16all : 4 ≤ alpha G → (ns16 G I w).time ≤ c16 * (Fintype.card W *
       Nat.sqrt G.edgeFinset.card + Fintype.card W + G.edgeFinset.card + 1) :=
@@ -535,14 +535,14 @@ theorem time_chooseSolve_le (h17 : NS17Spec ns17 c17) (h16 : NS16Spec ns16 c16)
   have hB : Fintype.card W + G.edgeFinset.card + 1 ≤ Fintype.card W * Nat.sqrt G.edgeFinset.card +
       Fintype.card W + G.edgeFinset.card + 1 := by omega
   have e1 := h17t.trans (Nat.mul_le_mul_left c17 hB)
-  have e2 := h13t.trans (Nat.mul_le_mul_left thm13.C hB)
+  have e2 := h13t.trans (Nat.mul_le_mul_left thm4_2.C hB)
   generalize Fintype.card W * Nat.sqrt G.edgeFinset.card + Fintype.card W +
     G.edgeFinset.card + 1 = B' at e1 e2 h16all ⊢
   unfold chooseSolve
   simp only [time_bind]
   beta_reduce
   revert hret
-  generalize (thm13.alg G I (ns17 G I).ret w) = r at e2
+  generalize (thm4_2.alg G I (ns17 G I).ret w) = r at e2
   intro hret
   cases hrr : r.ret with
   | mwss S =>
@@ -550,7 +550,7 @@ theorem time_chooseSolve_le (h17 : NS17Spec ns17 c17) (h16 : NS16Spec ns16 c16)
     omega
   | stableFour S =>
     rw [hrr] at hret
-    have h4 := (thm13_eq_stableFour hcert hret.symm).2.2
+    have h4 := (thm4_2_eq_stableFour hcert hret.symm).2.2
     have h16t := h16all h4
     dsimp only
     beta_reduce

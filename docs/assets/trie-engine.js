@@ -228,11 +228,11 @@ window.TrieEngine = (() => {
           qtxt = head + `Since \\(\\chi_{${T(x)}}(${i})=\\mathtt{0}\\) and the \\(\\mathtt{0}\\)-child \\(\\nu=${bits(nu)}\\) exists, the walk queries \\(\\nu\\) (line 12). It scans the list ${listTex(list)} of \\(\\nu\\) (line 13)` +
             (skipped.length ? `, skips ${skipped.map(y => `\\(${T(y)}\\)`).join(', ')}, adjacent to \\(${T(x)}\\)` + (rec !== null ? ',' : '') : '') +
             (rec !== null ? ` and stops at \\(\\hat y=${T(rec)}\\), the first vertex non-adjacent to \\(${T(x)}\\). It records \\(${triTex(x, rec, zi)}\\), of weight \\(${fmt(w[x])}+${fmt(w[rec])}+${fmt(w[zi])}=${fmt(q.weight)}\\) (line 15). ` + upd +
-              `By Lemma 9, the vertices of this list that are non-adjacent to \\(${T(x)}\\) are exactly the vertices of \\(Y_{${i}}(${T(x)})\\), those \\(y\\) for which \\((${T(x)},y)\\) is extendable with \\(k(${T(x)},y)=${i}\\); since the list is sorted by non-increasing weight, \\(${T(rec)}\\) is a heaviest of them.`
+              `By Lemma 4.2, the vertices of this list that are non-adjacent to \\(${T(x)}\\) are exactly the vertices of \\(Y_{${i}}(${T(x)})\\), those \\(y\\) for which \\((${T(x)},y)\\) is extendable with \\(k(${T(x)},y)=${i}\\); since the list is sorted by non-increasing weight, \\(${T(rec)}\\) is a heaviest of them.`
               : `, and reaches the end of the list without finding a vertex non-adjacent to \\(${T(x)}\\), so nothing is recorded (line 14): \\(Y_{${i}}(${T(x)})=\\emptyset\\).`);
           const mp = childOf(beta, '1');
           if (mp === null) qtxt += ` The query comes before the move, and here this matters: the main-path child \\(${bits(beta + '1')}\\) is absent, so a walk that moved first would stop before querying \\(\\nu\\).`;
-          push('tr:query', `Walk of ${inst.ids[x]}, i=${i}: query node ${nu}`, 'Algorithm 1, lines 12–15 · Lemma 9', qtxt,
+          push('tr:query', `Walk of ${inst.ids[x]}, i=${i}: query node ${nu}`, 'Algorithm 1, lines 12–15 · Lemma 4.2', qtxt,
             snap({kind: 'query', i, node: nu, list: list.slice(), skipped: skipped.slice(), rec}), [LINE['tr:pos'], LINE['tr:scan'], LINE['tr:reached'], LINE['tr:record']]);
         } else {
           if (b === '0') { W.absent.push({i, node: beta + '0'}); rows.push({x, i, node: beta + '0', list: null, skipped: [], rec: null, z: zi, weight: null, absent: true}); }
@@ -269,16 +269,16 @@ window.TrieEngine = (() => {
     let best = null;
     R.forEach(r => { if (best === null || r.weight > best.weight) best = r; });
     const eXY = X.reduce((s, x) => s + Y.filter(y => has(x, y)).length, 0);
-    push(best ? 'tr:best' : 'tr:none', best ? 'Return the heaviest recorded triple' : 'No triple exists', best ? 'Algorithm 1, lines 25–28 · Proposition 10' : 'Algorithm 1, lines 25–26 · Proposition 10',
+    push(best ? 'tr:best' : 'tr:none', best ? 'Return the heaviest recorded triple' : 'No triple exists', best ? 'Algorithm 1, lines 25–28 · Proposition 4.1' : 'Algorithm 1, lines 25–26 · Proposition 4.1',
       (best ? `The procedure returns \\(R=${triTex(best.x, best.y, best.z)}\\), of weight \\(${fmt(best.weight)}\\), which is an \\((X,Y,Z)\\)-triple of maximum weight by Proposition 10. `
         : `No triple was recorded, so the procedure reports that no \\((X,Y,Z)\\)-triple exists, which is correct by Proposition 10. `) +
-      `The walks made ${skips} skip${skips === 1 ? '' : 's'}, against \\(e(X,Y)=${eXY}\\): as in the proof of Proposition 10, every edge between \\(X\\) and \\(Y\\) causes at most one skip, since the subtrees queried by a walk are pairwise disjoint.`,
+      `The walks made ${skips} skip${skips === 1 ? '' : 's'}, against \\(e(X,Y)=${eXY}\\): as in the proof of Proposition 4.1, every edge between \\(X\\) and \\(Y\\) causes at most one skip, since the subtrees queried by a walk are pairwise disjoint.`,
       {phase: 'end', trie: trieFinal, R: R.map(r => ({...r})), best}, [LINE['tr:out'], LINE['tr:endwalks']]);
 
     return {ell, Zs, Ys, pos, chi, nodes, order, entries, trie: trieFinal, R, best, walks, rows, skips, eXY, steps};
   }
 
-  // ------------------------------------------------------------------ the pairs of X x Y (Section 4.1, Lemma 8)
+  // ------------------------------------------------------------------ the pairs of X x Y (Section 4.1, Lemma 4.1)
   // For each pair: adjacent, first agreement i (or null), its bit, k(x,y) by definition (or null), weight of the triple.
   function pairs(inst, res) {
     const {X, Y, has, w} = inst, {chi, Zs, ell} = res, out = [];
@@ -327,11 +327,11 @@ window.TrieEngine = (() => {
       return L.length === want.length && L.every((y, k) => y === want[k]) && L.every((y, k) => k === 0 || w[L[k - 1]] >= w[y]);
     });
     add('trie', nodesOk && listsOk && res.entries === Y.length * (res.ell + 1), `${res.order.length} nodes, ${res.entries} list entries = |Y|(ℓ+1)`);
-    // Lemma 8 on every non-adjacent pair
+    // Lemma 4.1 on every non-adjacent pair
     const P = pairs(inst, res);
     const l8 = P.every(p => p.adjacent || (p.extendable === (p.first !== null && p.bit === '0') && (!p.extendable || p.k === p.first)));
-    add('Lemma 8', l8, 'on all the non-adjacent pairs of X × Y');
-    // Lemma 9 for every x and every position i
+    add('Lemma 4.1', l8, 'on all the non-adjacent pairs of X × Y');
+    // Lemma 4.2 for every x and every position i
     let l9 = true;
     res.walks.forEach(W => {
       for (let i = 1; i <= res.ell; i++) {
@@ -344,7 +344,7 @@ window.TrieEngine = (() => {
         }
       }
     });
-    add('Lemma 9', l9, 'every recorded vertex is in Y_i(x), and a heaviest vertex of every non-empty Y_i(x) is recorded');
+    add('Lemma 4.2', l9, 'every recorded vertex is in Y_i(x), and a heaviest vertex of every non-empty Y_i(x) is recorded');
     // validity of R, skips
     add('recorded triples', res.R.every(r => !has(r.x, r.y) && !has(r.x, r.z) && !has(r.y, r.z)), `${res.R.length} recorded, all stable`);
     add('skips', res.skips <= res.eXY, `${res.skips} skips ≤ e(X,Y) = ${res.eXY}`);

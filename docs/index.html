@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Claw-free MWSS — linear time for bounded stability number</title>
-<meta name="description" content="Companion website of the paper “A linear-time algorithm for the maximum-weight stable set problem in claw-free graphs with bounded stability number” by F. Ciccarelli, F. Furini and P. Nobili: results, interactive examples checked in the browser, Lean formalization.">
+<title>Claw-free MWSS — O(n²) time for bounded stability number</title>
+<meta name="description" content="Companion website of the paper “An O(n²) algorithm for the maximum-weight stable set problem in claw-free graphs with bounded stability number” by F. Ciccarelli, F. Furini and P. Nobili: results, interactive examples checked in the browser, Lean formalization.">
 <meta name="theme-color" content="#faf8f4">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/katex/katex.min.css">
@@ -29,12 +29,12 @@
 <section class="wrap hero">
   <div>
     <p class="eyebrow"><span class="tiny-dot"></span>Graphs · Stable sets · Algorithms</p>
-    <h1>Weighted stable sets in claw-free graphs: <em>linear time</em> for bounded stability number.</h1>
+    <h1>Weighted stable sets in claw-free graphs: <em>\(\OO(n^2)\) time</em> for bounded stability number.</h1>
     <p class="hero-authors"><a href="https://github.com/FabioCiccarelli" rel="noopener">Fabio Ciccarelli</a>, <a href="https://fabiofurini.github.io/" rel="noopener">Fabio Furini</a>, <a href="https://www.unitus.it/en/personale/docente/paolo-nobili/" rel="noopener">Paolo Nobili</a></p>
     <p class="hero-lead">A set of vertices is stable if no two of them are adjacent; a graph is claw-free if no vertex has three pairwise non-adjacent neighbours. The paper gives faster algorithms for the maximum-weight stable set (MWSS) problem on these graphs, with arbitrary real vertex weights.</p>
     <div class="callout">
       <p class="label">The main result</p>
-      <p>On every class of claw-free graphs whose stability number \(\alpha(G)\) is bounded by a constant, the MWSS problem is solved in \(\OO(n+m)\) time, linear in the size of the input.</p>
+      <p>On every class of claw-free graphs whose stability number \(\alpha(G)\) is bounded by a constant, the MWSS problem is solved in \(\OO(n^2)\) time, which is linear in the size of the input, since such graphs have \(\Theta(n^2)\) edges.</p>
     </div>
     <div class="hero-actions">
       <a class="button primary" data-link="paper" data-empty="Paper: in preparation">Read the paper <span>→</span></a>
@@ -57,7 +57,7 @@
       <div class="card-top"><strong>Example 1</strong><span class="st live">interactive</span></div>
       <svg class="thumb" id="thumb1" aria-hidden="true"></svg>
       <p><b>Four candidate triples.</b> An 11-vertex claw-free graph: optimal pair, partition, the four candidates, selection of the optimal triple.</p>
-      <div class="card-bottom"><span>SI Sections S1.1–S1.2 · Lemma 3, Proposition 7</span><span>→</span></div>
+      <div class="card-bottom"><span>SI Sections S1.1–S1.2 · Lemma 3.1, Proposition 3.1</span><span>→</span></div>
     </a>
     <a class="ex-card" href="trie.html">
       <div class="card-top"><strong>Example 2</strong><span class="st live">interactive</span></div>
@@ -69,7 +69,7 @@
       <div class="card-top"><strong>Example 3</strong><span class="st live">interactive</span></div>
       <svg class="thumb" viewBox="0 0 200 150" aria-hidden="true"><g fill="none" stroke="#b9b5a6" stroke-width="1.4" stroke-dasharray="4 3"><rect x="14" y="40" width="46" height="60" rx="6"/><rect x="74" y="40" width="52" height="60" rx="6"/><rect x="140" y="40" width="46" height="60" rx="6"/></g><g stroke="#b9b5a6" stroke-width="2"><path d="M30 60 44 80M44 80 30 90M92 58 108 82M108 58 92 82M156 70 170 70"/></g><path d="M44 80 92 58M108 82 156 70" stroke="#992d43" stroke-width="3.4" stroke-linecap="round"/><g fill="#fffefa" stroke="#222923" stroke-width="1.6"><circle cx="30" cy="60" r="6"/><circle cx="44" cy="80" r="6"/><circle cx="30" cy="90" r="6"/><circle cx="92" cy="58" r="6"/><circle cx="108" cy="82" r="6"/><circle cx="108" cy="58" r="6"/><circle cx="92" cy="82" r="6"/><circle cx="156" cy="70" r="6"/><circle cx="170" cy="70" r="6"/></g></svg>
       <p><b>General claw-free graphs.</b> Strips, gadgets and the recombination matching on a 14-vertex graph, and the cardinality of recombination matchings: at most \(\alpha(G)\) edges.</p>
-      <div class="card-bottom"><span>SI Section S2 · Corollary 16</span><span>→</span></div>
+      <div class="card-bottom"><span>SI Section S2 · Corollary 5.1</span><span>→</span></div>
     </a>
   </div>
 </section>
@@ -84,13 +84,13 @@
       <div class="contrib contrib-short">
         <span class="tag">FIRST CONTRIBUTION · PHASE II</span>
         <h3>Stable triples in linear time</h3>
-        <p>In every claw-free graph, a maximum-weight stable triple is found in \(\OO(n+m)\) time (Theorem 11). Hence the MWSS problem is solved in linear time when \(\alpha(G)\le3\) (Theorem 13), and the logarithm leaves the optimization of the strips of the first kind.</p>
+        <p>In every claw-free graph, a maximum-weight stable triple is found in \(\OO(n+m)\) time (Theorem 4.1). Hence the MWSS problem is solved in linear time when \(\alpha(G)\le3\) (Theorem 4.2), and the logarithm leaves the optimization of the strips of the first kind.</p>
         <a class="more" href="results.html#contributions">Details <span>→</span></a>
       </div>
       <div class="contrib contrib-short">
         <span class="tag">SECOND CONTRIBUTION · PHASE III</span>
         <h3>Recombination governed by \(\alpha(G)\)</h3>
-        <p>Once the gadget vertices of weight zero are discarded, every recombination matching, in particular an optimal one, has at most \(\alpha(G)\) edges (Corollary 16), so the recombination takes \(\OO(n\,\alpha(G)\log n)\) time: linear overall for bounded \(\alpha(G)\), still \(\OO(n^2\log n)\) when \(\alpha(G)=\Theta(n)\).</p>
+        <p>Once the gadget vertices of weight zero are discarded, every recombination matching, in particular an optimal one, has at most \(\alpha(G)\) edges (Corollary 5.1), so the recombination takes \(\OO(n\,\alpha(G)\log n)\) time: \(\OO(n^2)\) overall for bounded \(\alpha(G)\), still \(\OO(n^2\log n)\) when \(\alpha(G)=\Theta(n)\).</p>
         <a class="more" href="results.html#contributions">Details <span>→</span></a>
       </div>
     </div>
@@ -101,15 +101,14 @@
         <tr class="group"><td colspan="3">The two phases that are improved</td></tr>
         <tr><td>Phase II, each strip of the first kind</td><td>\(\OO(m_i\log n_i)\)</td><td class="new">\(\OO(n_i+m_i)\)</td></tr>
         <tr><td>Phase III, real weights</td><td>\(\OO(n^2\log n)\)</td><td class="new">\(\OO(n\,\alpha\log n)\)</td></tr>
-        <tr><td>Phase III, integer weights</td><td>\(\OO(n^2\log n)\)</td><td class="new">\(\OO(n^{3/2}\log(n\wmax))\)</td></tr>
+        <tr><td>Phase III, integer weights</td><td>\(\OO(n^2\log n)\)</td><td class="new">\(\OO(n^{3/2}\log(n\wmax))\) [DPS18]</td></tr>
         <tr class="group"><td colspan="3">The MWSS problem in claw-free graphs</td></tr>
         <tr><td>\(\alpha\le3\), real weights</td><td>\(\OO(m\log n)\)</td><td class="new">\(\OO(n+m)\)</td></tr>
-        <tr class="hl"><td>Bounded \(\alpha\), real weights</td><td>\(\OO(n^2\log n)\)</td><td class="new">\(\OO(n+m)\)</td></tr>
-        <tr class="hl"><td>In terms of \(\alpha\), real weights</td><td>\(\OO(\alpha\,(n+m)\log n)\)</td><td class="new">\(\OO(\alpha\log\alpha\,(n+m))\)</td></tr>
+        <tr class="hl"><td>\(\alpha=\OO(n/\log n)\), real weights</td><td>\(\OO(n^2\log n)\)</td><td class="new">\(\OO(n^2)\)</td></tr>
         <tr><td>General, real weights</td><td>\(\OO(n^2\log n)\)</td><td class="new">\(\OO(n^2+n\,\alpha\log n)\)</td></tr>
         <tr><td>General, integer weights \(\le n^{\OO(1)}\)</td><td>\(\OO(n^2\log n)\)</td><td class="new">\(\OO(n^2)\)</td></tr>
       </tbody>
-      <caption>Table 2 of the paper. Here \(\alpha=\alpha(G)\), the \(i\)-th strip has \(n_i\) vertices and \(m_i\) edges, and integer weights have magnitude at most \(\wmax\). Previous bounds: Nobili and Sassano (2021), and Nobili and Sassano (2017) for \(\alpha\le3\). <a class="inline-link" href="results.html#implications">Notes and implications →</a></caption>
+      <caption>Table 2 of the paper. Here \(\alpha=\alpha(G)\), the \(i\)-th strip has \(n_i\) vertices and \(m_i\) edges, and integer weights have magnitude at most \(\wmax\). Previous bounds: Nobili and Sassano (2021), and Nobili and Sassano (2017) for \(\alpha\le3\); DPS18: Duan, Pettie and Su (2018). <a class="inline-link" href="results.html#implications">Notes and implications →</a></caption>
     </table>
   </div>
   </div>
@@ -118,7 +117,7 @@
 <section class="wrap section section-tight" id="lean">
   <div class="section-head">
     <div><p class="eyebrow">03 / Lean formalization</p><h2>Correctness and running times, <em>checked</em> by a proof assistant.</h2></div>
-    <p>Every numbered result of the paper, except Proposition 12, which is a result of the literature, is proved in Lean: the correctness of the algorithms and their running times. The results of earlier papers enter as explicit hypotheses, with exact citations (<a class="inline-link" href="formalization.html">details</a>).</p>
+    <p>Every numbered result of the paper, except Proposition 4.2, which is a result of the literature, is proved in Lean: the correctness of the algorithms and their running times. The results of earlier papers enter as explicit hypotheses, with exact citations (<a class="inline-link" href="formalization.html">details</a>).</p>
   </div>
   <div class="lean-stats">
     <div><b>Lean 4</b><span>with Mathlib</span></div>
@@ -135,14 +134,14 @@
       <div>
         <p class="eyebrow">04 / Paper</p>
         <h2>Paper, supplementary information and citation</h2>
-        <p class="intro">F. Ciccarelli, F. Furini and P. Nobili. <em>A linear-time algorithm for the maximum-weight stable set problem in claw-free graphs with bounded stability number.</em> Manuscript, 2026.</p>
+        <p class="intro">F. Ciccarelli, F. Furini and P. Nobili. <em>An O(n²) algorithm for the maximum-weight stable set problem in claw-free graphs with bounded stability number.</em> Manuscript, 2026.</p>
         <ul class="resource-list">
           <li><span>Paper</span><span><a data-link="paper" data-empty="in preparation">Paper</a></span></li>
           <li><span>Supplementary Information</span><span><a data-link="si" data-empty="in preparation">Worked examples (PDF)</a></span></li>
           <li><span>Repository</span><span><a data-link="repository" data-empty="in preparation">Code, Lean formalization and this website</a></span></li>
         </ul>
         <details class="help"><summary>Abstract</summary><div class="abstract" style="font-size:17px">
-        <p>The maximum-weight stable set (MWSS) problem asks for a stable set of maximum total weight. A graph is claw-free if no vertex has a stable set of three vertices among its neighbours. The fastest known algorithm for the MWSS problem in claw-free graphs, due to Nobili and Sassano (2021), runs in \(\OO(n^2\log n)\) time, where \(n\) denotes the number of vertices. It decomposes the graph into subgraphs called strips, and its logarithmic factor has two independent sources: the optimization of the strips with stability number at most three and the weighted matching computation that recombines the strips. We address both sources by exploiting two structural properties of claw-free graphs. Our first contribution is an \(\OO(n+m)\)-time algorithm for finding a maximum-weight stable triple in a claw-free graph with arbitrary real vertex weights, where \(m\) denotes the number of edges. This yields a linear-time algorithm for the MWSS problem when the stability number is at most three, which improves the \(\OO(m\log n)\) bound of Nobili and Sassano (2017), and removes the logarithmic factor from the strip optimization phase. Our second contribution establishes a bound on the cardinality of every recombination matching, once the edges of weight zero are discarded, in terms of the stability number \(\alpha(G)\). Combining these two contributions, we obtain an algorithm for arbitrary real vertex weights with running time \(\OO(n^2+n\,\alpha(G)\log n)\). In terms of the size of the input, the same algorithm runs in \(\OO\bigl(\alpha(G)\log\alpha(G)\,(n+m)\bigr)\) time: it is linear on every class of claw-free graphs with bounded stability number, with a quasi-linear dependence on the stability number itself. Furthermore, for polynomially bounded integer weights, our first contribution, combined with a scaling algorithm for weighted matching, yields an \(\OO(n^2)\)-time algorithm for general claw-free graphs.</p>
+        <p>The maximum-weight stable set (MWSS) problem asks for a stable set of maximum total weight. A graph is claw-free if no vertex has a stable set of three vertices among its neighbours. The fastest known algorithm for the MWSS problem in claw-free graphs, due to Nobili and Sassano (2021), runs in \(\OO(n^2\log n)\) time, where \(n\) denotes the number of vertices. It decomposes the graph into subgraphs called strips, and its logarithmic factor has two independent sources: the optimization of the strips with stability number at most three and the weighted matching computation that recombines the strips. We address both sources by exploiting two structural properties of claw-free graphs. Our first contribution is an \(\OO(n+m)\)-time algorithm for finding a maximum-weight stable triple in a claw-free graph with arbitrary real vertex weights, where \(m\) denotes the number of edges. This yields a linear-time algorithm for the MWSS problem when the stability number is at most three, which improves the \(\OO(m\log n)\) bound of Nobili and Sassano (2017), and removes the logarithmic factor from the strip optimization phase. Our second contribution establishes a bound on the cardinality of every recombination matching, once the edges of weight zero are discarded, in terms of the stability number \(\alpha(G)\). Combining these two contributions, we obtain an algorithm for arbitrary real vertex weights with running time \(\OO(n^2+n\,\alpha(G)\log n)\). This is \(\OO(n^2)\) whenever \(\alpha(G)=\OO(n/\log n)\), and in particular on every class of claw-free graphs with bounded stability number. Furthermore, for polynomially bounded integer weights, our first contribution, combined with a scaling algorithm for weighted matching, yields an \(\OO(n^2)\)-time algorithm for general claw-free graphs.</p>
       </div></details>
         <details class="help"><summary>How to cite</summary><div>
           <pre class="cite" id="bibtex" data-bibtex></pre>
@@ -167,7 +166,7 @@
 </main>
 <footer class="site-footer">
   <div class="wrap footer-inner">
-    <p>Companion website of the paper “A linear-time algorithm for the maximum-weight stable set problem in claw-free graphs with bounded stability number”, by <a class="author" href="https://github.com/FabioCiccarelli" target="_blank" rel="noopener">F. Ciccarelli</a>, <a class="author" href="https://fabiofurini.github.io/" target="_blank" rel="noopener">F. Furini</a> and <a class="author" href="https://www.unitus.it/en/personale/docente/paolo-nobili/" target="_blank" rel="noopener">P. Nobili</a>. Paper: <a data-link="paper" data-empty="in preparation">paper</a> · Supplementary Information: <a data-link="si" data-empty="in preparation">PDF</a> · Repository: <a data-link="repository" data-empty="in preparation">code and Lean sources</a>.</p>
+    <p>Companion website of the paper “An O(n²) algorithm for the maximum-weight stable set problem in claw-free graphs with bounded stability number”, by <a class="author" href="https://github.com/FabioCiccarelli" target="_blank" rel="noopener">F. Ciccarelli</a>, <a class="author" href="https://fabiofurini.github.io/" target="_blank" rel="noopener">F. Furini</a> and <a class="author" href="https://www.unitus.it/en/personale/docente/paolo-nobili/" target="_blank" rel="noopener">P. Nobili</a>. Paper: <a data-link="paper" data-empty="in preparation">paper</a> · Supplementary Information: <a data-link="si" data-empty="in preparation">PDF</a> · Repository: <a data-link="repository" data-empty="in preparation">code and Lean sources</a>.</p>
     <p>A static site: formulas typeset with KaTeX, served from this site; the interactive checks run in your browser and nothing is uploaded. <a href="results.html">Results</a> · <a href="formalization.html">Lean formalization</a> · <a href="index.html#examples">Examples</a></p>
   </div>
 </footer>

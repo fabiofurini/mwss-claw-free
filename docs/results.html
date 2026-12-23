@@ -48,14 +48,14 @@
       <div class="contrib">
         <span class="tag">FIRST CONTRIBUTION · PHASE II</span>
         <h3>Maximum-weight stable triples in linear time, in every claw-free graph</h3>
-        <p>The problem <em>Max Stable Triple</em> asks for a stable set with three vertices of maximum weight. In a claw-free graph it is solved in \(\OO(n+m)\) time, for arbitrary real weights and any stability number (Theorem 11). An optimal pair is computed first; then one of four candidate triples is optimal, and only one of them needs a search. With the cardinality test of Nobili and Sassano (2017), this solves the MWSS problem in \(\OO(n+m)\) time when \(\alpha(G)\le3\) (Theorem 13).</p>
+        <p>The problem <em>Max Stable Triple</em> asks for a stable set with three vertices of maximum weight. In a claw-free graph it is solved in \(\OO(n+m)\) time, for arbitrary real weights and any stability number (Theorem 4.1). An optimal pair is computed first; then one of four candidate triples is optimal, and only one of them needs a search. With the cardinality test of Nobili and Sassano (2017), this solves the MWSS problem in \(\OO(n+m)\) time when \(\alpha(G)\le3\) (Theorem 4.2).</p>
         <p>The search rests on a property of claw-free graphs: the adjacency strings of two non-adjacent vertices to a clique sorted by weight differ at every position before their heaviest common non-neighbour. A binary trie, the complementary trie, finds that position for all the pairs in linear total time.</p>
       </div>
       <div class="contrib">
         <span class="tag">SECOND CONTRIBUTION · PHASE III</span>
         <h3>Every matching of \(H^+\) has at most \(\alpha(G)\) edges</h3>
-        <p>Once the gadget vertices of weight zero are discarded, every recombination matching, optimal or not, has at most \(\alpha(G)\) edges (Corollary 16). The weighted matching algorithm of Galil, Micali and Gabow performs one augmentation per edge of the matching it returns, so the recombination takes \(\OO(n\,\alpha(G)\log n)\) time.</p>
-        <p>The cost of recombining the strips is governed by the stability number of the graph, not by its size. This does not remove the logarithm in general: for arbitrary real weights the bound is \(\OO(n^2+n\,\alpha(G)\log n)\) (Theorem 17), still \(\OO(n^2\log n)\) when \(\alpha(G)=\Theta(n)\). With both contributions, the whole algorithm takes \(\OO(n^2)\) time plus one weighted matching on a graph with \(\OO(n)\) vertices and \(\OO(n)\) edges (Corollary 18).</p>
+        <p>Once the gadget vertices of weight zero are discarded, every recombination matching, optimal or not, has at most \(\alpha(G)\) edges (Corollary 5.1). The weighted matching algorithm of Galil, Micali and Gabow performs one augmentation per edge of the matching it returns, so the recombination takes \(\OO(n\,\alpha(G)\log n)\) time.</p>
+        <p>The cost of recombining the strips is governed by the stability number of the graph, not by its size. This does not remove the logarithm in general: for arbitrary real weights the bound is \(\OO(n^2+n\,\alpha(G)\log n)\) (Theorem 5.1), still \(\OO(n^2\log n)\) when \(\alpha(G)=\Theta(n)\). With both contributions, the whole algorithm takes \(\OO(n^2)\) time plus one weighted matching on a graph with \(\OO(n)\) vertices and \(\OO(n)\) edges (Corollary 5.2).</p>
       </div>
     </div>
 </section>
@@ -67,16 +67,16 @@
     <p>“Linear” always means linear in the input size \(n+m\).</p>
   </div>
   <div class="panel" style="margin-top:0">
-    <div class="sym">α log α</div>
+    <div class="sym">n²</div>
     <div>
       <h3>Why bounded α gives linear time.</h3>
-      <p>Every graph with small stability number is dense, claw-free or not: by the bound of Turán (Lemma 2), \(n^2\le\alpha(G)\,(n+2m)\) for every graph with \(n\ge1\) vertices. Hence the general bound \(\OO(n^2+n\,\alpha\log n)\) of Theorem 17 implies the bound \(\OO\bigl(\alpha\log\alpha\,(n+m)\bigr)\) (Corollary 19; the paper assumes \(n\ge2\), \(m\ge1\) and \(\alpha(G)\ge2\), which exclude only trivial cases): linear in the input size \(n+m\) when \(\alpha(G)\) is bounded by a constant, with a quasi-linear dependence on \(\alpha(G)\) itself. For general claw-free graphs the bound is \(\OO(n^2)\) whenever \(\alpha(G)=\OO(n/\log n)\), and it is not linear in the input size.</p>
+      <p>Every graph with small stability number is dense, claw-free or not: by the bound of Turán (Lemma 2.2), \(n^2\le\alpha(G)\,(n+2m)\) for every graph with \(n\ge1\) vertices. Hence, when \(\alpha(G)\) is bounded by a constant, the running time \(\OO(n^2)\) of Theorem 5.1 is \(\OO(n+m)\), linear in the input size (end of Section 5.3). For every \(\alpha(G)\), the same lemma also gives the weaker bound \(\OO\bigl(\alpha\log\alpha\,(n+m)\bigr)\), which the paper records as a remark at the end of Section 5.3 (the paper assumes \(n\ge2\), \(m\ge1\) and \(\alpha(G)\ge2\), which exclude only trivial cases). For general claw-free graphs the bound is \(\OO(n^2)\) whenever \(\alpha(G)=\OO(n/\log n)\), and it is not linear in the input size.</p>
       <p>When the stability number is at most three, the first contribution alone gives the linear bound. When it is bounded but larger than three, both contributions are needed within the decomposition framework that the paper follows; the paper does not claim that every algorithm needs them.</p>
     </div>
   </div>
   <div class="prose" style="margin-top:40px">
     <h3 style="margin-bottom:12px">Notes on Table 2</h3>
-    <p>Here \(\alpha=\alpha(G)\), the \(i\)-th strip has \(n_i\) vertices and \(m_i\) edges, and integer weights have magnitude at most \(\wmax\). The previous bound in terms of \(\alpha\) and of the size of the input is not stated by Nobili and Sassano (2021): it follows from their \(\OO(n^2\log n)\) bound and the bound of Turán (Lemma 2), \(n^2\le\alpha(G)(n+2m)\), valid for every graph. The bound of Phase III for integer weights is that of the scaling algorithm of Duan, Pettie and Su (2018).</p>
+    <p>Here \(\alpha=\alpha(G)\), the \(i\)-th strip has \(n_i\) vertices and \(m_i\) edges, and integer weights have magnitude at most \(\wmax\). The bound for general claw-free graphs with real weights improves the previous one whenever \(\alpha=o(n)\), and coincides with it for \(\alpha=\Theta(n)\). For bounded \(\alpha\), \(\OO(n^2)=\OO(n+m)\) by the bound of Turán (Lemma 2.2), \(n^2\le\alpha(G)(n+2m)\), valid for every graph. The bound of Phase III for integer weights is that of the scaling algorithm of Duan, Pettie and Su (2018).</p>
     <h3 style="margin:28px 0 12px">What the paper does not claim</h3>
 
     <p>For arbitrary real weights and \(\alpha(G)=\Theta(n)\), the bound is still \(\OO(n^2\log n)\), as before. The remaining logarithm is that of general weighted matching, and no worst-case improvement for weighted matching is claimed: any faster algorithm for weighted matching on sparse graphs would give a faster algorithm for this problem.</p>
@@ -99,7 +99,7 @@
 </main>
 <footer class="site-footer">
   <div class="wrap footer-inner">
-    <p>Companion website of the paper “A linear-time algorithm for the maximum-weight stable set problem in claw-free graphs with bounded stability number”, by F. Ciccarelli, F. Furini and P. Nobili. Paper: <a data-link="paper" data-empty="in preparation">paper</a> · Supplementary Information: <a data-link="si" data-empty="in preparation">PDF</a> · Repository: <a data-link="repository" data-empty="in preparation">code and Lean sources</a>.</p>
+    <p>Companion website of the paper “An O(n²) algorithm for the maximum-weight stable set problem in claw-free graphs with bounded stability number”, by F. Ciccarelli, F. Furini and P. Nobili. Paper: <a data-link="paper" data-empty="in preparation">paper</a> · Supplementary Information: <a data-link="si" data-empty="in preparation">PDF</a> · Repository: <a data-link="repository" data-empty="in preparation">code and Lean sources</a>.</p>
     <p>A static site: formulas typeset with KaTeX, served from this site; the interactive checks run in your browser and nothing is uploaded. <a href="results.html">Results</a> · <a href="formalization.html">Lean formalization</a> · <a href="index.html#examples">Examples</a></p>
   </div>
 </footer>

@@ -4,7 +4,7 @@ These tests check the JavaScript engines behind the three interactive examples o
 
 | File | Used by | What it computes |
 |---|---|---|
-| `docs/assets/mwss-algorithms.js` (`MWSS.alg`) | `stable-triple.html` | Lemma 3, the partition, the candidates C1–C4, `ComplementaryTrie`, `MaxStableTriple` |
+| `docs/assets/mwss-algorithms.js` (`MWSS.alg`) | `stable-triple.html` | Lemma 3.1, the partition, the candidates C1–C4, `ComplementaryTrie`, `MaxStableTriple` |
 | `docs/assets/data-example1.js` (`MWSS.EX1`) | `stable-triple.html`, `index.html` | the graph and weights of Example 1 |
 | `docs/assets/trie-engine.js` (`TrieEngine`) | `trie.html` | Algorithm 1 (`ComplementaryTrie`) with its trace |
 | `docs/assets/general-engine.js` (`GeneralEngine`) | `general.html` | strips, baselines δᵢ, replacement weights w*, G*, G⁺, H⁺, matchings, reconstruction |
@@ -19,7 +19,7 @@ SI is reproduced exactly. The expected values are transcribed from the SI (`supp
 manuscript), not from the engines; each check cites its table, figure or section.
 
 * Example 1 (SI S1.1–S1.2, Table S1, Figures S2–S3): the graph and weights of the page against Figure S2, the heaviest
-  vertex, both cases of Lemma 3, the optimal pair {s, t} (21), the partition W, F(s), F(t), SF, the vertex u, â = a₁,
+  vertex, both cases of Lemma 3.1, the optimal pair {s, t} (21), the partition W, F(s), F(t), SF, the vertex u, â = a₁,
   Z₁ = {b₁, b₂}, Z₂ = {b₃}, the candidates C1–C4 (23, 22, 21, 25) and the optimal triple {a₂, b₂, c₁} (25).
 * Example 1, candidate C4 (SI S1.4, Figure S9): strings, trie nodes and lists, the walk of a₂ (skip c₂, record c₁,
   stop), the recorded triples {a₂, c₁, b₂} (25) and {a₁, c₂, b₃} (12), with both implementations
@@ -28,11 +28,11 @@ manuscript), not from the engines; each check cites its table, figure or section
   strings, the 16 nodes and 24 list entries of the trie with all the lists, the twelve pairs of Table S2, the queries of
   Table S3 (with the absent 0-child), the ends of the walks, the four recorded triples, the result {x₁, y₁, z₃} (19), the
   2 skips against e(X, Y) = 3, and the heaviest triple containing z₁ (18).
-* Example 3 (SI S2, Figure S10, Table S4, Figures S11–S13): the composition (14 vertices, 18 edges), strips, classes,
+* Example 3 (SI S2, Figure S10, Table S4, Figures S11–S12, and Figure S13 until 23 December 2026): the composition (14 vertices, 18 edges), strips, classes,
   cases, every entry of Table S4 (optimal values, δᵢ, w*), the baselines summing to 27, the 7 vertices and 8 weighted
   edges of H⁺, the edges of G*, the maximum-weight matching {P₁y₁, P₂P₃} of H⁺ (30), the identity 27 + 30 = 57, the unique
   S⁺ = {g¹₁, g³₃}, the local sets and the reconstructed set {v₂, v₅, v₇, v₁₀, v₁₂} of weight α_w(G) = 57,
-  |S⁺| = 2 ≤ |S| = 5 ≤ α(G) = 7, the 3-edge matching of H⁺, and the perfect matching of weight 60 of Section S2.3.
+  |S⁺| = 2 ≤ |S| = 5 ≤ α(G) = 7, the 3-edge matching of H⁺, and the perfect matching of weight 60 of Section S2.3 (in the SI until 23 December 2026).
 
 The built-in self-checks of `TrieEngine.verify` and `GeneralEngine.run` must also pass.
 

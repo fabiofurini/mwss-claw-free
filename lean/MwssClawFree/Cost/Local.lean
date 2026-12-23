@@ -7,9 +7,9 @@ import MwssClawFree.StablePair
 
 This file covers the following objects of the paper (Section 2.2, `sec:local`):
 
-* **Lemma 1** (`lem:local`, [KKM00, Lemma 4]): in a claw-free graph with `m` edges every vertex
-  has degree at most `2√m` (`lemma1_degree_sq_le`, natural-number form `deg(v)² ≤ 4m`;
-  `lemma1_degree_le_two_sqrt`, real form). It is *proved* here from Lemma 2 (Turán,
+* **Lemma 2.1** (`lem:local`, [KKM00, Lemma 4]): in a claw-free graph with `m` edges every vertex
+  has degree at most `2√m` (`lemma2_1_degree_sq_le`, natural-number form `deg(v)² ≤ 4m`;
+  `lemma2_1_degree_le_two_sqrt`, real form). It is *proved* here from Lemma 2.2 (Turán,
   `exists_stable_sq_le`) applied to `G[N(v)]`, whose stable sets have at most two vertices by
   claw-freeness, so it is not an assumption. Consequences: every local set `L ⊆ N[v]` has
   `|L| ≤ 1 + deg(v)`, `(|L| - 1)² ≤ 4m` and `|L|² ≤ 8m + 2` (`local_card_le`,
@@ -50,9 +50,9 @@ namespace MwssClawFree
 
 open Finset TimeM
 
-/-! ## Lemma 1 (KKM00) and local sets -/
+/-! ## Lemma 2.1 (KKM00) and local sets -/
 
-section Lemma1
+section Lemma2_1
 
 variable {V : Type*} [Fintype V] [DecidableEq V] {G : SimpleGraph V} [DecidableRel G.Adj]
 
@@ -89,11 +89,11 @@ theorem sum_card_filter_nbhd_add_le (v : V) :
   rw [sum_insert hvN, G.sum_degrees_eq_twice_card_edges] at h3
   omega
 
-/-- **Lemma 1** (lem:local, [KKM00, Lemma 4]), natural-number form: in a claw-free graph with `m`
-edges, every vertex satisfies `deg(v)² ≤ 4m`, i.e. `deg(v) ≤ 2√m`. Proof: by Lemma 2 (Turán) for
+/-- **Lemma 2.1** (lem:local, [KKM00, Lemma 4]), natural-number form: in a claw-free graph with `m`
+edges, every vertex satisfies `deg(v)² ≤ 4m`, i.e. `deg(v) ≤ 2√m`. Proof: by Lemma 2.2 (Turán) for
 `G[N(v)]`, `deg(v)² ≤ |S| (deg(v) + D)` for a stable set `S ⊆ N(v)`, where `D` is twice the number
 of edges of `G[N(v)]`; claw-freeness gives `|S| ≤ 2` (Eq. (1)), and `D + 2 deg(v) ≤ 2m`. -/
-theorem lemma1_degree_sq_le (hG : ClawFree G) (v : V) :
+theorem lemma2_1_degree_sq_le (hG : ClawFree G) (v : V) :
     G.degree v ^ 2 ≤ 4 * G.edgeFinset.card := by
   obtain ⟨S, hSU, hS, h⟩ := exists_stable_sq_le G (nbhd G v)
   have hS2 : S.card ≤ 2 := by
@@ -108,11 +108,11 @@ theorem lemma1_degree_sq_le (hG : ClawFree G) (v : V) :
         Nat.mul_le_mul_right _ hS2
     _ ≤ 4 * G.edgeFinset.card := by omega
 
-/-- **Lemma 1** (lem:local, [KKM00, Lemma 4]), as stated in the paper: in a claw-free graph with
+/-- **Lemma 2.1** (lem:local, [KKM00, Lemma 4]), as stated in the paper: in a claw-free graph with
 `m` edges, every vertex has degree at most `2√m`. -/
-theorem lemma1_degree_le_two_sqrt (hG : ClawFree G) (v : V) :
+theorem lemma2_1_degree_le_two_sqrt (hG : ClawFree G) (v : V) :
     (G.degree v : ℝ) ≤ 2 * Real.sqrt G.edgeFinset.card := by
-  have h := lemma1_degree_sq_le hG v
+  have h := lemma2_1_degree_sq_le hG v
   have h' : ((G.degree v : ℝ)) ^ 2 ≤ 4 * (G.edgeFinset.card : ℝ) := by exact_mod_cast h
   have e : Real.sqrt (4 * (G.edgeFinset.card : ℝ)) = 2 * Real.sqrt G.edgeFinset.card := by
     rw [Real.sqrt_mul (by norm_num), show (4 : ℝ) = 2 ^ 2 by norm_num,
@@ -126,24 +126,24 @@ theorem local_card_le {v : V} {L : Finset V} (hL : L ⊆ cnbhd G v) : L.card ≤
   rw [degree_eq_card_nbhd]
   exact (card_le_card hL).trans (card_insert_le _ _)
 
-/-- **Lemma 1**, second statement, natural-number form of `|L| ≤ 1 + 2√m`: `(|L| - 1)² ≤ 4m` for a
+/-- **Lemma 2.1**, second statement, natural-number form of `|L| ≤ 1 + 2√m`: `(|L| - 1)² ≤ 4m` for a
 local set `L ⊆ N[v]` of a claw-free graph. -/
 theorem local_card_sub_one_sq_le (hG : ClawFree G) {v : V} {L : Finset V} (hL : L ⊆ cnbhd G v) :
     (L.card - 1) ^ 2 ≤ 4 * G.edgeFinset.card :=
-  (Nat.pow_le_pow_left (by have := local_card_le hL; omega) 2).trans (lemma1_degree_sq_le hG v)
+  (Nat.pow_le_pow_left (by have := local_card_le hL; omega) 2).trans (lemma2_1_degree_sq_le hG v)
 
-/-- **Lemma 1**, second statement, the real form `|L| ≤ 1 + 2√m`. -/
+/-- **Lemma 2.1**, second statement, the real form `|L| ≤ 1 + 2√m`. -/
 theorem local_card_le_one_add_two_sqrt (hG : ClawFree G) {v : V} {L : Finset V}
     (hL : L ⊆ cnbhd G v) : (L.card : ℝ) ≤ 1 + 2 * Real.sqrt G.edgeFinset.card := by
   have h1 : (L.card : ℝ) ≤ G.degree v + 1 := by exact_mod_cast local_card_le hL
-  have h2 := lemma1_degree_le_two_sqrt hG v
+  have h2 := lemma2_1_degree_le_two_sqrt hG v
   linarith
 
 /-- A local set `L ⊆ N[v]` of a claw-free graph satisfies `|L|² ≤ 8m + 2 = O(m + 1)`. -/
 theorem local_card_sq_le (hG : ClawFree G) {v : V} {L : Finset V} (hL : L ⊆ cnbhd G v) :
     L.card ^ 2 ≤ 8 * G.edgeFinset.card + 2 := by
   have h1 := local_card_le hL
-  have h2 := lemma1_degree_sq_le hG v
+  have h2 := lemma2_1_degree_sq_le hG v
   have h3 : L.card ^ 2 ≤ (G.degree v + 1) ^ 2 := Nat.pow_le_pow_left h1 2
   nlinarith
 
@@ -182,12 +182,12 @@ theorem length_le_degree_of_adj {v : V} {l : List V} (hl : l.Nodup) (h : ∀ x �
   exact card_le_card fun x hx => (mem_nbhd G).2 (h x (List.mem_toFinset.1 hx))
 
 /-- In a claw-free graph, a duplicate-free list of neighbours of `v` has length `k` with
-`k² ≤ 4m` (Lemma 1). -/
+`k² ≤ 4m` (Lemma 2.1). -/
 theorem length_sq_le_of_adj (hG : ClawFree G) {v : V} {l : List V} (hl : l.Nodup)
     (h : ∀ x ∈ l, G.Adj v x) : l.length ^ 2 ≤ 4 * G.edgeFinset.card :=
-  (Nat.pow_le_pow_left (length_le_degree_of_adj hl h) 2).trans (lemma1_degree_sq_le hG v)
+  (Nat.pow_le_pow_left (length_le_degree_of_adj hl h) 2).trans (lemma2_1_degree_sq_le hG v)
 
-end Lemma1
+end Lemma2_1
 
 /-! ## Generic scans in the cost model -/
 
@@ -414,7 +414,7 @@ def pairTestM (M : V → V → Bool) (p : V × V) : TimeM Bool := do
 agrees with `G` on the vertices of `l` (the local adjacency matrix): the pairs of
 `l` are listed (`pairsOfM`), the stable ones are kept (`tfilter` with one matrix read per pair),
 and the first heaviest one is selected (`targmax`). This is the scan of the pairs of a local set of
-the proof of Lemma 3 and of lines `mt:c2`–`mt:c3` of Algorithm 2. -/
+the proof of Lemma 3.1 and of lines `mt:c2`–`mt:c3` of Algorithm 2. -/
 def heaviestPairM (M : V → V → Bool) (w : V → R) (l : List V) : TimeM (Option (V × V)) := do
   let ps ← pairsOfM l
   let st ← tfilter (pairTestM M) ps
@@ -501,7 +501,7 @@ theorem time_unmarksM_le (A : V → Bool) (l : List V) : (unmarksM A l).time ≤
   have := time_foldlM_le (fun A u => Arr.write A u false) A l 1 (fun _ _ _ => le_of_eq rfl)
   simpa [unmarksM] using this
 
-/-- **Neighbourhood marks** (the proofs of Lemma 3 and Theorem 11): the Boolean
+/-- **Neighbourhood marks** (the proofs of Lemma 3.1 and Theorem 4.1): the Boolean
 array of `N(v)`, built by allocating an all-false array on the vertices (`n` steps) and scanning
 the adjacency list of `v` (one write per neighbour). Afterwards each test `u ∈ N(v)` is one read. -/
 def nbrMarksM (I : AdjList G) (v : V) : TimeM (V → Bool) := do
@@ -756,7 +756,7 @@ theorem length_le_card_of_nodup {U : List V} (hU : U.Nodup) : U.length ≤ Finty
 
 /-- **Cost of the local adjacency matrix**: for a duplicate-free list `U`, at most
 `3n + |U|² + 4m` steps; hence `O(n + m)` when `|U|² = O(m + 1)`, e.g. for a union of a constant
-number of local sets of a claw-free graph (Lemma 1). -/
+number of local sets of a claw-free graph (Lemma 2.1). -/
 theorem time_localMatrixM_le (I : AdjList G) {U : List V} (hU : U.Nodup) :
     (localMatrixM I U).time ≤ 3 * Fintype.card V + U.length ^ 2 + 4 * G.edgeFinset.card := by
   have h1 := time_localMatrixM I U

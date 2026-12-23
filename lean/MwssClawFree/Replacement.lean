@@ -8,14 +8,14 @@ Paper objects covered (Section 5.1, `sec:fos`):
 * the optimal value `α_w(G[U])` of an induced subgraph (`alphaW`), its monotonicity under induced
   subgraphs (`alphaW_mono`), `α_w` of the empty graph (`alphaW_empty`) and its nonnegativity;
 * the three replacement cases (i)–(iii) of FOS14, Section 2.1, whose explicit formulas the paper
-  does not reproduce (it cites them after Proposition 14, and restates them as Proposition 14 (ii),
-  proved from these formulas as `StripComposition.prop14_ii` in `MwssClawFree.Composition`): the
+  does not reproduce (it cites them after Proposition 5.1, and restates them as Proposition 5.1 (ii),
+  proved from these formulas as `StripComposition.prop5_1_ii` in `MwssClawFree.Composition`): the
   strip data (`Strip`, `StripKind`), the baseline `δ_i` (`Strip.delta`), the value of the local
   configuration represented by a replacement vertex (`Strip.localValue`) and the replacement weight
   `w*(g)` (`Strip.wstar`);
 * the nonnegativity of the baselines and of the replacement weights, `δ_i ≥ 0` and `w*(g) ≥ 0`
   (Section 5.1, paragraph after the description of `H`; `Strip.delta_nonneg`,
-  `Strip.wstar_nonneg`). The paper derives it from Proposition 14 (ii); here it is proved from the
+  `Strip.wstar_nonneg`). The paper derives it from Proposition 5.1 (ii); here it is proved from the
   formulas, for every strip;
 * the strip `G_3` of the running example of SI Section S2.1 (`app:strips`, Table `tab:rc-values`),
   checked by `decide`.
@@ -234,7 +234,7 @@ variable (s : Strip V) [DecidableRel s.graph.Adj] (w : V → R)
 def delta : R := s.kind.delta s.graph s.verts w
 
 /-- The optimal value of the local configuration represented by the replacement vertex `g`
-(Proposition 14 (ii)): `δ_i + w*(g)`, see `Strip.delta_add_wstar`. -/
+(Proposition 5.1 (ii)): `δ_i + w*(g)`, see `Strip.delta_add_wstar`. -/
 def localValue (g : Fin s.kind.gadgetCard) : R := s.kind.localValue s.graph s.verts w g
 
 /-- **Replacement weight** `w*(g)` of the replacement vertex `g` (Section 5.1; FOS14, Section 2.1,

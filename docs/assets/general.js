@@ -149,7 +149,7 @@
     });
   }
 
-  // ------------------------------------------------------------------ figure 4: the doubled graph (SI Figure S13)
+  // ------------------------------------------------------------------ figure 4: the doubled graph (SI Figure S13 until 23 December 2026)
   const dPos = (v, c) => { const [x, y] = H_POS[v]; return c === 0 ? [0.9 * x, 1.45 + 0.72 * y] : [0.9 * x, -1.45 - 0.72 * y]; };
   const svgD = document.getElementById('svg-d');
   const dEdges = [];
@@ -232,7 +232,7 @@
       const exts = E.STRIPS.map((s, i) => `\\(${stripTex(i)}\\): ${s.ext.map((A, j) => `\\(A_${j + 1}=${setT(A)}\\in ${hT(s.cls[j])}\\)`).join(', ')}`).join('; ');
       return `<p>The running example \\(G\\) has \\(n=${R.n}\\) vertices and \\(m=${R.m}\\) edges. ${R.claw === null ? 'It is claw-free <span class="live-tag">checked in your browser</span>.' : '<strong>It is not claw-free.</strong>'} The number next to each vertex is its weight; change it in the panel on the left and every weight-dependent step is recomputed.</p>
         <p>\\(G\\) is the <em>composition</em> of five strips \\(G_1,\\dots,G_5\\) (boxes). A strip is a graph with one or two extremities, which are non-empty cliques; the extremities are coloured by their class of the partition \\(\\mathcal P=\\{P_1,P_2,P_3\\}\\). ${exts}.</p>
-        <p class="how"><span class="pre-tag">Precomputed</span> This is the strip decomposition of the Supplementary Information, not computed in the browser. It is structural, so it does not depend on the weights. In the paper it is computed by the algorithm of Nobili and Sassano (Proposition 14), which is used as a black box; the strips of this example are chosen by hand and are not claimed to be its output.</p>`;
+        <p class="how"><span class="pre-tag">Precomputed</span> This is the strip decomposition of the Supplementary Information, not computed in the browser. It is structural, so it does not depend on the weights. In the paper it is computed by the algorithm of Nobili and Sassano (Proposition 5.1), which is used as a black box; the strips of this example are chosen by hand and are not claimed to be its output.</p>`;
     }},
     {title: 'Composition: extremities of a class form a clique', ref: 'Section 5.1 (FOS14, Definition 2.3)', show() {
       showBlocks(['g']);
@@ -246,7 +246,7 @@
         <p class="how"><span class="pre-tag">Structural</span> fixed by the decomposition; the weights play no role here.</p>`;
     }},
     ...E.STRIPS.map((s, si) => stripStep(si)),
-    {title: 'Baselines and replacement weights', ref: 'Section 5.1, Proposition 14(ii); SI Table S4', show() {
+    {title: 'Baselines and replacement weights', ref: 'Section 5.1, Proposition 5.1(ii); SI Table S4', show() {
       showBlocks(['g']);
       const base = R.strips.flatMap(g => g.base[0]);
       const cls = {}; base.forEach(v => { cls[ids[v - 1]] = 'base'; });
@@ -260,9 +260,9 @@
       const nonneg = R.checks.find(c => c.id === 'nonneg').ok;
       return `<div class="table-scroll"><table><thead><tr><th>strip</th><th>classes</th><th class="num">\\(\\alpha_w(G_i)\\)</th><th class="num">\\(\\setminus A_1\\)</th><th class="num">\\(\\setminus A_2\\)</th><th class="num">\\(\\delta_i\\)</th><th class="num">\\(w^*(g^i_1)\\)</th><th class="num">\\(w^*(g^i_2)\\)</th><th class="num">\\(w^*(g^i_3)\\)</th></tr></thead><tbody>${rows}</tbody></table></div>
         <p>The baselines sum to \\(\\sum_i\\delta_i=${R.deltas.map(f).join('+')}=\\mathbf{${f(R.sumDelta)}}\\). If no gadget vertex is selected, every strip contributes its baseline solution, which uses no extremity; these solutions are pairwise non-adjacent, and together they form the stable set \\(${setT(base.sort((a, b) => a - b))}\\) of weight ${f(R.sumDelta)} (ringed).</p>
-        <p>By Proposition 14(ii), \\(\\delta_i\\) is the maximum weight of a stable set of \\(G\\) in \\(V(G_i)\\setminus U_i\\), where \\(U_i\\) is the union of the extremities of \\(G_i\\), and \\(\\delta_i+w^*(g)\\) is the maximum weight of a stable set in \\(V(G_i)\\setminus U_i(g)\\), where \\(U_i(g)\\subseteq U_i\\) is empty or one extremity. The empty set is a stable set, so \\(\\delta_i\\ge0\\) and \\(w^*\\ge0\\), even for negative vertex weights: ${nonneg ? '<span class="live-tag">checked in your browser</span>' : '<strong>check failed</strong>'}.</p>`;
+        <p>By Proposition 5.1(ii), \\(\\delta_i\\) is the maximum weight of a stable set of \\(G\\) in \\(V(G_i)\\setminus U_i\\), where \\(U_i\\) is the union of the extremities of \\(G_i\\), and \\(\\delta_i+w^*(g)\\) is the maximum weight of a stable set in \\(V(G_i)\\setminus U_i(g)\\), where \\(U_i(g)\\subseteq U_i\\) is empty or one extremity. The empty set is a stable set, so \\(\\delta_i\\ge0\\) and \\(w^*\\ge0\\), even for negative vertex weights: ${nonneg ? '<span class="live-tag">checked in your browser</span>' : '<strong>check failed</strong>'}.</p>`;
     }},
-    {title: 'Gadgets: the replacement graph G*', titleHTML: 'Gadgets: the replacement graph \\(G^*\\)', ref: 'Section 5.1, Proposition 14(i); SI Figure S11(a)', show() {
+    {title: 'Gadgets: the replacement graph G*', titleHTML: 'Gadgets: the replacement graph \\(G^*\\)', ref: 'Section 5.1, Proposition 5.1(i); SI Figure S11(a)', show() {
       showBlocks(['g', 'gs']);
       setG({classes: extremityClasses(), edges: classEdges()});
       setGS();
@@ -281,19 +281,19 @@
         <p>Every edge of \\(H^+\\) carries the weight of its vertex of \\(G^+\\), and two vertices of \\(G^+\\) are adjacent if and only if the two edges share an end vertex ${lineOk ? '<span class="live-tag">checked</span>' : '<strong>(check failed)</strong>'}. Hence the stable sets of \\(G^+\\) are the matchings of \\(H^+\\): ${R.stableGplusCount} stable sets, ${R.matchingHPlusCount} matchings, the empty set included. This is the construction of FOS14 (Corollary 2.9), applied to \\(G^+\\).</p>
         <p class="how"><span class="pre-tag">Structural</span> the shape of \\(G^*\\) depends only on the strips; the weights \\(w^*\\), and with them the vertices of weight zero, are recomputed.</p>`;
     }},
-    {title: 'A maximum-weight matching of H+', titleHTML: 'A maximum-weight matching of \\(H^+\\)', ref: 'Proposition 14(iv); SI Section S2.1', show() {
+    {title: 'A maximum-weight matching of H+', titleHTML: 'A maximum-weight matching of \\(H^+\\)', ref: 'Proposition 5.1(iv); SI Section S2.1', show() {
       const Mh = R.optMatchingsHPlus[0];
       showBlocks(['gs', 'h']);
       setGS(Mh, true); setH('Hplus', Mh);
       setLegend(['sel', 'ring']);
       const ok = R.checks.find(c => c.id === 'identity').ok;
       return `<p>A maximum-weight matching of \\(H^+\\) is \\(${msetT(Mh)}\\), of weight \\(${Mh.map(k => f(R.gstar[k].w)).join('+') || '0'}=\\mathbf{${f(R.maxMatchingHPlus)}}\\)${R.optMatchingsHPlus.length > 1 ? ` (one of ${R.optMatchingsHPlus.length} matchings of this weight)` : ' (the only one)'}. It is the stable set \\(${gsetT(Mh)}\\) of \\(G^+\\) (ringed), so \\(\\alpha_{w^*}(G^*)=\\alpha_{w^*}(G^+)=${f(R.alphaPlus)}\\).</p>
-        <p>The composition identity of Proposition 14(iv) gives
+        <p>The composition identity of Proposition 5.1(iv) gives
         \\[\\alpha_w(G)=\\sum_i\\delta_i+\\alpha_{w^*}(G^*)=${f(R.sumDelta)}+${f(R.alphaWstar)}=${f(R.sumDelta + R.alphaWstar)}.\\]
         <span class="live-tag">Checked in your browser</span> the maximum weight over all ${R.allStableCount} stable sets of \\(G\\) is ${f(R.alphaW)}${ok ? ', the same value.' : ': <strong>the identity fails</strong>.'}</p>
         <p class="how">How this page finds the matching: by enumerating all ${R.matchingHPlusCount} matchings of \\(H^+\\). The paper uses the weighted matching algorithm of Galil, Micali and Gabow (Section 5.3).</p>`;
     }},
-    {title: 'Reconstruction of a maximum-weight stable set of G', titleHTML: 'Reconstruction of a maximum-weight stable set of \\(G\\)', ref: 'Proposition 14(iv), FOS14 Lemma 2.8; SI Figure S12', show() {
+    {title: 'Reconstruction of a maximum-weight stable set of G', titleHTML: 'Reconstruction of a maximum-weight stable set of \\(G\\)', ref: 'Proposition 5.1(iv), FOS14 Lemma 2.8; SI Figure S12', show() {
       showBlocks(['h', 'g']);
       setH('Hplus', R.splus);
       const cls = {}, tags = {};
@@ -313,7 +313,7 @@
         <table><thead><tr><th>strip</th><th>selected</th><th>inserted stable set</th><th class="num">weight</th></tr></thead><tbody>${rows}</tbody></table>
         <p>The result is \\(S=${setT(R.S)}\\), of weight ${f(R.weightS)} \\(=\\sum_i\\delta_i+w^*(S^+)\\). ${ok ? `<span class="live-tag">Checked in your browser</span> \\(S\\) is stable in \\(G\\) and its weight is \\(\\alpha_w(G)=${f(R.alphaW)}\\), the maximum over all ${R.allStableCount} stable sets.` : '<strong>Check failed.</strong>'}</p>`;
     }},
-    {title: 'Cardinality of recombination matchings: every matching of H+ has at most α(G) edges', titleHTML: 'Cardinality of recombination matchings: at most \\(\\alpha(G)\\) edges', ref: 'Corollary 16, Figure 5; SI Section S2.2', show() {
+    {title: 'Cardinality of recombination matchings: every matching of H+ has at most α(G) edges', titleHTML: 'Cardinality of recombination matchings: at most \\(\\alpha(G)\\) edges', ref: 'Corollary 5.1, Figure 5; SI Section S2.2', show() {
       showBlocks(['h', 'g']);
       // a matching of maximum cardinality of H+, chosen with as few edges as possible in common with the optimal one
       const inSp = new Set(R.splus), overlap = M => M.filter(k => inSp.has(k)).length;
@@ -327,14 +327,14 @@
       const wit = card.map(k => `\\(${gT(k)}\\mapsto ${vT(R.gstar[k].witness)}\\)`).join(', ');
       const sizes = [...new Set(R.optPlus.map(s => s.length))].sort();
       const a = R.splus.length, b = R.S.length, c = R.alpha;
-      const ok = R.checks.find(x => x.id === 'witness').ok && R.checks.find(x => x.id === 'cor16').ok && R.checks.find(x => x.id === 'reconall').ok;
-      return `<p>By Corollary 16, every matching of \\(H^+\\), optimal or not, has at most \\(\\alpha(G)=${c}\\) edges. A matching of \\(H^+\\) is a stable set \\(S^+\\) of \\(G^+\\). The proof associates with every \\(g\\in S^+\\), a replacement vertex of a strip \\(G_i\\), a vertex \\(v_g\\) of \\(U_i\\setminus U_i(g)\\), which is non-empty because \\(w^*(g)>0\\) (Proposition 14(ii)). Every extremity that contains \\(v_g\\) lies in a class to which \\(g\\) belongs, that is, at an end of the edge \\(g\\). Two edges of a matching have no common end, so the vertices \\(v_g\\) are distinct and pairwise non-adjacent in \\(G\\).</p>
+      const ok = R.checks.find(x => x.id === 'witness').ok && R.checks.find(x => x.id === 'cor5_1').ok && R.checks.find(x => x.id === 'reconall').ok;
+      return `<p>By Corollary 5.1, every matching of \\(H^+\\), optimal or not, has at most \\(\\alpha(G)=${c}\\) edges. A matching of \\(H^+\\) is a stable set \\(S^+\\) of \\(G^+\\). The proof associates with every \\(g\\in S^+\\), a replacement vertex of a strip \\(G_i\\), a vertex \\(v_g\\) of \\(U_i\\setminus U_i(g)\\), which is non-empty because \\(w^*(g)>0\\) (Proposition 5.1(ii)). Every extremity that contains \\(v_g\\) lies in a class to which \\(g\\) belongs, that is, at an end of the edge \\(g\\). Two edges of a matching have no common end, so the vertices \\(v_g\\) are distinct and pairwise non-adjacent in \\(G\\).</p>
         <p>Here the maximum-weight matchings have ${sizes.join(' or ')} edge${sizes.length === 1 && sizes[0] === 1 ? '' : 's'}, and the largest matchings of \\(H^+\\) have ${R.maxCardHPlus}, such as \\(${msetT(card)}\\) (dashed${overlap(card) ? '; an edge in both matchings is drawn as an edge of the optimal one' : ''}). For this matching${wit ? ': ' + wit + ' (amber rings)' : ', which is empty, there is nothing to choose'}; this is a stable set of \\(G\\) with ${R.maxCardHPlus} vertices.</p>
         <p>For the reconstruction of the previous step, \\[|S^+|=${a}\\;\\le\\;|S|=${b}\\;\\le\\;\\alpha(G)=${c}.\\]
         ${a < b && b < c ? 'Both inequalities are strict here: the baseline solutions add vertices that correspond to no vertex of \\(S^+\\), and a maximum-weight stable set need not have maximum cardinality.' : ''} By the count of Section 5.3, the algorithm of Galil, Micali and Gabow performs as many augmentations as the cardinality of the matching it returns, so here ${a} augmentation${a === 1 ? '' : 's'}.</p>
         <p>${ok ? `<span class="live-tag">Checked in your browser</span> the vertices \\(v_g\\) for all ${R.witnessMatchings} matchings of \\(H^+\\), and the reconstruction for all ${R.optPlus.length} maximum-weight stable set${R.optPlus.length > 1 ? 's' : ''} of \\(G^+\\) and all ${R.lemmaCombos} choice${R.lemmaCombos === 1 ? '' : 's'} of optimal local sets.` : '<strong>Check failed.</strong>'}</p>`;
     }},
-    {title: 'Reduction to perfect matching', ref: 'Corollary 18, Section 5.4 (Theorem 20); SI Section S2.3, Figure S13', show() {
+    {title: 'Reduction to perfect matching', ref: 'Corollary 5.2, Section 5.4 (DP14, Section 1); SI Section S2.3 and Figure S13 until 23 December 2026', show() {
       showBlocks(['d']);
       const inPlus = new Set(R.hPlusVerts), plusE = new Set(R.plus), selE = new Set(R.splus), twins = new Set(R.double.twinsUsed);
       const cls = {}, edges = {};
@@ -345,10 +345,10 @@
       viewD.setState({classes: cls, edges});
       setLegend(['sel', 'twin']);
       const nH = R.hPlusVerts.length, mHb = R.hBarEdges.length, ok = R.checks.find(c => c.id === 'double').ok;
-      return `<p>For the matching step, Theorem 17 removes the parallel edges of \\(H^+\\), keeping a heaviest one for each pair of end vertices; ${R.hBarSimple ? 'here \\(H^+\\) is simple, so \\(\\bar H=H^+\\)' : `here this leaves ${mHb} of the ${R.hPlusEdges.length} edges`}. By Corollary 18, the rest of the algorithm is quadratic: what remains is one maximum-weight matching in a simple graph of linear size.</p>
-        <p>For integer weights, Section 5.4 computes it with a maximum-weight <em>perfect</em> matching algorithm (Duan, Pettie and Su), on the graph \\(\\bar H^{\\times2}\\): two copies \\(H^0,H^1\\) of \\(\\bar H\\), with a twin edge of weight zero between the two copies of each vertex. It has \\(2\\cdot${nH}=${2 * nH}\\) vertices and \\(2\\cdot${mHb}+${nH}=${2 * mHb + nH}\\) edges.</p>
+      return `<p>For the matching step, Theorem 5.1 removes the parallel edges of \\(H^+\\), keeping a heaviest one for each pair of end vertices; ${R.hBarSimple ? 'here \\(H^+\\) is simple, so \\(\\bar H=H^+\\)' : `here this leaves ${mHb} of the ${R.hPlusEdges.length} edges`}. By Corollary 5.2, the rest of the algorithm is quadratic: what remains is one maximum-weight matching in a simple graph of linear size.</p>
+        <p>For integer weights, Section 5.4 computes it with a maximum-weight <em>perfect</em> matching algorithm (Duan, Pettie and Su), through the standard reduction that it cites (Duan and Pettie 2014, Section 1), shown here on the graph \\(\\bar H^{\\times2}\\): two copies \\(H^0,H^1\\) of \\(\\bar H\\), with a twin edge of weight zero between the two copies of each vertex. It has \\(2\\cdot${nH}=${2 * nH}\\) vertices and \\(2\\cdot${mHb}+${nH}=${2 * mHb + nH}\\) edges.</p>
         <p>The matching \\(${msetT(R.splus)}\\), taken in both copies, is completed by the twin edges of ${R.double.twinsUsed.length ? `\\(${R.double.twinsUsed.map(hT).join(', ')}\\)` : 'no vertex'} to a perfect matching of weight \\(2\\cdot${f(R.alphaPlus)}=${f(2 * R.alphaPlus)}\\). ${ok ? `<span class="live-tag">Checked in your browser</span> the maximum weight of a perfect matching of \\(\\bar H^{\\times2}\\), by enumeration, is ${f(R.double.val)}.` : `<strong>Check failed</strong>: the maximum perfect matching has weight ${f(R.double.val)}.`}</p>
-        <p class="how">The paper uses this reduction for integer weights; the identity between the two optima holds for any real weights.</p>`;
+        <p class="how">The paper cites this reduction for integer weights; until 23 December 2026 the Supplementary Information illustrated it (Section S2.3, Figure S13). The identity between the two optima holds for any real weights.</p>`;
     }}
   ];
 
@@ -358,7 +358,7 @@
     return {
       title: `Strip G${si + 1}: ${titles[s.kase]}`,
       titleHTML: `Strip \\(${stripTex(si)}\\): ${titles[s.kase]}`,
-      ref: `Section 5.1, Proposition 14(i)-(iii) (formulas of FOS14, Section 2.1); SI Table S4`,
+      ref: `Section 5.1, Proposition 5.1(i)-(iii) (formulas of FOS14, Section 2.1); SI Table S4`,
       show() {
         const g = R.strips[si];
         if (shownVariant[si] === undefined || shownVariant[si] >= g.variants.length) shownVariant[si] = g.variants.length - (g.kase === 'i' ? 1 : 1);
@@ -388,7 +388,7 @@
         return `<p>${intro}</p>
           <table><thead><tr><th>boundary variant</th><th class="num">optimum</th><th>optimal stable sets</th><th></th></tr></thead><tbody>${rows}</tbody></table>
           <div class="formula-box">${formulas}</div>
-          <p class="how">Shown on the figure: the optimal set of \\(${variantTex(si, v)}\\) (ringed); removed vertices dashed. How this page solves the variants: by enumerating the ${s.sets.length} stable sets of the strip, empty set included. The paper solves each variant with Theorem 13 (stability number at most three) or with the algorithm for claw-free and net-free graphs of Nobili and Sassano.</p>`;
+          <p class="how">Shown on the figure: the optimal set of \\(${variantTex(si, v)}\\) (ringed); removed vertices dashed. How this page solves the variants: by enumerating the ${s.sets.length} stable sets of the strip, empty set included. The paper solves each variant with Theorem 4.2 (stability number at most three) or with the algorithm for claw-free and net-free graphs of Nobili and Sassano.</p>`;
       }
     };
   }

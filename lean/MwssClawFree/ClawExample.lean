@@ -9,7 +9,7 @@ This file covers the following objects of the paper:
   (end of Section 4): a claw with centre `s`, leaves of weights `5, 4, 3`, and an isolated vertex
   `t`. The optimal pair is `{s, t}`, the three leaves form `F_T(s)`, the only defined candidate is
   `C_3`, of weight `10`, whereas the leaves form a stable triple of weight `12`. Hence the
-  conclusion of Proposition 7 fails without claw-freeness (`ClawExample.prop7_fails`), for every
+  conclusion of Proposition 3.1 fails without claw-freeness (`ClawExample.prop3_1_fails`), for every
   choice of the maximizers.
 * The running example of Section S1 of the Supplementary Information (`app:pair`,
   `app:candidates`): a claw-free graph with 11 vertices, its optimal pair, its partition and its
@@ -47,9 +47,9 @@ theorem not_clawFree : ¬ ClawFree G := by
   rcases h (v := 0) (x := 1) (y := 2) (z := 3) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) with h | h | h <;> revert h <;> decide
 
-/-- `{s, t}` is an optimal pair (computed by the algorithm of Lemma 3). -/
+/-- `{s, t}` is an optimal pair (computed by the algorithm of Lemma 3.1). -/
 theorem optimal_pair : IsMaxStableOfCard G w 2 {0, 4} :=
-  lemma3_optPair_eq_some (vs := List.finRange 5) (by simp) (by decide +kernel)
+  lemma3_1_optPair_eq_some (vs := List.finRange 5) (by simp) (by decide +kernel)
 
 /-- `{s, t}` is the only optimal pair. -/
 theorem optimal_pair_unique (P : Finset (Fin 5)) (hP : IsMaxStableOfCard G w 2 P) :
@@ -105,10 +105,10 @@ theorem candidates {c1 c2 c3 c4 : Option (Finset (Fin 5))} (h1 : C1Spec G w 0 4 
     rfl
 
 /-- **The claw example** (end of Section 4): without claw-freeness, the conclusion of
-Proposition 7 fails. With `{s, t}` the (unique) optimal pair, for every choice of the maximizers,
+Proposition 3.1 fails. With `{s, t}` the (unique) optimal pair, for every choice of the maximizers,
 some candidate is defined, every defined candidate is strictly lighter than the optimal triple
 formed by the three leaves, and hence no defined candidate is an optimal triple. -/
-theorem prop7_fails {c1 c2 c3 c4 : Option (Finset (Fin 5))} (h1 : C1Spec G w 0 4 c1)
+theorem prop3_1_fails {c1 c2 c3 c4 : Option (Finset (Fin 5))} (h1 : C1Spec G w 0 4 c1)
     (h2 : C2Spec G w 0 4 c2) (h3 : C3Spec G w 0 4 c3) (h4 : C4Spec G w 0 4 c4) :
     ¬ ClawFree G ∧ IsMaxStableOfCard G w 2 {0, 4} ∧ (∃ C, some C ∈ [c1, c2, c3, c4]) ∧
       ∀ C, some C ∈ [c1, c2, c3, c4] →
@@ -151,17 +151,17 @@ theorem clawFree : ClawFree G := by
   exact fun v x y z hx hy hz => h v x ((mem_nbhd G).2 hx) y ((mem_nbhd G).2 hy) z
     ((mem_nbhd G).2 hz)
 
-/-- Section S1.1 (app:pair): the heaviest vertex is `a₂`; case (i) of Lemma 3 gives `{a₂, b₁}`, of
+/-- Section S1.1 (app:pair): the heaviest vertex is `a₂`; case (i) of Lemma 3.1 gives `{a₂, b₁}`, of
 weight `20`, case (ii) gives `{s, t}`, of weight `21`, and the optimal pair is `T = {s, t}`. -/
 theorem optimal_pair :
     vs.argmax w = some 3 ∧ wt w {3, 4} = 20 ∧ wt w {0, 1} = 21 ∧ optPair G w vs = some (0, 1) ∧
       IsMaxStableOfCard G w 2 {0, 1} := by
   have h : optPair G w vs = some (0, 1) := by decide +kernel
   exact ⟨by decide +kernel, by decide +kernel, by decide +kernel, h,
-    lemma3_optPair_eq_some mem_vs h⟩
+    lemma3_1_optPair_eq_some mem_vs h⟩
 
 /-- Section S1.2 (app:candidates): the partition, and the split of `F_T(s)` by `â = a₁`
-(Lemma 5). -/
+(Lemma 3.2). -/
 theorem partition :
     WT G 0 1 = {2, 3} ∧ FT G 0 1 = {4, 5, 6} ∧ FT G 1 0 = {7, 8} ∧ SFT G 0 1 = {9, 10} ∧
       FT G 0 1 ∩ nbhd G 2 = {4, 5} ∧ FT G 0 1 \ nbhd G 2 = {6} := by
@@ -175,8 +175,8 @@ theorem candidates :
       wt w {0, 1, 9} = 23 ∧ wt w {0, 7, 8} = 22 ∧ wt w {1, 4, 6} = 21 ∧ wt w {3, 5, 7} = 25 := by
   decide +kernel
 
-/-- The optimal triple of the running example is `C_4 = {a₂, b₂, c₁}`, of weight `25` (Lemma 3 and
-Proposition 7, through the correctness of `tripleBrute`). -/
+/-- The optimal triple of the running example is `C_4 = {a₂, b₂, c₁}`, of weight `25` (Lemma 3.1 and
+Proposition 3.1, through the correctness of `tripleBrute`). -/
 theorem optimal_triple :
     tripleBrute G w vs = some {3, 5, 7} ∧ IsMaxStableOfCard G w 3 {3, 5, 7} := by
   have h : tripleBrute G w vs = some {3, 5, 7} := by decide +kernel

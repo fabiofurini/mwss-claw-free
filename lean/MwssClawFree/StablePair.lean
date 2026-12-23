@@ -7,10 +7,10 @@ This file covers the following objects of the paper:
 
 * **Eq. (1)** (`eq:two`, Section 2.3): in a claw-free graph, `|S ∩ N[v]| ≤ 2` for every stable set
   `S` and every vertex `v` (`eq1_card_inter_cnbhd_le_two`).
-* **Lemma 3** (`lem:pair`, Section 3.1): the structural statement on optimal pairs, for arbitrary
-  graphs (`lemma3_pair`), and the computable function `optPair` that follows the lemma, with its
-  correctness theorem (`lemma3_optPair_spec`, `lemma3_optPair_eq_some`,
-  `lemma3_optPair_eq_none_iff`). The running time is proved in `MwssClawFree.Cost.PairAndCandidates`.
+* **Lemma 3.1** (`lem:pair`, Section 3.1): the structural statement on optimal pairs, for arbitrary
+  graphs (`lemma3_1_pair`), and the computable function `optPair` that follows the lemma, with its
+  correctness theorem (`lemma3_1_optPair_spec`, `lemma3_1_optPair_eq_some`,
+  `lemma3_1_optPair_eq_none_iff`). The running time is proved in `MwssClawFree.Cost.PairAndCandidates`.
 
 It also provides general-purpose tools reused by `MwssClawFree.Partition`,
 `MwssClawFree.Candidates` and by the later formalization of Algorithm 2.
@@ -34,7 +34,7 @@ It also provides general-purpose tools reused by `MwssClawFree.Partition`,
   `heaviestPair_maxSpec`).
 * `exists_isMaxStableOfCard`: an optimal stable set with `k` vertices exists as soon as a stable
   set with `k` vertices exists.
-* `optPair G w vs`: the algorithm of Lemma 3, where the list `vs` contains every vertex.
+* `optPair G w vs`: the algorithm of Lemma 3.1, where the list `vs` contains every vertex.
 
 ## Modelling choices
 
@@ -314,7 +314,7 @@ end HeaviestPair
 
 end Sets
 
-/-! ## Eq. (1) and Lemma 3 -/
+/-! ## Eq. (1) and Lemma 3.1 -/
 
 variable {R : Type*} [AddCommGroup R] [LinearOrder R] [IsOrderedAddMonoid R]
 variable {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
@@ -401,10 +401,10 @@ theorem isMaxStableOfCard_two_iff {w : V → R} {s t : V} :
   rw [wt_pair hxy, wt_pair hst]
   exact hle x y hxy ((isStable_pair G).1 hSt)
 
-/-- Core of the proof of Lemma 3: if `h` is a heaviest vertex and `{x, y}` is a stable pair with
+/-- Core of the proof of Lemma 3.1: if `h` is a heaviest vertex and `{x, y}` is a stable pair with
 `x = h` or `x ≁ h`, then `V ∖ N[h]` is nonempty and `w(x) + w(y) ≤ w(h) + w(h')` for every heaviest
 vertex `h'` of `V ∖ N[h]`. -/
-theorem lemma3_aux {w : V → R} {h : V} (hh : ∀ v, w v ≤ w h) {x y : V} (hxy : x ≠ y)
+theorem lemma3_1_aux {w : V → R} {h : V} (hh : ∀ v, w v ≤ w h) {x y : V} (hxy : x ≠ y)
     (hadj : ¬ G.Adj x y) (hx : x = h ∨ ¬ G.Adj h x) :
     (univ \ cnbhd G h).Nonempty ∧
       ∀ h', MaxSpec (· ∈ univ \ cnbhd G h) w (some h') → w x + w y ≤ w h + w h' := by
@@ -420,13 +420,13 @@ theorem lemma3_aux {w : V → R} {h : V} (hh : ∀ v, w v ≤ w h) {x y : V} (hx
       rw [add_comm (w h)]
       exact add_le_add (hh'.2 x hx') (hh y)
 
-/-- **Lemma 3** (lem:pair), structural part. Let `G` be any graph (claw-freeness is not needed)
+/-- **Lemma 3.1** (lem:pair), structural part. Let `G` be any graph (claw-freeness is not needed)
 with a stable pair, and let `h` be a heaviest vertex. Then either
 (i) `V ∖ N[h]` is nonempty and `{h, h'}` is an optimal pair for *every* heaviest vertex `h'` of
 `V ∖ N[h]`, or
 (ii) some optimal pair is a pair of non-adjacent vertices of `N(h)`.
 This is the statement of the paper, with case (i) strengthened to every choice of `h'`. -/
-theorem lemma3_pair {w : V → R} {h : V} (hh : ∀ v, w v ≤ w h)
+theorem lemma3_1_pair {w : V → R} {h : V} (hh : ∀ v, w v ≤ w h)
     (hP : ∃ P : Finset V, P.card = 2 ∧ IsStable G P) :
     ((univ \ cnbhd G h).Nonempty ∧
         ∀ h', MaxSpec (· ∈ univ \ cnbhd G h) w (some h') → IsMaxStableOfCard G w 2 {h, h'}) ∨
@@ -439,7 +439,7 @@ theorem lemma3_pair {w : V → R} {h : V} (hh : ∀ v, w v ≤ w h)
       (x = h ∨ ¬ G.Adj h x) → (univ \ cnbhd G h).Nonempty ∧
         ∀ h', MaxSpec (· ∈ univ \ cnbhd G h) w (some h') → IsMaxStableOfCard G w 2 {h, h'} := by
     intro x y hxy hxy' heq hx
-    obtain ⟨hne, hle⟩ := lemma3_aux hh hxy hxy' hx
+    obtain ⟨hne, hle⟩ := lemma3_1_aux hh hxy hxy' hx
     refine ⟨hne, fun h' hh' => isMaxStableOfCard_two_iff.2 ⟨?_, ?_, fun a b hab hab' => ?_⟩⟩
     · have := hh'.1
       simp only [mem_sdiff, mem_univ, mem_cnbhd, true_and, not_or] at this
@@ -462,11 +462,11 @@ theorem lemma3_pair {w : V → R} {h : V} (hh : ∀ v, w v ≤ w h)
   · exact (mem_nbhd G).2 hp.2
   · exact (mem_nbhd G).2 hq.2
 
-/-! ### The algorithm of Lemma 3 -/
+/-! ### The algorithm of Lemma 3.1 -/
 
 variable (G)
 
-/-- The algorithm of **Lemma 3** (lem:pair). Here `vs` lists the vertices of `G`. Let `h` be the
+/-- The algorithm of **Lemma 3.1** (lem:pair). Here `vs` lists the vertices of `G`. Let `h` be the
 first heaviest vertex of `vs`. The two candidates are `{h, h'}`, with `h'` a heaviest vertex of
 `V ∖ N[h]` (case (i)), and a heaviest pair of `N(h)` (case (ii)); the heavier defined one is
 returned, and `none` reports that `G` has no stable pair. -/
@@ -480,10 +480,10 @@ def optPair (w : V → R) (vs : List V) : Option (V × V) :=
 
 variable {G}
 
-/-- **Lemma 3** (lem:pair), correctness of the algorithm `optPair` (for arbitrary graphs): the
+/-- **Lemma 3.1** (lem:pair), correctness of the algorithm `optPair` (for arbitrary graphs): the
 returned pair, seen as a set, is an optimal pair, and `none` is returned exactly when `G` has no
 stable pair. -/
-theorem lemma3_optPair_spec (w : V → R) {vs : List V} (hvs : ∀ v, v ∈ vs) :
+theorem lemma3_1_optPair_spec (w : V → R) {vs : List V} (hvs : ∀ v, v ∈ vs) :
     MaxSpec (fun P : Finset V => P.card = 2 ∧ IsStable G P) (wt w)
       ((optPair G w vs).map (fun p => ({p.1, p.2} : Finset V))) := by
   rcases hh : vs.argmax w with _ | h
@@ -519,7 +519,7 @@ theorem lemma3_optPair_spec (w : V → R) {vs : List V} (hvs : ∀ v, v ∈ vs) 
       have case1 : ∀ x y, x ≠ y → ¬ G.Adj x y → (x = h ∨ ¬ G.Adj h x) →
           ∃ p, some p ∈ [a1.map (fun h' => (h, h')), o2] ∧ w x + w y ≤ w p.1 + w p.2 := by
         intro x y hxy hadj hx
-        obtain ⟨hne, hle⟩ := lemma3_aux hmax hxy hadj hx
+        obtain ⟨hne, hle⟩ := lemma3_1_aux hmax hxy hadj hx
         obtain ⟨v, hv⟩ := hne
         simp only [mem_sdiff, mem_univ, mem_cnbhd, true_and, not_or] at hv
         obtain ⟨b, rfl, hbP, -⟩ := hA.exists_ge (b := v) hv
@@ -550,17 +550,17 @@ theorem lemma3_optPair_spec (w : V → R) {vs : List V} (hvs : ∀ v, v ∈ vs) 
       rw [wt_pair hxy, wt_pair hne]
       exact hle'.trans (hle q hq)
 
-/-- **Lemma 3** (lem:pair): if `optPair` returns `(s, t)`, then `{s, t}` is an optimal pair. -/
-theorem lemma3_optPair_eq_some {w : V → R} {vs : List V} (hvs : ∀ v, v ∈ vs) {s t : V}
+/-- **Lemma 3.1** (lem:pair): if `optPair` returns `(s, t)`, then `{s, t}` is an optimal pair. -/
+theorem lemma3_1_optPair_eq_some {w : V → R} {vs : List V} (hvs : ∀ v, v ∈ vs) {s t : V}
     (h : optPair G w vs = some (s, t)) : IsMaxStableOfCard G w 2 {s, t} := by
-  have := lemma3_optPair_spec (G := G) w hvs
+  have := lemma3_1_optPair_spec (G := G) w hvs
   rw [h] at this
   exact ⟨this.1.1, this.1.2, fun S h1 h2 => this.2 S ⟨h1, h2⟩⟩
 
-/-- **Lemma 3** (lem:pair): `optPair` reports `none` exactly when `G` has no stable pair. -/
-theorem lemma3_optPair_eq_none_iff {w : V → R} {vs : List V} (hvs : ∀ v, v ∈ vs) :
+/-- **Lemma 3.1** (lem:pair): `optPair` reports `none` exactly when `G` has no stable pair. -/
+theorem lemma3_1_optPair_eq_none_iff {w : V → R} {vs : List V} (hvs : ∀ v, v ∈ vs) :
     optPair G w vs = none ↔ ¬ ∃ P : Finset V, P.card = 2 ∧ IsStable G P := by
-  have := (lemma3_optPair_spec (G := G) w hvs).eq_none_iff
+  have := (lemma3_1_optPair_spec (G := G) w hvs).eq_none_iff
   rw [Option.map_eq_none_iff] at this
   rw [this]
   simp

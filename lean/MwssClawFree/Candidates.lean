@@ -5,13 +5,13 @@ import MwssClawFree.Partition
 
 This file covers the following objects of the paper (Section 3.3):
 
-* **Definition 6** (`def:candidates`): the candidates `C_1, C_2, C_3, C_4`, specified by
+* **Definition 3.2** (`def:candidates`): the candidates `C_1, C_2, C_3, C_4`, specified by
   `C1Spec`, `C2Spec`, `C3Spec`, `C4Spec` (each candidate is an `Option (Finset V)`, `none` when
   "the vertices it requires" do not exist), with the family `IsC4Triple` of `C_4`.
-* **Proposition 7** (`prop:completeness`): `prop7_completeness`, with the dominance statement
-  `prop7_dominance` and the reformulation `prop7_bestOf` for a heaviest defined candidate.
-* The remark after Proposition 7 (test for the existence of a stable triple): part (2) of
-  `prop7_completeness` is an equivalence.
+* **Proposition 3.1** (`prop:completeness`): `prop3_1_completeness`, with the dominance statement
+  `prop3_1_dominance` and the reformulation `prop3_1_bestOf` for a heaviest defined candidate.
+* The remark after Proposition 3.1 (test for the existence of a stable triple): part (2) of
+  `prop3_1_completeness` is an equivalence.
 
 ## API (for the formalization of Algorithm 2)
 
@@ -26,9 +26,9 @@ This file covers the following objects of the paper (Section 3.3):
 * Computable candidates meeting the specifications, where the list `vs` contains every vertex:
   `cand1`, `cand2`, `cand3` (elementary scans) and `cand4Brute` (exhaustive search, a reference
   implementation of `C_4`), with `cand1_spec`, `cand2_spec`, `cand3_spec`, `cand4Brute_spec`.
-* `prop7_bestOf`: for any candidates meeting the specifications, `bestOf (wt w) [c1, c2, c3, c4]`
+* `prop3_1_bestOf`: for any candidates meeting the specifications, `bestOf (wt w) [c1, c2, c3, c4]`
   is an optimal triple, or `none` exactly when `G` has no stable triple.
-* `tripleViaCandidates G w vs c4`: optimal pair by `optPair` (Lemma 3), then the heaviest of the
+* `tripleViaCandidates G w vs c4`: optimal pair by `optPair` (Lemma 3.1), then the heaviest of the
   four candidates, where `c4 s t` is *any* procedure computing `C_4`. Correctness:
   `tripleViaCandidates_spec`, assuming only that `c4 s t` meets `C4Spec` whenever `{s, t}` is an
   optimal pair. Algorithm 2 is obtained by plugging in the procedure of Section 4.
@@ -41,29 +41,29 @@ open Finset
 variable {R : Type*} [AddCommGroup R] [LinearOrder R] [IsOrderedAddMonoid R]
 variable {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
 
-/-! ## Definition 6 -/
+/-! ## Definition 3.2 -/
 
 /-- The family of the candidate `C_4`: stable triples `{a, b, c}` with `a ∈ W_T(s,t)`,
 `b ∈ F_T(s)` and `c ∈ F_T(t)`. -/
 def IsC4Triple (s t : V) (C : Finset V) : Prop :=
   ∃ a ∈ WT G s t, ∃ b ∈ FT G s t, ∃ c ∈ FT G t s, C = {a, b, c} ∧ IsStable G C
 
-/-- **Definition 6** (def:candidates), candidate `C_1`: the triple `{s, t, u}`, where `u` is a
+/-- **Definition 3.2** (def:candidates), candidate `C_1`: the triple `{s, t, u}`, where `u` is a
 heaviest vertex of `SF_T` (any choice); undefined (`none`) when `SF_T = ∅`. -/
 def C1Spec (w : V → R) (s t : V) (c : Option (Finset V)) : Prop :=
   ∃ o : Option V, MaxSpec (· ∈ SFT G s t) w o ∧ c = o.map (fun u => {s, t, u})
 
-/-- **Definition 6** (def:candidates), candidate `C_2`: the vertex `s` together with a heaviest
+/-- **Definition 3.2** (def:candidates), candidate `C_2`: the vertex `s` together with a heaviest
 pair of `F_T(t)` (any choice); undefined (`none`) when `F_T(t)` contains no two non-adjacent
 vertices. -/
 def C2Spec (w : V → R) (s t : V) (c : Option (Finset V)) : Prop :=
   ∃ o : Option (Finset V), MaxSpec (IsStablePairIn G (FT G t s)) (wt w) o ∧ c = o.map (insert s)
 
-/-- **Definition 6** (def:candidates), candidate `C_3`: the vertex `t` together with a heaviest
+/-- **Definition 3.2** (def:candidates), candidate `C_3`: the vertex `t` together with a heaviest
 pair of `F_T(s)`; this is `C_2` with the roles of `s` and `t` exchanged. -/
 def C3Spec (w : V → R) (s t : V) (c : Option (Finset V)) : Prop := C2Spec G w t s c
 
-/-- **Definition 6** (def:candidates), candidate `C_4`: a stable triple `{a, b, c}` of maximum
+/-- **Definition 3.2** (def:candidates), candidate `C_4`: a stable triple `{a, b, c}` of maximum
 weight with `a ∈ W_T(s,t)`, `b ∈ F_T(s)` and `c ∈ F_T(t)` (any choice); undefined (`none`) when no
 such triple exists. -/
 def C4Spec (w : V → R) (s t : V) (c : Option (Finset V)) : Prop :=
@@ -151,16 +151,16 @@ theorem C4Spec.isStableTriple (h : C4Spec G w s t c) {C : Finset V} (hC : c = so
 
 end Dom
 
-/-! ## Proposition 7 -/
+/-! ## Proposition 3.1 -/
 
-section Prop7
+section Prop3_1
 
 variable {w : V → R} {s t : V} {c1 c2 c3 c4 : Option (Finset V)}
 
 omit [IsOrderedAddMonoid R] in
-/-- **Proposition 7** (prop:completeness), first part: every defined candidate is a stable
+/-- **Proposition 3.1** (prop:completeness), first part: every defined candidate is a stable
 triple. Only `s ≠ t` and `s ≁ t` are used (no claw-freeness, no optimality). -/
-theorem prop7_candidates_stable (hst : s ≠ t) (hadj : ¬ G.Adj s t) (h1 : C1Spec G w s t c1)
+theorem prop3_1_candidates_stable (hst : s ≠ t) (hadj : ¬ G.Adj s t) (h1 : C1Spec G w s t c1)
     (h2 : C2Spec G w s t c2) (h3 : C3Spec G w s t c3) (h4 : C4Spec G w s t c4) :
     ∀ C, some C ∈ [c1, c2, c3, c4] → C.card = 3 ∧ IsStable G C := by
   intro C hC
@@ -171,10 +171,10 @@ theorem prop7_candidates_stable (hst : s ≠ t) (hadj : ¬ G.Adj s t) (h1 : C1Sp
   · exact C2Spec.isStableTriple h3 (fun h => hadj h.symm) hC.symm
   · exact h4.isStableTriple hC.symm
 
-/-- **Proposition 7** (prop:completeness), core of the proof: in a claw-free graph, with
+/-- **Proposition 3.1** (prop:completeness), core of the proof: in a claw-free graph, with
 `T = {s, t}` an optimal pair, every stable triple `S` is at most as heavy as some defined
 candidate. -/
-theorem prop7_dominance (hG : ClawFree G) (hT : IsMaxStableOfCard G w 2 {s, t})
+theorem prop3_1_dominance (hG : ClawFree G) (hT : IsMaxStableOfCard G w 2 {s, t})
     (h1 : C1Spec G w s t c1) (h2 : C2Spec G w s t c2) (h3 : C3Spec G w s t c3)
     (h4 : C4Spec G w s t c4) {S : Finset V} (hS3 : S.card = 3) (hS : IsStable G S) :
     ∃ C, some C ∈ [c1, c2, c3, c4] ∧ wt w S ≤ wt w C := by
@@ -290,14 +290,14 @@ theorem prop7_dominance (hG : ClawFree G) (hT : IsMaxStableOfCard G w 2 {s, t})
       _ ≤ wt w C := hle
   · exact absurd (hcov2 z hzS) (by tauto)
 
-/-- **Proposition 7** (prop:completeness). Let `G` be claw-free and let `T = {s, t}` be an optimal
-pair. Let `c1, c2, c3, c4` be candidates as in Definition 6, for an *arbitrary* choice of the
+/-- **Proposition 3.1** (prop:completeness). Let `G` be claw-free and let `T = {s, t}` be an optimal
+pair. Let `c1, c2, c3, c4` be candidates as in Definition 3.2, for an *arbitrary* choice of the
 maximizers. Then
 1. every defined candidate is a stable triple;
 2. `G` has a stable triple if and only if at least one candidate is defined (the paper states the
    direction "⇒"; the converse is part 1);
 3. a heaviest defined candidate is an optimal triple. -/
-theorem prop7_completeness (hG : ClawFree G) (hT : IsMaxStableOfCard G w 2 {s, t})
+theorem prop3_1_completeness (hG : ClawFree G) (hT : IsMaxStableOfCard G w 2 {s, t})
     (h1 : C1Spec G w s t c1) (h2 : C2Spec G w s t c2) (h3 : C3Spec G w s t c3)
     (h4 : C4Spec G w s t c4) :
     (∀ C, some C ∈ [c1, c2, c3, c4] → C.card = 3 ∧ IsStable G C) ∧
@@ -305,23 +305,23 @@ theorem prop7_completeness (hG : ClawFree G) (hT : IsMaxStableOfCard G w 2 {s, t
       (∀ C, some C ∈ [c1, c2, c3, c4] →
         (∀ C', some C' ∈ [c1, c2, c3, c4] → wt w C' ≤ wt w C) → IsMaxStableOfCard G w 3 C) := by
   obtain ⟨hst, hadj, -⟩ := hT.pair_spec
-  have hstab := prop7_candidates_stable hst hadj h1 h2 h3 h4
+  have hstab := prop3_1_candidates_stable hst hadj h1 h2 h3 h4
   refine ⟨hstab, ⟨fun ⟨S, hS3, hS⟩ => ?_, fun ⟨C, hC⟩ => ⟨C, hstab C hC⟩⟩, fun C hC hmax => ?_⟩
-  · obtain ⟨C, hC, -⟩ := prop7_dominance hG hT h1 h2 h3 h4 hS3 hS
+  · obtain ⟨C, hC, -⟩ := prop3_1_dominance hG hT h1 h2 h3 h4 hS3 hS
     exact ⟨C, hC⟩
   · refine ⟨(hstab C hC).1, (hstab C hC).2, fun S hS3 hS => ?_⟩
-    obtain ⟨C', hC', hle⟩ := prop7_dominance hG hT h1 h2 h3 h4 hS3 hS
+    obtain ⟨C', hC', hle⟩ := prop3_1_dominance hG hT h1 h2 h3 h4 hS3 hS
     exact hle.trans (hmax C' hC')
 
-/-- **Proposition 7** (prop:completeness), algorithmic form: the heaviest defined candidate
+/-- **Proposition 3.1** (prop:completeness), algorithmic form: the heaviest defined candidate
 computed by `bestOf` is an optimal triple, and it is `none` exactly when `G` has no stable
 triple. -/
-theorem prop7_bestOf (hG : ClawFree G) (hT : IsMaxStableOfCard G w 2 {s, t})
+theorem prop3_1_bestOf (hG : ClawFree G) (hT : IsMaxStableOfCard G w 2 {s, t})
     (h1 : C1Spec G w s t c1) (h2 : C2Spec G w s t c2) (h3 : C3Spec G w s t c3)
     (h4 : C4Spec G w s t c4) :
     MaxSpec (fun S : Finset V => S.card = 3 ∧ IsStable G S) (wt w)
       (bestOf (wt w) [c1, c2, c3, c4]) := by
-  obtain ⟨hstab, hex, hopt⟩ := prop7_completeness hG hT h1 h2 h3 h4
+  obtain ⟨hstab, hex, hopt⟩ := prop3_1_completeness hG hT h1 h2 h3 h4
   cases hb : bestOf (wt w) [c1, c2, c3, c4] with
   | none =>
     rw [bestOf_eq_none] at hb
@@ -333,7 +333,7 @@ theorem prop7_bestOf (hG : ClawFree G) (hT : IsMaxStableOfCard G w 2 {s, t})
     have := hopt C hC hmax
     exact ⟨⟨this.1, this.2.1⟩, fun S hS => this.2.2 S hS.1 hS.2⟩
 
-end Prop7
+end Prop3_1
 
 /-! ## Computable candidates -/
 
@@ -417,7 +417,7 @@ theorem cand4Brute_spec (w : V → R) {vs : List V} (hvs : ∀ v, v ∈ vs) (s t
 
 variable (G)
 
-/-- The optimal triple obtained from the optimal pair of Lemma 3 and the four candidates, where
+/-- The optimal triple obtained from the optimal pair of Lemma 3.1 and the four candidates, where
 `c4 s t` is any procedure computing the candidate `C_4` with respect to the pair `(s, t)`. With
 the procedure of Section 4 for `c4`, this is Algorithm 2 (MaxStableTriple). -/
 def tripleViaCandidates (w : V → R) (vs : List V) (c4 : V → V → Option (Finset V)) :
@@ -433,7 +433,7 @@ def tripleBrute (w : V → R) (vs : List V) : Option (Finset V) :=
 
 variable {G}
 
-/-- Correctness of `tripleViaCandidates` (Lemma 3 + Proposition 7): in a claw-free graph, if
+/-- Correctness of `tripleViaCandidates` (Lemma 3.1 + Proposition 3.1): in a claw-free graph, if
 `c4 s t` meets `C4Spec` whenever `{s, t}` is an optimal pair, the result is an optimal triple, or
 `none` exactly when `G` has no stable triple. -/
 theorem tripleViaCandidates_spec (hG : ClawFree G) (w : V → R) {vs : List V}
@@ -443,12 +443,12 @@ theorem tripleViaCandidates_spec (hG : ClawFree G) (w : V → R) {vs : List V}
       (tripleViaCandidates G w vs c4) := by
   unfold tripleViaCandidates
   rcases hp : optPair G w vs with _ | ⟨s, t⟩
-  · rw [lemma3_optPair_eq_none_iff hvs] at hp
+  · rw [lemma3_1_optPair_eq_none_iff hvs] at hp
     rintro S ⟨hS3, hS⟩
     obtain ⟨x, y, z, hxy, -, -, rfl⟩ := card_eq_three.1 hS3
     exact hp ⟨{x, y}, card_pair hxy, hS.mono (by intro v; simp; tauto)⟩
-  · have hT := lemma3_optPair_eq_some hvs hp
-    exact prop7_bestOf hG hT (cand1_spec w hvs s t) (cand2_spec w hvs s t)
+  · have hT := lemma3_1_optPair_eq_some hvs hp
+    exact prop3_1_bestOf hG hT (cand1_spec w hvs s t) (cand2_spec w hvs s t)
       (cand3_spec w hvs s t) (hc4 s t hT)
 
 /-- Correctness of the reference algorithm `tripleBrute`. -/

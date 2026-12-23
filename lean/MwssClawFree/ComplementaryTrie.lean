@@ -4,9 +4,9 @@ import MwssClawFree.Basic
 # The complementary trie (Sections 4.1–4.3)
 
 Formalization of Sections 4.1–4.3 of the paper (labels `sec:subproblem`, `sec:prefix`,
-`sec:trie`): adjacency strings, Eq. (2) (`eq:disjoint`, from NS17), Lemma 8 (`lem:prefix`),
-Algorithm 1 `ComplementaryTrie` (`alg:trie`), Lemma 9 (`lem:walk`) and the correctness part of
-Proposition 10 (`prop:trie`). The running times, with the trie as a data structure, are proved in
+`sec:trie`): adjacency strings, Eq. (2) (`eq:disjoint`, from NS17), Lemma 4.1 (`lem:prefix`),
+Algorithm 1 `ComplementaryTrie` (`alg:trie`), Lemma 4.2 (`lem:walk`) and the correctness part of
+Proposition 4.1 (`prop:trie`). The running times, with the trie as a data structure, are proved in
 `MwssClawFree.Cost.Trie`.
 
 ## Setting
@@ -30,11 +30,11 @@ Positions are 0-based in Lean: the paper's position `i ∈ {1, …, ℓ}` is the
 * extendable pair, `k(x, y)` : `IsExtendable`, `kPos` (with `kPos_spec`, the paper's definition
   of `k(x,y)` as a minimum), `Y_i(x)` : `InYi`;
 * Eq. (2) : `eq2_disjoint` (proved from claw-freeness);
-* Lemma 8 : `lemma8_prefix`;
+* Lemma 4.1 : `lemma4_1_prefix`;
 * Algorithm 1 : `CTrie.build` (lines `tr:root`–`tr:lists`), `trieWalk` (lines `tr:start`–`tr:stop`),
   `trieRecords` (lines `tr:R`–`tr:endwalks`), `complementaryTrie` (lines `tr:out`–`tr:end`);
-* Lemma 9 : `lemma9_recorded`, `lemma9_heaviest`, `lemma9_walk`;
-* Proposition 10 (correctness) : `prop10_trie`.
+* Lemma 4.2 : `lemma4_2_recorded`, `lemma4_2_heaviest`, `lemma4_2_walk`;
+* Proposition 4.1 (correctness) : `prop4_1_trie`.
 
 ## What is modelled and what is abstracted
 
@@ -57,11 +57,11 @@ The sorting of line `tr:sort` is the responsibility of the caller (the lists `zs
 ## API (for Algorithm 2, `MaxStableTriple`)
 
 * `complementaryTrie G w xs ys zs : Option (V × V × V)`, computable;
-* `prop10_trie` : under `ClawFree G`, `XYZHyp G X Y Z`, `∀ v, v ∈ xs ↔ v ∈ X`,
+* `prop4_1_trie` : under `ClawFree G`, `XYZHyp G X Y Z`, `∀ v, v ∈ xs ↔ v ∈ X`,
   `IsWeightOrder w Y ys`, `IsWeightOrder w Z zs`, the result is `none` iff no `(X,Y,Z)`-triple
   exists, and `some (x, y, z)` implies `IsMaxXYZTriple G w X Y Z x y z`;
-* `prop10_trie_eq_none_iff`, `prop10_trie_eq_some` : the two halves of `prop10_trie`;
-* `complementaryTrieFinset G w X Y Z` (needs `[LinearOrder V]`) with `prop10_trieFinset`;
+* `prop4_1_trie_eq_none_iff`, `prop4_1_trie_eq_some` : the two halves of `prop4_1_trie`;
+* `complementaryTrieFinset G w X Y Z` (needs `[LinearOrder V]`) with `prop4_1_trieFinset`;
 * `IsXYZTriple.wt_eq` : the weight of an `(X,Y,Z)`-triple is `w x + w y + w z`.
 
 The 12-vertex example of SI Section S1.3 is checked in `MwssClawFree.ComplementaryTrieExample`.
@@ -226,7 +226,7 @@ theorem eq2_disjoint [Fintype V] [DecidableEq V] (hG : ClawFree G) {Z : Finset V
   exact eq2_not_adj_both hG hZ (by simpa using hx) (by simpa using hy) hxy hnxy
     (by simpa using hzbar) hxz hyz (by simpa using hz') ⟨hxz', hyz'⟩
 
-/-! ## Lemma 8 (Section 4.2, `lem:prefix`) -/
+/-! ## Lemma 4.1 (Section 4.2, `lem:prefix`) -/
 
 /-- The strings `χ_x` and `χ_y` agree at position `i` for the first time: they agree at `i` and
 differ at every earlier position. -/
@@ -235,7 +235,7 @@ def IsFirstAgreement (G : SimpleGraph V) [DecidableRel G.Adj] (zs : List V) (x y
   i < zs.length ∧ (adjString G zs x)[i]? = (adjString G zs y)[i]? ∧
     ∀ j < i, (adjString G zs x)[j]? ≠ (adjString G zs y)[j]?
 
-/-- Core of Lemma 8 (index-free form): in a claw-free graph, if `(x, y)` is extendable, then every
+/-- Core of Lemma 4.1 (index-free form): in a claw-free graph, if `(x, y)` is extendable, then every
 vertex of `Z` before position `k(x, y)` is adjacent to exactly one of `x` and `y`. -/
 theorem adj_iff_of_mem_take_kPos (hG : ClawFree G) {zs : List V}
     (hZ : G.IsClique {z | z ∈ zs}) {x y : V} (hx : x ∉ zs) (hy : y ∉ zs) (hxy : x ≠ y)
@@ -251,7 +251,7 @@ theorem adj_iff_of_mem_take_kPos (hG : ClawFree G) {zs : List V}
   tauto
 
 omit [DecidableRel G.Adj] in
-/-- The consequences of `XYZHyp` used by Lemmas 8 and 9: `Z` (listed by `zs`) is a clique, and
+/-- The consequences of `XYZHyp` used by Lemmas 4.1 and 4.2: `Z` (listed by `zs`) is a clique, and
 `x ∈ X`, `y ∈ Y` are distinct vertices outside `Z`. -/
 theorem XYZHyp.facts [DecidableEq V] {X Y Z : Finset V} (hXYZ : XYZHyp G X Y Z) {zs : List V}
     (hzs : ∀ v, v ∈ zs ↔ v ∈ Z) {x y : V} (hx : x ∈ X) (hy : y ∈ Y) :
@@ -261,14 +261,14 @@ theorem XYZHyp.facts [DecidableEq V] {X Y Z : Finset V} (hXYZ : XYZHyp G X Y Z) 
     fun h => Finset.disjoint_left.mp hXYZ.disjoint_YZ hy ((hzs y).mp h), ?_⟩
   rintro rfl; exact Finset.disjoint_left.mp hXYZ.disjoint_XY hx hy
 
-/-- **Lemma 8** (lem:prefix, prefix complementarity). Let `G` be claw-free, `X, Y, Z` pairwise
+/-- **Lemma 4.1** (lem:prefix, prefix complementarity). Let `G` be claw-free, `X, Y, Z` pairwise
 disjoint with `Z` a clique (listed by `zs`, in any order), and let `x ∈ X`, `y ∈ Y` be
 non-adjacent. Then
 1. `(x, y)` is extendable iff `χ_x` and `χ_y` agree at some position and the bit at the first such
    position `i` is `0`;
 2. in this case `k(x, y) = i`;
 3. if `(x, y)` is extendable, then `χ_y(j) ≠ χ_x(j)` for every position `j < k(x, y)`. -/
-theorem lemma8_prefix [DecidableEq V] (hG : ClawFree G) {X Y Z : Finset V}
+theorem lemma4_1_prefix [DecidableEq V] (hG : ClawFree G) {X Y Z : Finset V}
     (hXYZ : XYZHyp G X Y Z) {zs : List V} (hzs : ∀ v, v ∈ zs ↔ v ∈ Z) {x y : V} (hx : x ∈ X)
     (hy : y ∈ Y) (hnadj : ¬G.Adj x y) :
     (IsExtendable G zs x y ↔
@@ -499,7 +499,7 @@ def complementaryTrie (w : V → R) (xs ys zs : List V) : Option (V × V × V) :
 
 /-! ### Correctness of the walks -/
 
-/-- The string `π_j` of the proof of Lemma 9: the string of length `j` whose bits are opposite to
+/-- The string `π_j` of the proof of Lemma 4.2: the string of length `j` whose bits are opposite to
 those of `χ_x`. -/
 def mainPath (zs : List V) (x : V) (j : ℕ) : List Bool :=
   (zs.take j).map fun z => !decide (G.Adj x z)
@@ -639,7 +639,7 @@ theorem extendable_kPos_of_prefix {zs : List V} {x y : V} {i : ℕ} (hil : i < z
   tauto
 
 /-- In a claw-free graph, every vertex of `Y_i(x)` belongs to the list of the `0`-child of `π_i`
-(this is where Lemma 8 is used). -/
+(this is where Lemma 4.1 is used). -/
 theorem mem_queryList_of_inYi [DecidableEq V] (hG : ClawFree G) {X Y Z : Finset V}
     (hXYZ : XYZHyp G X Y Z) {ys zs : List V} (hys : ∀ v, v ∈ ys ↔ v ∈ Y)
     (hzs : ∀ v, v ∈ zs ↔ v ∈ Z) {x y : V} (hx : x ∈ X) {i : ℕ} (hy : InYi G Y zs x i y) :
@@ -673,12 +673,12 @@ theorem find?_heaviest {w : V → R} {p : V → Bool} :
       · exact le_rfl
       · exact hs.1 b hb
 
-/-! ### Lemma 9 (`lem:walk`) -/
+/-! ### Lemma 4.2 (`lem:walk`) -/
 
-/-- **Lemma 9** (lem:walk), first part: every vertex `ŷ` recorded by the query of the walk of `x`
+/-- **Lemma 4.2** (lem:walk), first part: every vertex `ŷ` recorded by the query of the walk of `x`
 at position `i` belongs to `Y_i(x)` (and the recorded vertex of `Z` is `z_i`). This part does not
 use claw-freeness, nor the orders. -/
-theorem lemma9_recorded {Y : Finset V} {ys zs : List V} (hys : ∀ v ∈ ys, v ∈ Y) {x yh z : V}
+theorem lemma4_2_recorded {Y : Finset V} {ys zs : List V} (hys : ∀ v ∈ ys, v ∈ Y) {x yh z : V}
     {i : ℕ} (h : (i, yh, z) ∈ trieWalk G (CTrie.build (adjString G zs) ys) x 0 [] zs) :
     InYi G Y zs x i yh ∧ zs[i]? = some z := by
   rw [← mainPath_zero (G := G) zs x] at h
@@ -695,10 +695,10 @@ theorem lemma9_recorded {Y : Finset V} {ys zs : List V} (hys : ∀ v ∈ ys, v �
   exact ⟨⟨hys yh hmem.1, he, hk⟩, hz⟩
 
 omit [AddCommGroup R] [IsOrderedAddMonoid R] in
-/-- **Lemma 9** (lem:walk), second part: if `Y_i(x) ≠ ∅`, then the walk of `x` performs a query
+/-- **Lemma 4.2** (lem:walk), second part: if `Y_i(x) ≠ ∅`, then the walk of `x` performs a query
 at position `i` that records a vertex, and every vertex recorded at position `i` is a heaviest
 vertex of `Y_i(x)`. Only membership of `zs` in `Z` is used, not its order. -/
-theorem lemma9_heaviest [DecidableEq V] (hG : ClawFree G) {X Y Z : Finset V}
+theorem lemma4_2_heaviest [DecidableEq V] (hG : ClawFree G) {X Y Z : Finset V}
     (hXYZ : XYZHyp G X Y Z) {w : V → R} {ys zs : List V} (hys : IsWeightOrder w Y ys)
     (hzs : ∀ v, v ∈ zs ↔ v ∈ Z) {x : V} (hx : x ∈ X) {i : ℕ} (hne : ∃ y, InYi G Y zs x i y) :
     (∃ yh z, (i, yh, z) ∈ trieWalk G (CTrie.build (adjString G zs) ys) x 0 [] zs) ∧
@@ -721,11 +721,11 @@ theorem lemma9_heaviest [DecidableEq V] (hG : ClawFree G) {X Y Z : Finset V}
     exact find?_heaviest (hys.sorted.filter _) hf hy'q (by simpa using hxy')
 
 omit [AddCommGroup R] [IsOrderedAddMonoid R] in
-/-- **Lemma 9** (lem:walk): let `G` be claw-free, `x ∈ X` and `i` a position. Every vertex recorded
+/-- **Lemma 4.2** (lem:walk): let `G` be claw-free, `x ∈ X` and `i` a position. Every vertex recorded
 by the query of the walk of `x` at position `i` belongs to `Y_i(x)`. Moreover, if
 `Y_i(x) ≠ ∅`, then the walk of `x` performs a query at position `i`, this query records a vertex,
 and the recorded vertex is a heaviest vertex of `Y_i(x)`. -/
-theorem lemma9_walk [DecidableEq V] (hG : ClawFree G) {X Y Z : Finset V}
+theorem lemma4_2_walk [DecidableEq V] (hG : ClawFree G) {X Y Z : Finset V}
     (hXYZ : XYZHyp G X Y Z) {w : V → R} {ys zs : List V} (hys : IsWeightOrder w Y ys)
     (hzs : ∀ v, v ∈ zs ↔ v ∈ Z) {x : V} (hx : x ∈ X) (i : ℕ) :
     (∀ yh z, (i, yh, z) ∈ trieWalk G (CTrie.build (adjString G zs) ys) x 0 [] zs →
@@ -734,12 +734,12 @@ theorem lemma9_walk [DecidableEq V] (hG : ClawFree G) {X Y Z : Finset V}
         (∃ yh z, (i, yh, z) ∈ trieWalk G (CTrie.build (adjString G zs) ys) x 0 [] zs) ∧
           ∀ yh z, (i, yh, z) ∈ trieWalk G (CTrie.build (adjString G zs) ys) x 0 [] zs →
             InYi G Y zs x i yh ∧ ∀ y, InYi G Y zs x i y → w y ≤ w yh) :=
-  ⟨fun _ _ h => lemma9_recorded (fun v hv => (hys.mem_iff v).mp hv) h,
-    fun hne => ⟨(lemma9_heaviest hG hXYZ hys hzs hx hne).1, fun yh z h =>
-      ⟨(lemma9_recorded (fun v hv => (hys.mem_iff v).mp hv) h).1,
-        (lemma9_heaviest hG hXYZ hys hzs hx hne).2 yh z h⟩⟩⟩
+  ⟨fun _ _ h => lemma4_2_recorded (fun v hv => (hys.mem_iff v).mp hv) h,
+    fun hne => ⟨(lemma4_2_heaviest hG hXYZ hys hzs hx hne).1, fun yh z h =>
+      ⟨(lemma4_2_recorded (fun v hv => (hys.mem_iff v).mp hv) h).1,
+        (lemma4_2_heaviest hG hXYZ hys hzs hx hne).2 yh z h⟩⟩⟩
 
-/-! ## Proposition 10 (`prop:trie`), correctness -/
+/-! ## Proposition 4.1 (`prop:trie`), correctness -/
 
 omit [DecidableRel G.Adj] in
 /-- The three vertices of an `(X,Y,Z)`-triple are distinct. -/
@@ -761,7 +761,7 @@ theorem IsXYZTriple.wt_eq [DecidableEq V] {X Y Z : Finset V} (hXYZ : XYZHyp G X 
   rw [Finset.sum_insert (by simp [hxy, hxz]), Finset.sum_insert (by simp [hyz]),
     Finset.sum_singleton, add_assoc]
 
-/-- Validity part of the proof of Proposition 10: every recorded triple is an `(X,Y,Z)`-triple.
+/-- Validity part of the proof of Proposition 4.1: every recorded triple is an `(X,Y,Z)`-triple.
 This uses neither claw-freeness nor the orders (only that the lists enumerate subsets of
 `X`, `Y`, `Z`). -/
 theorem trieRecords_valid [DecidableEq V] {X Y Z : Finset V} {xs ys zs : List V}
@@ -770,14 +770,14 @@ theorem trieRecords_valid [DecidableEq V] {X Y Z : Finset V} {xs ys zs : List V}
     IsXYZTriple G X Y Z t.1 t.2.1 t.2.2 := by
   simp only [trieRecords, List.mem_flatMap, List.mem_map] at ht
   obtain ⟨x, hx, ⟨i, yh, z⟩, hr, rfl⟩ := ht
-  obtain ⟨⟨hyY, he, rfl⟩, hz⟩ := lemma9_recorded hys hr
+  obtain ⟨⟨hyY, he, rfl⟩, hz⟩ := lemma4_2_recorded hys hr
   obtain ⟨hk, hxk, hyk, -⟩ := kPos_spec he
   rw [List.getElem?_eq_getElem hk, Option.some.injEq] at hz
   subst hz
   exact ⟨hxs x hx, hyY, hzs _ (List.getElem_mem hk),
     isStable_triple_iff.mpr ⟨he.1, hxk, hyk⟩⟩
 
-/-- Optimality part of the proof of Proposition 10: for every `(X,Y,Z)`-triple `(x, y, z)` some
+/-- Optimality part of the proof of Proposition 4.1: for every `(X,Y,Z)`-triple `(x, y, z)` some
 recorded triple weighs at least as much. -/
 theorem trieRecords_complete [DecidableEq V] (hG : ClawFree G) {X Y Z : Finset V}
     (hXYZ : XYZHyp G X Y Z) {w : V → R} {xs ys zs : List V} (hxs : ∀ v, v ∈ xs ↔ v ∈ X)
@@ -802,9 +802,9 @@ theorem trieRecords_complete [DecidableEq V] (hG : ClawFree G) {X Y Z : Finset V
     · exact List.pairwise_iff_getElem.mp hzs.sorted _ _ hk hp hlt
   -- `y ∈ Y_k(x)`, so the walk of `x` records at position `k` a vertex at least as heavy as `y`.
   have hyk : InYi G Y zs x (kPos G zs x y) y := ⟨hy, he, rfl⟩
-  obtain ⟨⟨yh, z', hrec⟩, hheavy⟩ := lemma9_heaviest hG hXYZ hys
+  obtain ⟨⟨yh, z', hrec⟩, hheavy⟩ := lemma4_2_heaviest hG hXYZ hys
     (fun v => hzs.mem_iff v) hx ⟨y, hyk⟩
-  have hz' := (lemma9_recorded (fun v hv => (hys.mem_iff v).mp hv) hrec).2
+  have hz' := (lemma4_2_recorded (fun v hv => (hys.mem_iff v).mp hv) hrec).2
   rw [List.getElem?_eq_getElem hk, Option.some.injEq] at hz'
   refine ⟨(x, yh, z'), ?_, ?_⟩
   · simp only [trieRecords, List.mem_flatMap, List.mem_map]
@@ -813,9 +813,9 @@ theorem trieRecords_complete [DecidableEq V] (hG : ClawFree G) {X Y Z : Finset V
     rw [← hz']
     exact add_le_add (add_le_add le_rfl (hheavy yh z' hrec y hyk)) hwz
 
-/-- **Proposition 10** (prop:trie), first half: `ComplementaryTrie` reports that no
+/-- **Proposition 4.1** (prop:trie), first half: `ComplementaryTrie` reports that no
 `(X,Y,Z)`-triple exists (returns `none`) iff no `(X,Y,Z)`-triple exists. -/
-theorem prop10_trie_eq_none_iff [DecidableEq V] (hG : ClawFree G) {X Y Z : Finset V}
+theorem prop4_1_trie_eq_none_iff [DecidableEq V] (hG : ClawFree G) {X Y Z : Finset V}
     (hXYZ : XYZHyp G X Y Z) {w : V → R} {xs ys zs : List V} (hxs : ∀ v, v ∈ xs ↔ v ∈ X)
     (hys : IsWeightOrder w Y ys) (hzs : IsWeightOrder w Z zs) :
     complementaryTrie G w xs ys zs = none ↔ ¬∃ x y z, IsXYZTriple G X Y Z x y z := by
@@ -832,9 +832,9 @@ theorem prop10_trie_eq_none_iff [DecidableEq V] (hG : ClawFree G) {X Y Z : Finse
     exact hno ⟨_, _, _, trieRecords_valid (fun v hv => (hxs v).mp hv)
       (fun v hv => (hys.mem_iff v).mp hv) (fun v hv => (hzs.mem_iff v).mp hv) ht⟩
 
-/-- **Proposition 10** (prop:trie), second half: if `ComplementaryTrie` returns `(x, y, z)`, then
+/-- **Proposition 4.1** (prop:trie), second half: if `ComplementaryTrie` returns `(x, y, z)`, then
 `{x, y, z}` is an `(X,Y,Z)`-triple of maximum weight. -/
-theorem prop10_trie_eq_some [DecidableEq V] (hG : ClawFree G) {X Y Z : Finset V}
+theorem prop4_1_trie_eq_some [DecidableEq V] (hG : ClawFree G) {X Y Z : Finset V}
     (hXYZ : XYZHyp G X Y Z) {w : V → R} {xs ys zs : List V} (hxs : ∀ v, v ∈ xs ↔ v ∈ X)
     (hys : IsWeightOrder w Y ys) (hzs : IsWeightOrder w Z zs) {x y z : V}
     (h : complementaryTrie G w xs ys zs = some (x, y, z)) :
@@ -847,19 +847,19 @@ theorem prop10_trie_eq_some [DecidableEq V] (hG : ClawFree G) {X Y Z : Finset V}
   rw [h'.wt_eq hXYZ, hv.wt_eq hXYZ]
   exact hle.trans (List.le_of_mem_argmax ht h)
 
-/-- **Proposition 10** (prop:trie), correctness. Let `G` be claw-free and let `X`, `Y`, `Z` be
+/-- **Proposition 4.1** (prop:trie), correctness. Let `G` be claw-free and let `X`, `Y`, `Z` be
 pairwise disjoint sets of vertices with `Z` a clique (locality is not needed for correctness).
 For every enumeration `xs` of `X` and every ordering `ys` of `Y` and `zs` of `Z` by non-increasing
 weight (ties broken arbitrarily), Algorithm 1 returns `none` iff no `(X,Y,Z)`-triple exists, and
 otherwise returns an `(X,Y,Z)`-triple of maximum weight. -/
-theorem prop10_trie [DecidableEq V] (hG : ClawFree G) {X Y Z : Finset V}
+theorem prop4_1_trie [DecidableEq V] (hG : ClawFree G) {X Y Z : Finset V}
     (hXYZ : XYZHyp G X Y Z) {w : V → R} {xs ys zs : List V} (hxs : ∀ v, v ∈ xs ↔ v ∈ X)
     (hys : IsWeightOrder w Y ys) (hzs : IsWeightOrder w Z zs) :
     (complementaryTrie G w xs ys zs = none ↔ ¬∃ x y z, IsXYZTriple G X Y Z x y z) ∧
       ∀ x y z, complementaryTrie G w xs ys zs = some (x, y, z) →
         IsMaxXYZTriple G w X Y Z x y z :=
-  ⟨prop10_trie_eq_none_iff hG hXYZ hxs hys hzs,
-    fun _ _ _ h => prop10_trie_eq_some hG hXYZ hxs hys hzs h⟩
+  ⟨prop4_1_trie_eq_none_iff hG hXYZ hxs hys hzs,
+    fun _ _ _ h => prop4_1_trie_eq_some hG hXYZ hxs hys hzs h⟩
 
 /-! ## A wrapper that sorts the three sets (line `tr:sort`) -/
 
@@ -870,7 +870,7 @@ variable [LinearOrder V]
 variable (G) in
 /-- `S` sorted by non-increasing weight (a stable merge sort of `S` listed increasingly for the
 linear order of `V`; this fixes the tie-breaking, but any tie-breaking is covered by
-`prop10_trie`). -/
+`prop4_1_trie`). -/
 def sortByWeight (w : V → R) (S : Finset V) : List V :=
   (S.sort (· ≤ ·)).mergeSort fun a b => decide (w b ≤ w a)
 
@@ -891,13 +891,13 @@ variable (G) in
 def complementaryTrieFinset (w : V → R) (X Y Z : Finset V) : Option (V × V × V) :=
   complementaryTrie G w (X.sort (· ≤ ·)) (sortByWeight w Y) (sortByWeight w Z)
 
-/-- **Proposition 10** (prop:trie), correctness, for `complementaryTrieFinset`. -/
-theorem prop10_trieFinset [DecidableEq V] (hG : ClawFree G) {X Y Z : Finset V}
+/-- **Proposition 4.1** (prop:trie), correctness, for `complementaryTrieFinset`. -/
+theorem prop4_1_trieFinset [DecidableEq V] (hG : ClawFree G) {X Y Z : Finset V}
     (hXYZ : XYZHyp G X Y Z) (w : V → R) :
     (complementaryTrieFinset G w X Y Z = none ↔ ¬∃ x y z, IsXYZTriple G X Y Z x y z) ∧
       ∀ x y z, complementaryTrieFinset G w X Y Z = some (x, y, z) →
         IsMaxXYZTriple G w X Y Z x y z :=
-  prop10_trie hG hXYZ (fun _ => Finset.mem_sort _) (isWeightOrder_sortByWeight w Y)
+  prop4_1_trie hG hXYZ (fun _ => Finset.mem_sort _) (isWeightOrder_sortByWeight w Y)
     (isWeightOrder_sortByWeight w Z)
 
 end Sorting
