@@ -78,15 +78,15 @@ axioms `propext`, `Classical.choice` and `Quot.sound`. There is no `sorry`, `adm
 | Lemma 5.1 (Phases I–II, G* and H⁺ in O(n²)) | [`time_phase2M_le`](lean/MwssClawFree/Cost/Strips.lean#L1140), [`time_phase3PrepM_le`](lean/MwssClawFree/Cost/Phase3.lean#L656), [`StripComposition.isLineGraphRoot`](lean/MwssClawFree/Composition.lean#L582) (H⁺ is the root multigraph of G⁺, Section 5.1) | as Proposition 5.1; NS16 for the strips of the second kind |
 | Section 5.1, definition of G⁺ (Lemma 16 until version 22) | [`lemma16`](lean/MwssClawFree/Recombination.lean#L232), [`StripComposition.lemma16`](lean/MwssClawFree/Composition.lean#L781) | none |
 | Corollary 5.1 (at most α(G) edges) | [`StripComposition.card_le_alpha_of_isStable`](lean/MwssClawFree/Composition.lean#L684), [`StripComposition.card_le_alpha_of_isMatching`](lean/MwssClawFree/Composition.lean#L743), [`StripComposition.cor5_1_matching_cardinality`](lean/MwssClawFree/Composition.lean#L761) | none |
-| Section 5.3 (at most α(G) augmentations) | [`GMG86Spec.numAug_le`](lean/MwssClawFree/Cost/Matching.lean#L270), [`main_phase3_alpha`](lean/MwssClawFree/Cost/Main.lean#L114) | GMG86, (P1)–(P4); Tar83 |
-| Theorem 5.1 (O(n² + n α(G) log n)) | [`main_theorem5_1`](lean/MwssClawFree/Cost/Main.lean#L89), [`main_theorem5_1_quadratic`](lean/MwssClawFree/Cost/Main.lean#L101) | connected components; NS16; NS17; NS21; FOS14, Lemma 3.1; GMG86 |
-| Corollary 5.2 (O(n²) plus one matching) | [`main_corollary5_2`](lean/MwssClawFree/Cost/Main.lean#L177), [`main_corollary5_2_bound`](lean/MwssClawFree/Cost/Main.lean#L194) | as Theorem 5.1, without GMG86 (any exact matching algorithm) |
-| End of Section 5.3 (O(n + m) for bounded α; O(α log α (n + m)) for m ≥ 1 and α(G) ≥ 2; Corollary 19 until 23 December 2026) | [`main_corollary19`](lean/MwssClawFree/Cost/Main.lean#L134), [`main_corollary19_general`](lean/MwssClawFree/Cost/Main.lean#L148) (for every graph, O(α log(α + 2)(n + m + 1))), [`main_linear_time_bounded_alpha`](lean/MwssClawFree/Cost/Main.lean#L161) | as Theorem 5.1 |
-| Section 5.4 (O(n²) for polynomially bounded integer weights) and the extra Theorem 20 | [`main_theorem20_polynomial`](lean/MwssClawFree/Cost/Main.lean#L228), [`main_theorem20`](lean/MwssClawFree/Cost/Main.lean#L210), [`theorem20_wordSize`](lean/MwssClawFree/Cost/WordSize.lean#L441) | as Theorem 5.1, with GMG86 on even integer weights; DPS18 |
+| Section 5.3 (at most α(G) augmentations) | [`GMG86Spec.numAug_le`](lean/MwssClawFree/Cost/Matching.lean#L270), [`main_phase3_alpha`](lean/MwssClawFree/Cost/Main.lean#L115) | GMG86, (P1)–(P4); Tar83 |
+| Theorem 5.1 (O(n² + n α(G) log n)) | [`main_theorem5_1`](lean/MwssClawFree/Cost/Main.lean#L90), [`main_theorem5_1_quadratic`](lean/MwssClawFree/Cost/Main.lean#L102) | connected components; NS16; NS17; NS21; FOS14, Lemma 3.1; GMG86 |
+| Corollary 5.2 (O(n²) plus one matching) | [`main_corollary5_2`](lean/MwssClawFree/Cost/Main.lean#L180), [`main_corollary5_2_bound`](lean/MwssClawFree/Cost/Main.lean#L197) | as Theorem 5.1, without GMG86 (any exact matching algorithm) |
+| End of Section 5.3 (O(n + m) for bounded α; O(α log α (n + m)) for m ≥ 1 and α(G) ≥ 2; Corollary 19 until 23 December 2026) | [`main_corollary19`](lean/MwssClawFree/Cost/Main.lean#L136), [`main_corollary19_general`](lean/MwssClawFree/Cost/Main.lean#L150) (for every graph, O(α log(α + 2)(n + m + 1))), [`main_linear_time_bounded_alpha`](lean/MwssClawFree/Cost/Main.lean#L164) | as Theorem 5.1 |
+| Section 5.4 (O(n²) for polynomially bounded integer weights) and the extra Theorem 20 | [`main_theorem20_polynomial`](lean/MwssClawFree/Cost/Main.lean#L231), [`main_theorem20`](lean/MwssClawFree/Cost/Main.lean#L213), [`theorem20_wordSize`](lean/MwssClawFree/Cost/WordSize.lean#L441) | as Theorem 5.1, with GMG86 on even integer weights; DPS18 |
 
 **Extras.** Four results of earlier versions of the paper are kept in Lean, with their proofs; no result of the
 current paper depends on them: Theorem 4.2 in O(m + 1) time when α(G) ≤ 3
-([`main_theorem4_2_edges`](lean/MwssClawFree/Cost/Main.lean#L245); a remark until 9 December 2026), the former Lemma 16 (ii),
+([`main_theorem4_2_edges`](lean/MwssClawFree/Cost/Main.lean#L248); a remark until 9 December 2026), the former Lemma 16 (ii),
 |S⁺| ≤ |S| ≤ α(G) for the reconstruction
 ([`StripComposition.recon_card_bound`](lean/MwssClawFree/Cost/Reconstruction.lean#L241); until version 21 of 15 December
 2026), and the reduction from triangle detection of the former Section 6, Proposition 22
@@ -109,7 +109,7 @@ explicit constant that depends only on the constants of the cited algorithms.
 | [`NS21.NS21Lemma412weak`](lean/MwssClawFree/NS21/Defs.lean#L347) | every 5-wheel lies in a strip C with α(C) ≤ 3 | Nobili and Sassano (2021), Lemma 4.12, p. 424 |
 | [`NS21.FouquetLemma`](lean/MwssClawFree/NS21/Defs.lean#L358) | every vertex is regular or the centre of a 5-wheel | Faenza, Oriolo and Stauffer (2014), Lemma 3.1, p. 20:11 (Fouquet 1993) |
 | [`GMG86Spec`](lean/MwssClawFree/Cost/Matching.lean#L233) | properties (P1)–(P4) (the names that Section 5.3 of the paper gave them until 23 December 2026; the paper now cites [Tar83, Sections 9.2 and 9.4] and [GMG86, Section 6]) of the weighted matching algorithm | Galil, Micali and Gabow (1986), Sections 4 and 6, pp. 124–129 |
-| [`DPS18Spec`](lean/MwssClawFree/Cost/Integer.lean#L390) | maximum-weight perfect matching with integer weights in O(m√n log(nN)) time | Duan, Pettie and Su (2018), Theorem 4.3 |
+| [`DPS18Spec`](lean/MwssClawFree/Cost/Integer.lean#L391) | maximum-weight perfect matching with integer weights in O(m√n log(nN)) time | Duan, Pettie and Su (2018), Theorem 4.3 |
 | [`ComponentsSpec`](lean/MwssClawFree/Cost/Components.lean#L434) | connected components in O(n + m) time | Hopcroft and Tarjan (1973) |
 
 The docstring of each hypothesis quotes the cited statement. Lemmas 4.7 and 4.12 of Nobili and Sassano (2021) are
