@@ -768,7 +768,7 @@ end IntTime
 
 section Theorem20
 
-variable {comps : CompAlg} {ns17 : GraphAlg Finset} {thm4_2 : Thm4_2Cost ℤ} {ns16 : MWSSAlg ℤ}
+variable {comps : CompAlg} {ns17 : GraphAlg Finset} {thm4_6 : Thm4_6Cost ℤ} {ns16 : MWSSAlg ℤ}
   {ns21 : GraphAlg NS21Result} {gmg dps : MatchAlg ℤ} {cc c17 c16 c21 cG cD : ℕ}
 
 /-- The budget of the [GMG86] route on a graph with `n_Γ ≤ 3n`, `m_Γ ≤ 3n`, `r = a`. -/
@@ -780,8 +780,8 @@ def budgetD (cD N n : ℕ) : ℕ :=
   51 * n + cD * (9 * n * (3 * Nat.sqrt n + 2) * (Nat.log 2 (6 * n * N) + 1) + 15 * n + 1)
 
 /-- The explicit constant of Theorem 20. -/
-def C20 (cc c17 c16 c21 cG cD C4_2 : ℕ) : ℕ :=
-  3 * (cc + 2) + 2 * (connConst cc c17 c16 c21 C4_2 + 56 * cG + 32 * cD + 120) + 2 * (28 * cG + 270 * cD)
+def C20 (cc c17 c16 c21 cG cD C4_6 : ℕ) : ℕ :=
+  3 * (cc + 2) + 2 * (connConst cc c17 c16 c21 C4_6 + 56 * cG + 32 * cD + 120) + 2 * (28 * cG + 270 * cD)
 
 /-- **Theorem 20** (`thm:global-int`), with its explicit constant: for integer weights of magnitude at
 most `W ≥ 1`, the algorithm `mwssClawFree` with the integer matching algorithm `intMatch` (the
@@ -793,9 +793,9 @@ theorem theorem20_explicit (hcomps : ComponentsSpec comps cc) (h17 : NS17Spec ns
     {W : Type} [Fintype W] [DecidableEq W] (G : SimpleGraph W) [DecidableRel G.Adj]
     (I : AdjList G) (w : W → ℤ) (Wm : ℕ) (hWm : 1 ≤ Wm) (hw : ∀ v, |w v| ≤ Wm)
     (hcf : ClawFree G) :
-    IsMWSS G w (mwssClawFree comps ns17 thm4_2 ns16 ns21 (intMatch gmg dps) G I w).ret ∧
-    (mwssClawFree comps ns17 thm4_2 ns16 ns21 (intMatch gmg dps) G I w).time ≤
-      C20 cc c17 c16 c21 cG cD thm4_2.C * (Fintype.card W ^ 2 +
+    IsMWSS G w (mwssClawFree comps ns17 thm4_6 ns16 ns21 (intMatch gmg dps) G I w).ret ∧
+    (mwssClawFree comps ns17 thm4_6 ns16 ns21 (intMatch gmg dps) G I w).time ≤
+      C20 cc c17 c16 c21 cG cD thm4_6.C * (Fintype.card W ^ 2 +
         min (Fintype.card W * alpha G * Nat.log 2 (Fintype.card W))
           (Fintype.card W * Nat.sqrt (Fintype.card W) * (Nat.log 2 (Fintype.card W * Wm) + 1)) +
         1) := by
@@ -843,7 +843,7 @@ theorem theorem20_explicit (hcomps : ComponentsSpec comps cc) (h17 : NS17Spec ns
     have := min_le_min hG hD
     simp only [Bf]
     omega
-  have ht := time_mwssClawFree_le_sum (thm4_2 := thm4_2) hcomps h17 h16 h21
+  have ht := time_mwssClawFree_le_sum (thm4_6 := thm4_6) hcomps h17 h16 h21
     (intMatch_correct hgmg hdps) G I w hcf hWb hB
   obtain ⟨hLc, -⟩ := hcomps G I
   beta_reduce at hLc ht
@@ -852,7 +852,7 @@ theorem theorem20_explicit (hcomps : ComponentsSpec comps cc) (h17 : NS17Spec ns
   set α := alpha G
   set lg := Nat.log 2 n
   set Λ := Nat.log 2 (n * Wm) + 1
-  set Kc := connConst cc c17 c16 c21 thm4_2.C
+  set Kc := connConst cc c17 c16 c21 thm4_6.C
   set Q := Kc + 56 * cG + 32 * cD + 120
   -- per component
   have hper : ∀ K ∈ L.toFinset, Kc * (K.D.card ^ 2 + 1) + Bf K.D.card (alpha (indG G K.D)) +
@@ -937,7 +937,7 @@ theorem theorem20_explicit (hcomps : ComponentsSpec comps cc) (h17 : NS17Spec ns
   have hn : n ≤ n ^ 2 := Nat.le_self_pow (by norm_num) _
   have q1 := Nat.mul_le_mul_left Q hsq
   have q2 := Nat.mul_le_mul_left (cc + 2) (show n + G.edgeFinset.card + 1 ≤ 3 * (n ^ 2 + 1) by omega)
-  have e : C20 cc c17 c16 c21 cG cD thm4_2.C * (n ^ 2 + min (n * α * lg) (n * Nat.sqrt n * Λ) + 1) =
+  have e : C20 cc c17 c16 c21 cG cD thm4_6.C * (n ^ 2 + min (n * α * lg) (n * Nat.sqrt n * Λ) + 1) =
       3 * ((cc + 2) * (n ^ 2 + 1)) + 2 * (Q * (n ^ 2 + 1)) +
         2 * ((28 * cG + 270 * cD) * min (n * α * lg) (n * Nat.sqrt n * Λ)) +
         (3 * (cc + 2) + 2 * Q) * min (n * α * lg) (n * Nat.sqrt n * Λ) +
@@ -949,7 +949,7 @@ theorem theorem20_explicit (hcomps : ComponentsSpec comps cc) (h17 : NS17Spec ns
   omega
 
 /-- **Theorem 20** (`thm:global-int`): there is a constant `C`, depending only on the constants of
-the literature hypotheses and on the constant of Theorem 4.2, such that for every claw-free graph
+the literature hypotheses and on the constant of Theorem 4.6, such that for every claw-free graph
 with integer weights of magnitude at most `W ≥ 1` the algorithm returns a maximum-weight stable set
 in at most `C (n² + min {n α(G) ⌊log₂ n⌋, n ⌊√n⌋ (⌊log₂ (n W)⌋ + 1)} + 1)` steps. -/
 theorem theorem20 (hcomps : ComponentsSpec comps cc) (h17 : NS17Spec ns17 c17)
@@ -957,13 +957,13 @@ theorem theorem20 (hcomps : ComponentsSpec comps cc) (h17 : NS17Spec ns17 c17)
     (hdps : DPS18Spec dps cD) :
     ∃ C : ℕ, ∀ {W : Type} [Fintype W] [DecidableEq W] (G : SimpleGraph W) [DecidableRel G.Adj]
       (I : AdjList G) (w : W → ℤ) (Wm : ℕ), 1 ≤ Wm → (∀ v, |w v| ≤ Wm) → ClawFree G →
-      IsMWSS G w (mwssClawFree comps ns17 thm4_2 ns16 ns21 (intMatch gmg dps) G I w).ret ∧
-      (mwssClawFree comps ns17 thm4_2 ns16 ns21 (intMatch gmg dps) G I w).time ≤
+      IsMWSS G w (mwssClawFree comps ns17 thm4_6 ns16 ns21 (intMatch gmg dps) G I w).ret ∧
+      (mwssClawFree comps ns17 thm4_6 ns16 ns21 (intMatch gmg dps) G I w).time ≤
         C * (Fintype.card W ^ 2 +
           min (Fintype.card W * alpha G * Nat.log 2 (Fintype.card W))
             (Fintype.card W * Nat.sqrt (Fintype.card W) * (Nat.log 2 (Fintype.card W * Wm) + 1)) +
           1) :=
-  ⟨C20 cc c17 c16 c21 cG cD thm4_2.C, fun G _ I w Wm hWm hw hcf =>
+  ⟨C20 cc c17 c16 c21 cG cD thm4_6.C, fun G _ I w Wm hWm hw hcf =>
     theorem20_explicit hcomps h17 h16 h21 hgmg hdps G I w Wm hWm hw hcf⟩
 
 /-- **Theorem 20, "in particular"** (`thm:global-int`): for integer weights of magnitude
@@ -975,10 +975,10 @@ theorem theorem20_polynomial (hcomps : ComponentsSpec comps cc) (h17 : NS17Spec 
     ∃ C : ℕ, ∀ {W : Type} [Fintype W] [DecidableEq W] (G : SimpleGraph W) [DecidableRel G.Adj]
       (I : AdjList G) (w : W → ℤ) (Wm : ℕ), 1 ≤ Wm → Wm ≤ Fintype.card W ^ k →
       (∀ v, |w v| ≤ Wm) → ClawFree G →
-      IsMWSS G w (mwssClawFree comps ns17 thm4_2 ns16 ns21 (intMatch gmg dps) G I w).ret ∧
-      (mwssClawFree comps ns17 thm4_2 ns16 ns21 (intMatch gmg dps) G I w).time ≤
+      IsMWSS G w (mwssClawFree comps ns17 thm4_6 ns16 ns21 (intMatch gmg dps) G I w).ret ∧
+      (mwssClawFree comps ns17 thm4_6 ns16 ns21 (intMatch gmg dps) G I w).time ≤
         C * (Fintype.card W ^ 2 + 1) := by
-  refine ⟨C20 cc c17 c16 c21 cG cD thm4_2.C * (2 * k + 4), ?_⟩
+  refine ⟨C20 cc c17 c16 c21 cG cD thm4_6.C * (2 * k + 4), ?_⟩
   intro W _ _ G _ I w Wm hWm hWk hw hcf
   obtain ⟨h1, h2⟩ := theorem20_explicit hcomps h17 h16 h21 hgmg hdps G I w Wm hWm hw hcf
   refine ⟨h1, h2.trans ?_⟩
@@ -1001,7 +1001,7 @@ theorem theorem20_polynomial (hcomps : ComponentsSpec comps cc) (h17 : NS17Spec 
       _ ≤ (2 * k + 3) * (n * n) := Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ hss)
       _ = (2 * k + 3) * n ^ 2 := by ring
   have hmin := (min_le_right (n * alpha G * Nat.log 2 n) _).trans key
-  refine le_trans (Nat.mul_le_mul_left (C20 cc c17 c16 c21 cG cD thm4_2.C) ?_)
+  refine le_trans (Nat.mul_le_mul_left (C20 cc c17 c16 c21 cG cD thm4_6.C) ?_)
     (le_of_eq (mul_assoc _ _ _).symm)
   have e : (2 * k + 4) * (n ^ 2 + 1) = (2 * k + 3) * n ^ 2 + n ^ 2 + 2 * k + 4 := by ring
   omega

@@ -1,7 +1,7 @@
 import MwssClawFree.LineGraph
 
 /-!
-# The remark on `G⁺` (former Lemma 16) and Corollary 5.1 (Section 5.2: every matching of `H⁺` has at most `α(G)` edges)
+# The remark on `G⁺` (former Lemma 16) and Corollary 5.3 (Section 5.2: every matching of `H⁺` has at most `α(G)` edges)
 
 Paper objects covered (Section 5):
 
@@ -19,10 +19,10 @@ Paper objects covered (Section 5):
   `MwssClawFree.Cost`.
 * The remark on `G⁺` in Section 5.1 (Lemma 16, `lem:positive-charge`, until version 22): `lemma16`, with its two parts `lemma16_i` (same optimal value)
   and `lemma16_isMWSS` (every maximum-weight stable set of `G⁺` is one of `G*`). No hypothesis.
-* Corollary 5.1 (`cor:matching-cardinality`), for an arbitrary `G*` satisfying the interface:
-  `cor5_1_matching_cardinality` (maximum-weight matchings of the positive root `H⁺`),
-  `cor5_1_filter_of_isMaxWeightMatching` (maximum-weight matchings of `H`, after their edges of
-  weight zero are discarded; a Lean extra since version 23, where Corollary 5.1 is stated for `H⁺`
+* Corollary 5.3 (`cor:matching-cardinality`), for an arbitrary `G*` satisfying the interface:
+  `cor5_3_matching_cardinality` (maximum-weight matchings of the positive root `H⁺`),
+  `cor5_3_filter_of_isMaxWeightMatching` (maximum-weight matchings of `H`, after their edges of
+  weight zero are discarded; a Lean extra since version 23, where Corollary 5.3 is stated for `H⁺`
   only), and `isMaxWeightMatching_of_pos` (a maximum-weight matching of `H⁺`
   is a maximum-weight matching of `H`). The proof of the paper, for every stable set of `G⁺` and
   with no hypothesis, is `StripComposition.card_le_alpha_of_isStable` in
@@ -32,8 +32,8 @@ Paper objects covered (Section 5):
   maximum-weight stable set `S` of `G` with `|S⁺| ≤ |S| ≤ α(G)` (`reconstruction_card_le`,
   `reconstruction_card_bound`, with the counting step `card_le_card_of_local`, and the composition
   step `lemma16_composition`).
-* An example (`Cor5_1Example`) showing that the words "after the root edges of weight zero are
-  discarded" in Corollary 5.1 cannot be dropped: a maximum-weight matching of `H` itself may have
+* An example (`Cor5_3Example`) showing that the words "after the root edges of weight zero are
+  discarded" in Corollary 5.3 cannot be dropped: a maximum-weight matching of `H` itself may have
   more than `α(G)` edges. It also shows that the hypotheses `FOS14Replacement`,
   `CompositionIdentity` and `IsLineGraphRoot` are jointly satisfiable.
 
@@ -60,7 +60,7 @@ zero (`posEdges`).
 
 The remark on `G⁺` (former Lemma 16) holds for an arbitrary composition of strips; its Lean version in this
 file needs no hypothesis at all. The interface `FOS14Replacement` is used only by the extra
-`reconstruction_card_bound` and by the versions of Corollary 5.1 of this file; the final theorems
+`reconstruction_card_bound` and by the versions of Corollary 5.3 of this file; the final theorems
 do not use it. For the composition built by the algorithm (`MwssClawFree.Composition`, with the
 strips of NS21 by `MwssClawFree.NS21.Spec`), the three hypotheses are proved, and the extra is
 proved for the reconstruction used by the algorithm (`StripComposition.recon_card_bound`).
@@ -125,7 +125,7 @@ In this file `G` and `Gstar` are parameters constrained by this interface; the c
 replacement graph are constructed in `MwssClawFree.Composition`. The field `reconstruction` includes, from FOS14,
 Lemma 2.8, the conclusion that the reconstructed set is a maximum-weight stable set of `G`; it does
 not include any cardinality bound, which is what `reconstruction_card_le` and the versions of
-Corollary 5.1 of this file prove from it. -/
+Corollary 5.3 of this file prove from it. -/
 structure FOS14Replacement (G : SimpleGraph V) (Gstar : SimpleGraph (ReplVertex strips)) :
     Prop where
   /-- The strips are vertex-disjoint (FOS14, Definition 2.3; for NS21 the strips are connected
@@ -135,7 +135,7 @@ structure FOS14Replacement (G : SimpleGraph V) (Gstar : SimpleGraph (ReplVertex 
   Proposition 5.1 (i)). -/
   gadget_clique : ∀ i (g g' : Fin (strips i).kind.gadgetCard), g ≠ g' → Gstar.Adj ⟨i, g⟩ ⟨i, g'⟩
   /-- The reconstruction (FOS14, Lemma 2.8 and its proof, iterated over the strips; Proposition
-  14 (iv)). In FOS14 the reconstruction replaces a selected gadget vertex `g` of the strip `G_i` by
+  5.1 (iv)). In FOS14 the reconstruction replaces a selected gadget vertex `g` of the strip `G_i` by
   a maximum-weight stable set `S_i` of the boundary variant represented by `g` (`G_i`,
   `G_i \ A₂`, `G_i \ A₁`, or in case (ii) the graph `Ĝ_i` whose optimum is the maximum of the three
   displayed values), so that `S ∩ V(G_i) = S_i` and `w(S_i) = δ_i + w*(g)`; only this weight is
@@ -149,7 +149,7 @@ the algorithm it is proved (`StripComposition.compositionIdentity`).
 
 FOS14 proves it for an arbitrary composition of strips. For the strips of NS21 it presupposes that
 `G` is their FOS14 composition, which is not explicit in NS21 and is derived in Section S3 of the
-Supplementary Information (`app:ns21`), as stated after Proposition 14. The remark on `G⁺` does not need it;
+Supplementary Information (`app:ns21`), as stated after Proposition 5.1. The remark on `G⁺` does not need it;
 it is used only in `lemma16_composition`. -/
 def CompositionIdentity (G : SimpleGraph V) [DecidableRel G.Adj]
     (Gstar : SimpleGraph (ReplVertex strips)) [DecidableRel Gstar.Adj] : Prop :=
@@ -245,7 +245,7 @@ theorem lemma16_composition (hcomp : CompositionIdentity strips w G Gstar)
   rw [hcomp, ((isMWSS_iff _ _).1 (lemma16_isMWSS hS)).2]
 
 /-- **Lean extra: the former Lemma 16 (ii)** (in the paper until version 21, 15 December 2026,
-removed there because no proof used it and Corollary 5.1 supersedes it), in a strengthened form:
+removed there because no proof used it and Corollary 5.3 supersedes it), in a strengthened form:
 every maximum-weight stable set `S⁺` of `G⁺` is converted by the reconstruction of FOS14 into a
 maximum-weight stable set `S` of `G`, and **every** such reconstruction satisfies
 `|S⁺| ≤ |S| ≤ α(G)`. -/
@@ -276,17 +276,17 @@ theorem reconstruction_card_bound (hF : FOS14Replacement strips w G Gstar) :
 
 end Replacement
 
-/-! ## Corollary 5.1 -/
+/-! ## Corollary 5.3 -/
 
 section Root
 
 variable {X E W : Type*} [DecidableEq X]
 
 /-- **The root multigraph** (FOS14, Corollary 2.9, built on Lemma 2.1 (Krausz); Proposition
-5.1 (iv) of the paper until version 22): `G*` is the line graph of the root multigraph `H`, the bijection `φ` between
+14 (iv) of the paper until version 22): `G*` is the line graph of the root multigraph `H`, the bijection `φ` between
 the replacement vertices and the root edges being a graph isomorphism from `G*` onto `L(H)`. For
 the composition built by the algorithm it is proved (`StripComposition.isLineGraphRoot`); the
-paper describes `H` explicitly after Proposition 14. -/
+paper described `H` after Proposition 14 until version 22, and builds `H⁺` directly since version 23. -/
 structure IsLineGraphRoot (Gstar : SimpleGraph W) (H : Multigraph X E) (φ : W ≃ E) : Prop where
   /-- `φ` is an isomorphism from `G*` onto `L(H)`. -/
   adj_iff : ∀ a b, Gstar.Adj a b ↔ H.lineGraph.Adj (φ a) (φ b)
@@ -326,14 +326,14 @@ def posEdges (φ : ReplVertex strips ≃ E) : Finset E :=
 variable {strips w} {G : SimpleGraph V} [DecidableRel G.Adj]
   {Gstar : SimpleGraph (ReplVertex strips)} [DecidableRel Gstar.Adj] {φ : ReplVertex strips ≃ E}
 
-/-- **Corollary 5.1** (cor:matching-cardinality): after the root edges of weight zero are
+/-- **Corollary 5.3** (cor:matching-cardinality): after the root edges of weight zero are
 discarded, every maximum-weight matching of the root multigraph has at most `α(G)` edges. Here `M`
 is a maximum-weight matching of the positive root `H⁺`, that is, of `H` restricted to
 `posEdges`. This version, for an arbitrary graph `G*`, takes `FOS14Replacement` and
 `IsLineGraphRoot` as hypotheses and goes through the reconstruction; for every composition of
 strips, the statement is proved without hypotheses, by the proof of the paper
-(`StripComposition.cor5_1_matching_cardinality`). -/
-theorem cor5_1_matching_cardinality (hF : FOS14Replacement strips w G Gstar)
+(`StripComposition.cor5_3_matching_cardinality`). -/
+theorem cor5_3_matching_cardinality (hF : FOS14Replacement strips w G Gstar)
     (hroot : IsLineGraphRoot Gstar H φ) {M : Finset E}
     (hM : H.IsMaxWeightMatchingOn (rootWeight strips w φ) (posEdges strips w φ) M) :
     M.card ≤ alpha G := by
@@ -379,15 +379,15 @@ theorem isMaxWeightMatching_of_pos {M : Finset E}
   have := hM.2.2 _ hsub hmat
   rwa [wt, Finset.sum_filter_ne_zero] at this
 
-/-- **Corollary 5.1, for the maximum-weight matchings of `H`** (cor:matching-cardinality; the clause on `H` until version 22, a Lean extra since version 23): if `M`
+/-- **Corollary 5.3, for the maximum-weight matchings of `H`** (cor:matching-cardinality; the clause on `H` until version 22, a Lean extra since version 23): if `M`
 is a maximum-weight matching of the whole root multigraph `H`, then discarding its edges of weight
 zero leaves at most `α(G)` edges. Without the discarding the bound can fail, see
-`Cor5_1Example.maxWeightMatching_exceeds_alpha`. -/
-theorem cor5_1_filter_of_isMaxWeightMatching (hF : FOS14Replacement strips w G Gstar)
+`Cor5_3Example.maxWeightMatching_exceeds_alpha`. -/
+theorem cor5_3_filter_of_isMaxWeightMatching (hF : FOS14Replacement strips w G Gstar)
     (hroot : IsLineGraphRoot Gstar H φ) {M : Finset E}
     (hM : H.IsMaxWeightMatchingOn (rootWeight strips w φ) univ M) :
     (M.filter fun e => rootWeight strips w φ e ≠ 0).card ≤ alpha G := by
-  refine cor5_1_matching_cardinality hF hroot ⟨filter_subset_filter _ (subset_univ _), ?_, ?_⟩
+  refine cor5_3_matching_cardinality hF hroot ⟨filter_subset_filter _ (subset_univ _), ?_, ?_⟩
   · exact fun e he f hf hef => hM.2.1 (mem_of_mem_filter e he) (mem_of_mem_filter f hf) hef
   · intro M' _ hM'
     have := hM.2.2 M' (subset_univ _) hM'
@@ -396,7 +396,7 @@ theorem cor5_1_filter_of_isMaxWeightMatching (hF : FOS14Replacement strips w G G
 
 end Root
 
-/-! ## The discarding of the zero edges in Corollary 5.1 is necessary
+/-! ## The discarding of the zero edges in Corollary 5.3 is necessary
 
 A composition of two strips for which a maximum-weight matching of the root multigraph `H`
 has more than `α(G)` edges (it uses an edge of weight zero). `G` is the edge `uv` with unit
@@ -407,7 +407,7 @@ composition is the edge `uv`, `α(G) = 1`, and `α_w(G) = 1`. The replacement we
 `δ_0 = δ_1 = 0`, `w*(g_1) = w*(g_2) = 0`, `w*(g_3) = w*(g) = 1`. In the root, `g_1 = Px` and
 `g = P'y` are disjoint, so `{g_1, g}` is a matching of weight `1 = α_{w*}(G*)` with two edges. -/
 
-namespace Cor5_1Example
+namespace Cor5_3Example
 
 /-- The composed graph: the edge `uv`, with `u = 0` and `v = 1`. -/
 def G : SimpleGraph (Fin 2) := ⊤
@@ -485,14 +485,14 @@ theorem wstar_values :
   decide
 
 
-/-- **The discarding in Corollary 5.1 is necessary**: for this instance all the hypotheses of
-Corollary 5.1 hold, and `H` has a maximum-weight matching with more than `α(G)` edges. -/
+/-- **The discarding in Corollary 5.3 is necessary**: for this instance all the hypotheses of
+Corollary 5.3 hold, and `H` has a maximum-weight matching with more than `α(G)` edges. -/
 theorem maxWeightMatching_exceeds_alpha :
     FOS14Replacement strips w G Gstar ∧ CompositionIdentity strips w G Gstar ∧
       IsLineGraphRoot Gstar H φ ∧
       ∃ M, H.IsMaxWeightMatchingOn (rootWeight strips w φ) univ M ∧ alpha G < M.card :=
   ⟨fos14, comp, root, _, maxM, big⟩
 
-end Cor5_1Example
+end Cor5_3Example
 
 end MwssClawFree

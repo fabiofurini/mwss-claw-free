@@ -85,7 +85,7 @@ window.MWSS = window.MWSS || {};
     return {h, hp, outside, Nh, caseI, caseII, pairsII: ii.pairs, T};
   };
 
-  // ---- Definition 3.1: the partition induced by T = {s, t}
+  // ---- Definition 3.2: the partition induced by T = {s, t}
   A.partition = (G, s, t) => {
     const Fs = [], Ft = [], W = [], SF = [];
     for (let v = 0; v < G.n; v++) {

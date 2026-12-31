@@ -2,7 +2,7 @@ import MwssClawFree.Cost.Components
 import MwssClawFree.Composition
 
 /-!
-# Phases I and II: the decomposition and the strip optimization (Lemma 5.1)
+# Phases I and II: the decomposition and the strip optimization (Lemma 5.2)
 
 Paper objects covered (Section 5.1, `sec:fos`):
 
@@ -19,7 +19,7 @@ Paper objects covered (Section 5.1, `sec:fos`):
   (`variantListsM`), the variant is solved one connected component at a time with the choice of
   the algorithm of Section 5.1 (`solveVariant`), and the optimal value is computed; all the strips
   are processed by `phase2M`;
-* **Lemma 5.1** (`lem:strips-cost`), its Phase II part: correctness of the computed values and
+* **Lemma 5.2** (`lem:strips-cost`), its Phase II part: correctness of the computed values and
   stable sets (`NS21Output.solveStrip_spec`, `NS21Output.map_fst_solveStrip`) and the bound `O(n²)`
   (`NS21Output.time_phase2M_le`), proved from the sums
   `∑_i n_i = n`, `∑_i n_i² ≤ n²` and `∑_i (size of the adjacency lists of strip i) ≤ 2m`, the
@@ -699,11 +699,11 @@ theorem alpha_le_of_embedding {W W' : Type} [Fintype W] [DecidableEq W] [Fintype
 
 /-! ### Solving one boundary variant -/
 
-variable [Fintype V] (comps : CompAlg) (ns17 : GraphAlg Finset) (thm4_2 : Thm4_2Cost R)
+variable [Fintype V] (comps : CompAlg) (ns17 : GraphAlg Finset) (thm4_6 : Thm4_6Cost R)
   (ns16 : MWSSAlg R)
 
 /-- **Cost of solving a graph one component at a time with the choice of the algorithm of
-Section 5.1** (proof of Lemma 5.1): `O(n² + n + m + 1)`, using `∑_D n_D √m_D ≤ ∑_D n_D² ≤ n²`,
+Section 5.1** (proof of Lemma 5.2): `O(n² + n + m + 1)`, using `∑_D n_D √m_D ≤ ∑_D n_D² ≤ n²`,
 `∑_D n_D = n`, `∑_D m_D ≤ m` and at most `n` components. -/
 theorem time_compsChoose_le {W : Type} [Fintype W] [DecidableEq W] (Gv : SimpleGraph W)
     [DecidableRel Gv.Adj] (J : AdjList Gv) (w : W → R) {cc c17 c16 : ℕ}
@@ -711,29 +711,29 @@ theorem time_compsChoose_le {W : Type} [Fintype W] [DecidableEq W] (Gv : SimpleG
     (hcond : ∀ K ∈ (comps Gv J).ret, ClawFree (indG Gv K.D) ∧ (indG Gv K.D).Connected ∧
       (4 ≤ alpha (indG Gv K.D) → ClawNetFree (indG Gv K.D))) :
     (comps Gv J).time + (byComponents (comps Gv J).ret fun K =>
-        chooseSolve _ ns17 thm4_2 ns16 K.I fun x => w x.1).time ≤
-      (cc + (c17 + thm4_2.C + c16) + 2) * (Fintype.card W ^ 2 + 2 * Fintype.card W +
+        chooseSolve _ ns17 thm4_6 ns16 K.I fun x => w x.1).time ≤
+      (cc + (c17 + thm4_6.C + c16) + 2) * (Fintype.card W ^ 2 + 2 * Fintype.card W +
         Gv.edgeFinset.card + 1) := by
   obtain ⟨hLc, hct⟩ := hcomps Gv J
   beta_reduce at hct hLc
   set L := (comps Gv J).ret
   set n := Fintype.card W
   set m := Gv.edgeFinset.card
-  have hb := time_byComponents_le L (fun K => chooseSolve _ ns17 thm4_2 ns16 K.I fun x => w x.1)
-  have hterm : ∀ K ∈ L, (chooseSolve _ ns17 thm4_2 ns16 K.I fun x => w x.1).time + 2 * K.D.card +
+  have hb := time_byComponents_le L (fun K => chooseSolve _ ns17 thm4_6 ns16 K.I fun x => w x.1)
+  have hterm : ∀ K ∈ L, (chooseSolve _ ns17 thm4_6 ns16 K.I fun x => w x.1).time + 2 * K.D.card +
       2 * (indG Gv K.D).edgeFinset.card ≤
-      (c17 + thm4_2.C + c16) * (K.D.card ^ 2 + K.D.card + (indG Gv K.D).edgeFinset.card + 1) +
+      (c17 + thm4_6.C + c16) * (K.D.card ^ 2 + K.D.card + (indG Gv K.D).edgeFinset.card + 1) +
         2 * K.D.card + 2 * (indG Gv K.D).edgeFinset.card := by
     intro K hK
     obtain ⟨h1, h2, h3⟩ := hcond K hK
-    have ht := time_chooseSolve_le (thm4_2 := thm4_2) h17 h16 K.I (fun x => w x.1) h1 h2 h3
+    have ht := time_chooseSolve_le (thm4_6 := thm4_6) h17 h16 K.I (fun x => w x.1) h1 h2 h3
     beta_reduce at ht
     rw [Fintype.card_coe] at ht
     have hs := sqrt_edges_le (indG Gv K.D)
     rw [Fintype.card_coe] at hs
     have h4 : K.D.card * Nat.sqrt (indG Gv K.D).edgeFinset.card ≤ K.D.card ^ 2 := by
       rw [sq]; exact Nat.mul_le_mul_left _ hs
-    have h5 := Nat.mul_le_mul_left (c17 + thm4_2.C + c16) (show K.D.card * Nat.sqrt (indG Gv K.D).edgeFinset.card +
+    have h5 := Nat.mul_le_mul_left (c17 + thm4_6.C + c16) (show K.D.card * Nat.sqrt (indG Gv K.D).edgeFinset.card +
       K.D.card + (indG Gv K.D).edgeFinset.card + 1 ≤ K.D.card ^ 2 + K.D.card +
       (indG Gv K.D).edgeFinset.card + 1 by omega)
     omega
@@ -746,16 +746,16 @@ theorem time_compsChoose_le {W : Type} [Fintype W] [DecidableEq W] (Gv : SimpleG
   have hsq : ∑ K ∈ L.toFinset, K.D.card ^ 2 ≤ n ^ 2 :=
     calc _ ≤ (∑ K ∈ L.toFinset, K.D.card) ^ 2 := sum_sq_le_sq_sum _ _
       _ = n ^ 2 := by rw [hn]
-  have hdist : ∑ K ∈ L.toFinset, ((c17 + thm4_2.C + c16) * (K.D.card ^ 2 + K.D.card +
+  have hdist : ∑ K ∈ L.toFinset, ((c17 + thm4_6.C + c16) * (K.D.card ^ 2 + K.D.card +
       (indG Gv K.D).edgeFinset.card + 1) + 2 * K.D.card + 2 * (indG Gv K.D).edgeFinset.card) =
-      (c17 + thm4_2.C + c16) * (∑ K ∈ L.toFinset, K.D.card ^ 2 + ∑ K ∈ L.toFinset, K.D.card +
+      (c17 + thm4_6.C + c16) * (∑ K ∈ L.toFinset, K.D.card ^ 2 + ∑ K ∈ L.toFinset, K.D.card +
         ∑ K ∈ L.toFinset, (indG Gv K.D).edgeFinset.card + L.toFinset.card) +
       2 * ∑ K ∈ L.toFinset, K.D.card + 2 * ∑ K ∈ L.toFinset, (indG Gv K.D).edgeFinset.card := by
     rw [sum_add_distrib, sum_add_distrib, ← mul_sum, ← mul_sum, ← mul_sum, sum_add_distrib,
       sum_add_distrib, sum_add_distrib, card_eq_sum_ones]
-  have hcp : (c17 + thm4_2.C + c16) * (∑ K ∈ L.toFinset, K.D.card ^ 2 + ∑ K ∈ L.toFinset, K.D.card +
+  have hcp : (c17 + thm4_6.C + c16) * (∑ K ∈ L.toFinset, K.D.card ^ 2 + ∑ K ∈ L.toFinset, K.D.card +
       ∑ K ∈ L.toFinset, (indG Gv K.D).edgeFinset.card + L.toFinset.card) ≤
-      (c17 + thm4_2.C + c16) * (n ^ 2 + 2 * n + m + 1) := Nat.mul_le_mul_left _ (by omega)
+      (c17 + thm4_6.C + c16) * (n ^ 2 + 2 * n + m + 1) := Nat.mul_le_mul_left _ (by omega)
   have hcc : cc * (n + m + 1) ≤ cc * (n ^ 2 + 2 * n + m + 1) := Nat.mul_le_mul_left _ (by omega)
   rw [Nat.add_mul, Nat.add_mul]
   omega
@@ -779,10 +779,10 @@ def variantCore (i : Fin o.k) (p : Bool → Bool → Bool) (w : V → R)
     (J : AdjList (indG (o.C.strip i).graph (o.vsetL i p))) : TimeM (Finset V) := do
   let _ ← steps (J.vs.length + (J.vs.map fun v => (J.adj v).length).sum) ()
   let L ← comps _ J
-  let S ← byComponents L fun K => chooseSolve _ ns17 thm4_2 ns16 K.I fun x => w x.1.1
+  let S ← byComponents L fun K => chooseSolve _ ns17 thm4_6 ns16 K.I fun x => w x.1.1
   steps S.card (S.map (Function.Embedding.subtype _))
 
-/-- **Solving a boundary variant** (Section 5.1 and proof of Lemma 5.1): build its adjacency lists
+/-- **Solving a boundary variant** (Section 5.1 and proof of Lemma 5.2): build its adjacency lists
 from those of the strip, solve it one component at a time, and compute the optimal value (one
 addition per vertex of the returned set). The membership arrays of the two extremities are given,
 with the proof of their content. -/
@@ -792,10 +792,10 @@ def solveVariant (hL : o.ListsOK) (i : Fin o.k) (p : Bool → Bool → Bool) (xs
     TimeM (R × Finset V) := do
   let r ← withSpec (o.variantListsM i mA₁.val mA₂.val p xs) (o.vsS i p, o.adjS i p)
     (by rw [mA₁.2, mA₂.2]; exact o.ret_variantListsM i p xs)
-  let S ← variantCore comps ns17 thm4_2 ns16 i p w (mkAdj hL i p r.val r.property)
+  let S ← variantCore comps ns17 thm4_6 ns16 i p w (mkAdj hL i p r.val r.property)
   steps (2 * S.card) (wt w S, S)
 
-variable {comps ns17 thm4_2 ns16} {G : SimpleGraph V} [DecidableRel G.Adj] {cc c17 c16 : ℕ}
+variable {comps ns17 thm4_6 ns16} {G : SimpleGraph V} [DecidableRel G.Adj] {cc c17 c16 : ℕ}
 
 /-- The three conditions of `chooseSolve_isMWSS` hold on every component of a boundary variant:
 it is claw-free (an induced subgraph of `G`, Proposition 5.1 (iii)), connected, and, if its stability
@@ -842,12 +842,12 @@ theorem variantCore_isMWSSOn (hV : o.Valid R G) (hcf : ClawFree G)
     (i : Fin o.k) {p : Bool → Bool → Bool} (hp : p ∈ (o.C.strip i).kind.variantRules)
     (w : V → R) (J : AdjList (indG (o.C.strip i).graph (o.vsetL i p))) :
     IsMWSSOn (o.C.strip i).graph w ((o.C.strip i).vset p)
-      (variantCore comps ns17 thm4_2 ns16 i p w J).ret := by
+      (variantCore comps ns17 thm4_6 ns16 i p w J).ret := by
   obtain ⟨hLc, -⟩ := hcomps _ J
   unfold variantCore
   simp only [ret_bind, ret_steps]
   have hS := byComponents_isMWSS hLc (fun y => w y.1) (sol := fun K =>
-    chooseSolve _ ns17 thm4_2 ns16 K.I fun x => w x.1.1) fun K hK => by
+    chooseSolve _ ns17 thm4_6 ns16 K.I fun x => w x.1.1) fun K hK => by
       obtain ⟨h1, h2, h3⟩ := variant_component_conditions hV hcf i hp hLc hK
       exact chooseSolve_isMWSS h17 h16 K.I _ h1 h2 h3
   exact IsMWSSOn.congr_set (vsetL_eq hV.lists i p) (isMWSSOn_map_of_isMWSS_indG hS)
@@ -864,8 +864,8 @@ theorem time_variantCore_le (hV : o.Valid R G) (hcf : ClawFree G)
     (hcomps : ComponentsSpec comps cc) (h17 : NS17Spec ns17 c17) (h16 : NS16Spec ns16 c16)
     (i : Fin o.k) {p : Bool → Bool → Bool} (hp : p ∈ (o.C.strip i).kind.variantRules)
     (w : V → R) (J : AdjList (indG (o.C.strip i).graph (o.vsetL i p))) :
-    (variantCore comps ns17 thm4_2 ns16 i p w J).time ≤
-      (cc + (c17 + thm4_2.C + c16) + 4) * ((o.vsetL i p).card ^ 2 + 2 * (o.vsetL i p).card +
+    (variantCore comps ns17 thm4_6 ns16 i p w J).time ≤
+      (cc + (c17 + thm4_6.C + c16) + 4) * ((o.vsetL i p).card ^ 2 + 2 * (o.vsetL i p).card +
         (indG (o.C.strip i).graph (o.vsetL i p)).edgeFinset.card + 1) := by
   obtain ⟨hLc, -⟩ := hcomps _ J
   beta_reduce at hLc
@@ -875,16 +875,16 @@ theorem time_variantCore_le (hV : o.Valid R G) (hcf : ClawFree G)
   unfold variantCore
   simp only [time_bind, time_steps, ret_bind, ret_steps]
   rw [hJ1, hJ2]
-  have h := time_compsChoose_le comps ns17 thm4_2 ns16 _ J (fun y => w y.1) hcomps h17 h16
+  have h := time_compsChoose_le comps ns17 thm4_6 ns16 _ J (fun y => w y.1) hcomps h17 h16
     fun K hK => variant_component_conditions hV hcf i hp hLc hK
   beta_reduce at h
   rw [Fintype.card_coe] at h
   have hS := Finset.card_le_univ ((byComponents (comps _ J).ret fun K =>
-    chooseSolve _ ns17 thm4_2 ns16 K.I fun x => w x.1.1).ret)
+    chooseSolve _ ns17 thm4_6 ns16 K.I fun x => w x.1.1).ret)
   rw [Fintype.card_coe] at hS
   set Y := (o.vsetL i p).card ^ 2 + 2 * (o.vsetL i p).card +
     (indG (o.C.strip i).graph (o.vsetL i p)).edgeFinset.card + 1
-  have e : (cc + (c17 + thm4_2.C + c16) + 4) * Y = (cc + (c17 + thm4_2.C + c16) + 2) * Y + 2 * Y := by
+  have e : (cc + (c17 + thm4_6.C + c16) + 4) * Y = (cc + (c17 + thm4_6.C + c16) + 2) * Y + 2 * Y := by
     ring
   rw [e]
   omega
@@ -896,18 +896,18 @@ theorem solveVariant_spec (hV : o.Valid R G) (hcf : ClawFree G)
     (i : Fin o.k) {p : Bool → Bool → Bool} (hp : p ∈ (o.C.strip i).kind.variantRules)
     (xs : List V) (mA₁ : {f : V → Bool // f = fun v => decide (v ∈ o.e₁ i)})
     (mA₂ : {f : V → Bool // f = fun v => decide (v ∈ o.e₂ i)}) (w : V → R) :
-    (solveVariant comps ns17 thm4_2 ns16 hV.lists i p xs mA₁ mA₂ w).ret.1 =
+    (solveVariant comps ns17 thm4_6 ns16 hV.lists i p xs mA₁ mA₂ w).ret.1 =
         alphaW (o.C.strip i).graph w ((o.C.strip i).vset p) ∧
       IsMWSSOn (o.C.strip i).graph w ((o.C.strip i).vset p)
-        (solveVariant comps ns17 thm4_2 ns16 hV.lists i p xs mA₁ mA₂ w).ret.2 := by
+        (solveVariant comps ns17 thm4_6 ns16 hV.lists i p xs mA₁ mA₂ w).ret.2 := by
   unfold solveVariant
   simp only [ret_bind, ret_steps]
-  suffices hJ : ∀ J, wt w (variantCore comps ns17 thm4_2 ns16 i p w J).ret =
+  suffices hJ : ∀ J, wt w (variantCore comps ns17 thm4_6 ns16 i p w J).ret =
       alphaW (o.C.strip i).graph w ((o.C.strip i).vset p) ∧
       IsMWSSOn (o.C.strip i).graph w ((o.C.strip i).vset p)
-        (variantCore comps ns17 thm4_2 ns16 i p w J).ret from hJ _
+        (variantCore comps ns17 thm4_6 ns16 i p w J).ret from hJ _
   intro J
-  have h := variantCore_isMWSSOn (thm4_2 := thm4_2) hV hcf hcomps h17 h16 i hp w J
+  have h := variantCore_isMWSSOn (thm4_6 := thm4_6) hV hcf hcomps h17 h16 i hp w J
   exact ⟨((isMWSSOn_iff _ _).1 h).2.2, h⟩
 
 /-- **Cost of `solveVariant`**: `O(n + n_i² + n_i + size_i + 1)` for the `i`-th strip with
@@ -917,8 +917,8 @@ theorem time_solveVariant_le (hV : o.Valid R G) (hcf : ClawFree G)
     (i : Fin o.k) {p : Bool → Bool → Bool} (hp : p ∈ (o.C.strip i).kind.variantRules)
     (xs : List V) (mA₁ : {f : V → Bool // f = fun v => decide (v ∈ o.e₁ i)})
     (mA₂ : {f : V → Bool // f = fun v => decide (v ∈ o.e₂ i)}) (w : V → R) :
-    (solveVariant comps ns17 thm4_2 ns16 hV.lists i p xs mA₁ mA₂ w).time ≤
-      (2 * (cc + (c17 + thm4_2.C + c16)) + 16) *
+    (solveVariant comps ns17 thm4_6 ns16 hV.lists i p xs mA₁ mA₂ w).time ≤
+      (2 * (cc + (c17 + thm4_6.C + c16)) + 16) *
         (xs.length + (o.vl i).length ^ 2 + (o.vl i).length + o.size i + 1) := by
   unfold solveVariant
   simp only [time_bind, time_steps, ret_bind, time_withSpec]
@@ -926,9 +926,9 @@ theorem time_solveVariant_le (hV : o.Valid R G) (hcf : ClawFree G)
     (by rw [mA₁.2, mA₂.2]; exact o.ret_variantListsM i p xs)).ret
   set J := mkAdj hV.lists i p r.val r.property
   have h1 := o.time_variantListsM_le i mA₁.val mA₂.val p xs
-  have h2 := time_variantCore_le (thm4_2 := thm4_2) hV hcf hcomps h17 h16 i hp w J
-  have h3 := (variantCore_isMWSSOn (thm4_2 := thm4_2) hV hcf hcomps h17 h16 i hp w J).1
-  have hS : (variantCore comps ns17 thm4_2 ns16 i p w J).ret.card ≤ (o.vl i).length := by
+  have h2 := time_variantCore_le (thm4_6 := thm4_6) hV hcf hcomps h17 h16 i hp w J
+  have h3 := (variantCore_isMWSSOn (thm4_6 := thm4_6) hV hcf hcomps h17 h16 i hp w J).1
+  have hS : (variantCore comps ns17 thm4_6 ns16 i p w J).ret.card ≤ (o.vl i).length := by
     rw [← vsetL_eq hV.lists] at h3
     exact (card_le_card h3).trans (card_vsetL_le hV.lists i p)
   have hnU := card_vsetL_le hV.lists i p
@@ -936,21 +936,21 @@ theorem time_solveVariant_le (hV : o.Valid R G) (hcf : ClawFree G)
     have := sum_length_mkAdj_le hV.lists i p r.val r.property
     rw [J.sum_length_adj] at this
     omega
-  set K := cc + (c17 + thm4_2.C + c16) + 4
+  set K := cc + (c17 + thm4_6.C + c16) + 4
   set Y := xs.length + (o.vl i).length ^ 2 + (o.vl i).length + o.size i + 1
   have hsq := Nat.pow_le_pow_left hnU 2
   have h2' : K * ((o.vsetL i p).card ^ 2 + 2 * (o.vsetL i p).card +
       (indG (o.C.strip i).graph (o.vsetL i p)).edgeFinset.card + 1) ≤ K * (2 * Y) :=
     Nat.mul_le_mul_left _ (by omega)
   calc _ ≤ 5 * Y + K * (2 * Y) + 2 * Y := by omega
-    _ ≤ (2 * (cc + (c17 + thm4_2.C + c16)) + 16) * Y := by
-      have e : 5 * Y + K * (2 * Y) + 2 * Y + Y = (2 * (cc + (c17 + thm4_2.C + c16)) + 16) * Y := by
+    _ ≤ (2 * (cc + (c17 + thm4_6.C + c16)) + 16) * Y := by
+      have e : 5 * Y + K * (2 * Y) + 2 * Y + Y = (2 * (cc + (c17 + thm4_6.C + c16)) + 16) * Y := by
         simp only [K]; ring
       omega
 
 /-! ### One strip, and all the strips -/
 
-variable (comps ns17 thm4_2 ns16)
+variable (comps ns17 thm4_6 ns16)
 
 /-- **Phase II for one strip**: the membership arrays of the two extremities, then the kind of the
 strip is read (one step: the tag `one`/`sameClass`/`diffClass` of `(o.C.strip i).kind` is part of
@@ -961,7 +961,7 @@ optimal value and a maximum-weight stable set.
 **Array allocation.** The two membership arrays (`markM`) and, for every variant, the array of
 adjacency lists (`variantListsM`) are allocated afresh over the whole vertex list `xs` of `G`,
 at a cost of `n` steps each. This is at most `6 n` steps per strip, `O(k n) = O(n²)` over the `k ≤ n`
-strips, which is within the `O(n²)` bound of Lemma 5.1 (`time_phase2M_le`) and is charged there. An
+strips, which is within the `O(n²)` bound of Lemma 5.2 (`time_phase2M_le`) and is charged there. An
 implementation that allocates these arrays once and resets only the entries it has written would
 spend `O(n_i)` per strip, but this would not change any bound stated in the paper, so the simpler
 version is formalized. -/
@@ -971,24 +971,24 @@ def solveStrip (hL : o.ListsOK) (i : Fin o.k) (xs : List V) (w : V → R) :
   let mA₂ ← withSpec (markM xs (o.e₂ i)) _ (ret_markM xs (o.e₂ i))
   let kd ← step (o.C.strip i).kind
   kd.variantRules.mapM fun p =>
-    solveVariant comps ns17 thm4_2 ns16 hL i p xs mA₁ mA₂ w
+    solveVariant comps ns17 thm4_6 ns16 hL i p xs mA₁ mA₂ w
 
-/-- **Phase II** (Lemma 5.1): all the strips are processed; the result is stored in an array
+/-- **Phase II** (Lemma 5.2): all the strips are processed; the result is stored in an array
 indexed by the strips. -/
 def phase2M (hL : o.ListsOK) (xs : List V) (w : V → R) : TimeM (Fin o.k → List (R × Finset V)) := do
   let A ← Arr.init (List.finRange o.k) ([] : List (R × Finset V))
   (List.finRange o.k).foldlM (fun A i => do
-    let r ← solveStrip comps ns17 thm4_2 ns16 hL i xs w
+    let r ← solveStrip comps ns17 thm4_6 ns16 hL i xs w
     Arr.write A i r) A
 
-variable {comps ns17 thm4_2 ns16}
+variable {comps ns17 thm4_6 ns16}
 
 theorem ret_phase2M (hL : o.ListsOK) (xs : List V) (w : V → R) :
-    (phase2M comps ns17 thm4_2 ns16 hL xs w).ret =
-      fun i => (solveStrip comps ns17 thm4_2 ns16 hL i xs w).ret := by
+    (phase2M comps ns17 thm4_6 ns16 hL xs w).ret =
+      fun i => (solveStrip comps ns17 thm4_6 ns16 hL i xs w).ret := by
   unfold phase2M
   simp only [ret_bind, Arr.ret_init, ret_foldlM, Arr.ret_write]
-  rw [foldl_update_eq (fun i => (solveStrip comps ns17 thm4_2 ns16 hL i xs w).ret)]
+  rw [foldl_update_eq (fun i => (solveStrip comps ns17 thm4_6 ns16 hL i xs w).ret)]
   funext i; simp
 
 /-- **Correctness of Phase II for one strip**: for every boundary variant, the computed value is
@@ -999,7 +999,7 @@ theorem solveStrip_spec (hV : o.Valid R G) (hcf : ClawFree G)
     List.Forall₂ (fun p (r : R × Finset V) =>
         r.1 = alphaW (o.C.strip i).graph w ((o.C.strip i).vset p) ∧
           IsMWSSOn (o.C.strip i).graph w ((o.C.strip i).vset p) r.2)
-      (o.C.strip i).kind.variantRules (solveStrip comps ns17 thm4_2 ns16 hV.lists i xs w).ret := by
+      (o.C.strip i).kind.variantRules (solveStrip comps ns17 thm4_6 ns16 hV.lists i xs w).ret := by
   unfold solveStrip
   simp only [ret_bind, ret_mapM, ret_step]
   rw [List.forall₂_map_right_iff, List.forall₂_same]
@@ -1010,11 +1010,11 @@ theorem solveStrip_spec (hV : o.Valid R G) (hcf : ClawFree G)
 theorem map_fst_solveStrip (hV : o.Valid R G) (hcf : ClawFree G)
     (hcomps : ComponentsSpec comps cc) (h17 : NS17Spec ns17 c17) (h16 : NS16Spec ns16 c16)
     (i : Fin o.k) (xs : List V) (w : V → R) :
-    (solveStrip comps ns17 thm4_2 ns16 hV.lists i xs w).ret.map Prod.fst =
+    (solveStrip comps ns17 thm4_6 ns16 hV.lists i xs w).ret.map Prod.fst =
       (o.C.strip i).variantValues w := by
-  have h := solveStrip_spec (thm4_2 := thm4_2) hV hcf hcomps h17 h16 i xs w
+  have h := solveStrip_spec (thm4_6 := thm4_6) hV hcf hcomps h17 h16 i xs w
   unfold Strip.variantValues
-  generalize (solveStrip comps ns17 thm4_2 ns16 hV.lists i xs w).ret = l at h
+  generalize (solveStrip comps ns17 thm4_6 ns16 hV.lists i xs w).ret = l at h
   generalize (o.C.strip i).kind.variantRules = rs at h ⊢
   induction h with
   | nil => rfl
@@ -1065,7 +1065,7 @@ end StripComposition
 
 namespace NS21Output
 
-variable {o : NS21Output V} {comps ns17 thm4_2 ns16} {G : SimpleGraph V} [DecidableRel G.Adj]
+variable {o : NS21Output V} {comps ns17 thm4_6 ns16} {G : SimpleGraph V} [DecidableRel G.Adj]
   {cc c17 c16 : ℕ}
 
 theorem length_vl (hL : o.ListsOK) (i : Fin o.k) : (o.vl i).length = (o.C.strip i).verts.card := by
@@ -1112,15 +1112,15 @@ theorem sum_size_le (hV : o.Valid R G) : ∑ i, o.size i ≤ 2 * G.edgeFinset.ca
 theorem time_solveStrip_le (hV : o.Valid R G) (hcf : ClawFree G)
     (hcomps : ComponentsSpec comps cc) (h17 : NS17Spec ns17 c17) (h16 : NS16Spec ns16 c16)
     (i : Fin o.k) (xs : List V) (w : V → R) :
-    (solveStrip comps ns17 thm4_2 ns16 hV.lists i xs w).time ≤
-      (4 * (2 * (cc + (c17 + thm4_2.C + c16)) + 16) + 3) *
+    (solveStrip comps ns17 thm4_6 ns16 hV.lists i xs w).time ≤
+      (4 * (2 * (cc + (c17 + thm4_6.C + c16)) + 16) + 3) *
         (xs.length + (o.vl i).length ^ 2 + (o.vl i).length + o.size i + 1) := by
   unfold solveStrip
   simp only [time_bind, time_withSpec, time_markM, time_mapM, time_step, ret_step]
-  set Cv := 2 * (cc + (c17 + thm4_2.C + c16)) + 16
+  set Cv := 2 * (cc + (c17 + thm4_6.C + c16)) + 16
   set Y := xs.length + (o.vl i).length ^ 2 + (o.vl i).length + o.size i + 1
   have hall : ∀ t ∈ (o.C.strip i).kind.variantRules.map (fun p =>
-      (solveVariant comps ns17 thm4_2 ns16 hV.lists i p xs
+      (solveVariant comps ns17 thm4_6 ns16 hV.lists i p xs
         (withSpec (markM xs (o.e₁ i)) _ (ret_markM xs (o.e₁ i))).ret
         (withSpec (markM xs (o.e₂ i)) _ (ret_markM xs (o.e₂ i))).ret w).time), t ≤ Cv * Y := by
     intro t ht
@@ -1134,27 +1134,27 @@ theorem time_solveStrip_le (hV : o.Valid R G) (hcf : ClawFree G)
   calc _ ≤ 3 * Y + 4 * (Cv * Y) := by omega
     _ = (4 * Cv + 3) * Y := by ring
 
-/-- **Lemma 5.1** (`lem:strips-cost`), Phase II: on a graph with `n` vertices and `m` edges,
+/-- **Lemma 5.2** (`lem:strips-cost`), Phase II: on a graph with `n` vertices and `m` edges,
 the optimal values and maximum-weight stable sets of all the boundary variants of all the strips
 are computed in `O(n² + n + m + 1)` time, hence `O(n²)` (`m ≤ n²`). -/
 theorem time_phase2M_le (hV : o.Valid R G) (hcf : ClawFree G)
     (hcomps : ComponentsSpec comps cc) (h17 : NS17Spec ns17 c17) (h16 : NS16Spec ns16 c16)
     (xs : List V) (hxs : xs.length = Fintype.card V) (w : V → R) :
-    (phase2M comps ns17 thm4_2 ns16 hV.lists xs w).time ≤
-      (2 * (4 * (2 * (cc + (c17 + thm4_2.C + c16)) + 16) + 3) + 2) *
+    (phase2M comps ns17 thm4_6 ns16 hV.lists xs w).time ≤
+      (2 * (4 * (2 * (cc + (c17 + thm4_6.C + c16)) + 16) + 3) + 2) *
         (Fintype.card V ^ 2 + Fintype.card V + G.edgeFinset.card + 1) := by
   unfold phase2M
   simp only [time_bind, Arr.time_init, List.length_finRange, Arr.ret_init]
   have hf := time_foldlM_le_sum (fun A i => do
-      let r ← solveStrip comps ns17 thm4_2 ns16 hV.lists i xs w
+      let r ← solveStrip comps ns17 thm4_6 ns16 hV.lists i xs w
       Arr.write A i r) (fun _ => []) (List.finRange o.k)
-    (fun i => (4 * (2 * (cc + (c17 + thm4_2.C + c16)) + 16) + 3) * (xs.length + (o.vl i).length ^ 2 + (o.vl i).length + o.size i + 1) + 1)
+    (fun i => (4 * (2 * (cc + (c17 + thm4_6.C + c16)) + 16) + 3) * (xs.length + (o.vl i).length ^ 2 + (o.vl i).length + o.size i + 1) + 1)
     (fun A i _ => by
       simp only [time_bind, Arr.time_write]
-      have := time_solveStrip_le (thm4_2 := thm4_2) hV hcf hcomps h17 h16 i xs w
+      have := time_solveStrip_le (thm4_6 := thm4_6) hV hcf hcomps h17 h16 i xs w
       beta_reduce at this ⊢
       omega)
-  set Cs := 4 * (2 * (cc + (c17 + thm4_2.C + c16)) + 16) + 3
+  set Cs := 4 * (2 * (cc + (c17 + thm4_6.C + c16)) + 16) + 3
   set n := Fintype.card V
   set m := G.edgeFinset.card
   rw [← Fin.sum_univ_def] at hf

@@ -24,7 +24,7 @@ Main results:
   term coming from the duplicate removal by pairwise equality tests (the paper's lists are
   duplicate-free, but the verified function removes duplicates, so this cost is paid). The paper
   only applies the sort to local sets, for which `k² = O(m + 1)` by Lemma 2.1, so this is enough
-  for the bound `O(n + m)` of Proposition 10.
+  for the bound `O(n + m)` of Proposition 4.3.
 
 Universe note: the vertex type and the weight type live in `Type` (the monad `TimeM` of the cost
 model is universe-monomorphic in its bind, and the computations mix Booleans, numbers and lists of

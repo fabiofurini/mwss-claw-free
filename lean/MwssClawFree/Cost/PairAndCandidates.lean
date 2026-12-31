@@ -12,7 +12,7 @@ functions of `MwssClawFree.StablePair`, `MwssClawFree.Candidates` and
 * **Lemma 3.1** (lem:pair), "if `G` is claw-free, an optimal pair is computed in `O(n + m)` time":
   `optPairM` returns exactly `optPair G w I.vs` (`ret_optPairM`) and performs at most
   `60 (n + m + 1)` steps on a claw-free graph (`lemma3_1_time_optPairM`).
-* **Algorithm 2** (alg:maxtriple), lines `mt:u`, `mt:c1`–`mt:c3` and the proof of Theorem 4.1
+* **Algorithm 2** (alg:maxtriple), lines `mt:u`, `mt:c1`–`mt:c3` and the proof of Theorem 4.4
   ("`C_1` costs `O(1)`", "`C_2` and `C_3` cost `O(m + 1)`", after the `O(n)` marking of `N(s)`,
   `N(t)` and the `O(n + m)` local adjacency matrix): `cand1M`, `cand2M`, `cand3M` return
   exactly `cand1`, `cand2`, `cand3` (`ret_cand1M`, `ret_cand2M`, `ret_cand3M`) in at most
@@ -223,7 +223,7 @@ def cand1AtM (As At : V → Bool) (vs : List V) (w : V → R) (s t : V) :
   steps 3 (ou.map fun u => ({s, t, u} : Finset V))
 
 /-- Candidate `C_1` in the cost model: the mark arrays of `N(s)`, `N(t)` (the marking of Step 1
-of the proof of Theorem 4.1), then `cand1AtM`. -/
+of the proof of Theorem 4.4), then `cand1AtM`. -/
 def cand1M (I : AdjList G) (w : V → R) (s t : V) : TimeM (Option (Finset V)) := do
   let As ← nbrMarksM I s
   let At ← nbrMarksM I t
@@ -521,7 +521,7 @@ theorem card_edges_between_le [Fintype V] [DecidableRel G.Adj] [DecidableEq V] {
     · exact Prod.ext he.1 he.2
     · exact (disjoint_left.1 hAB hp.1.1 hp'.1.2).elim
 
-/-- `e(W_T(s,t), F_T(t)) ≤ m` (proof of Proposition 4.1, for the two calls of line `mt:calls`). -/
+/-- `e(W_T(s,t), F_T(t)) ≤ m` (proof of Proposition 4.3, for the two calls of line `mt:calls`). -/
 theorem c4_edges_W_Ft_le (s t : V) :
     ((WT G s t ×ˢ FT G t s).filter (fun p => G.Adj p.1 p.2)).card ≤ G.edgeFinset.card := by
   refine card_edges_between_le (disjoint_left.2 fun x hx hx' => ?_)

@@ -7,16 +7,16 @@ import MwssClawFree.NS21.Spec
 # The running times of the paper, assembled
 
 The theorems of Section 5 (`MwssClawFree.Cost.Pipeline`, `MwssClawFree.Cost.Integer`) are stated
-for an algorithm of Theorem 4.2 packaged with its linear running time (`Thm4_2Cost`). Here that
-package is **constructed** from the algorithm of Theorem 4.2 written in the cost model and its proved
+for an algorithm of Theorem 4.6 packaged with its linear running time (`Thm4_6Cost`). Here that
+package is **constructed** from the algorithm of Theorem 4.6 written in the cost model and its proved
 running time (`MwssClawFree.Cost.AlphaThree`, `MwssClawFree.Cost.MaxStableTriple`,
 `MwssClawFree.Cost.Trie`, `MwssClawFree.Cost.PairAndCandidates`), so that no assumption is made
-about Theorem 4.2 or about any other algorithm of the paper. The hypotheses of the final theorems
+about Theorem 4.6 or about any other algorithm of the paper. The hypotheses of the final theorems
 are the following specifications of external algorithms, each stated in its own definition with
 the source it encodes:
 
 * `ComponentsSpec`: the connected components in linear time (textbook; Hopcroft and Tarjan 1973);
-* `NS17Spec`: the cardinality test of Nobili and Sassano (2017, Theorem 2.1; Proposition 4.2);
+* `NS17Spec`: the cardinality test of Nobili and Sassano (2017, Theorem 2.1; Proposition 4.5);
 * `NS16Spec`: the algorithm of Nobili and Sassano (2016) for `{claw, net}`-free graphs;
 * `NS21.NS21AlgSpec`: the output specification of the strip decomposition algorithm of Nobili and
   Sassano (2021) and its `O(n²)` running time ([NS21, Theorems 4.1, 5.1, 5.2, 5.4 and 6.1, Section 7]): a
@@ -41,7 +41,7 @@ the source it encodes:
   algorithm is run on the doubled weights `2 w*`); it follows from `GMG86SpecAll`
   (`GMG86SpecAll.even`);
 * `DPS18Spec`: the scaling algorithm of Duan, Pettie and Su (2018) (the extra Theorem 20 and the paragraph of Section 5.4);
-* `MatchCorrect`: Corollary 5.2 is stated for every matching algorithm that returns a
+* `MatchCorrect`: Corollary 5.5 is stated for every matching algorithm that returns a
   maximum-weight matching (no running time is assumed; the time of its one call is part of the
   bound).
 
@@ -52,12 +52,12 @@ is the composition of the strips (`graph_eq`), the two kinds of strips (`kinds`)
 composition identity `α_w(G) = ∑ᵢ δᵢ + α_{w*}(G*)` ([FOS14, Lemma 2.8]) is also proved
 (`StripComposition.compositionIdentity`). Apart from the routine post-processing included in
 `NS21.NS21AlgSpec` (described there) and the reading of [GMG86] in (P2) and (P4) above, which were
-those of the paper until 23 December 2026, no hypothesis assumes a running time or a result that the paper proves (Corollary 5.1, the bounds on the number of variants and on the size of the
+those of the paper until 23 December 2026, no hypothesis assumes a running time or a result that the paper proves (Corollary 5.3, the bounds on the number of variants and on the size of the
 decomposition are proved).
 
-The "in particular" clauses of the paper are theorems: `main_theorem5_1_quadratic`
+The "in particular" clauses of the paper are theorems: `main_theorem5_4_quadratic`
 (`α(G) = O(n / log n)` gives `O(n²)`), `main_theorem20_polynomial` (`w_max ≤ n^k` gives `O(n²)`: the paragraph of Section 5.4),
-`main_theorem4_2_edges` (`α(G) ≤ 3` gives `n ≤ 3 + √(6m)` and `O(m + 1)`), and
+`main_theorem4_6_edges` (`α(G) ≤ 3` gives `n ≤ 3 + √(6m)` and `O(m + 1)`), and
 `main_phase3_alpha`, `main_phase3_bounded_alpha` (Phase III in `O(n α(G) log n)` time, `O(n log n)`
 for bounded `α`).
 -/
@@ -66,13 +66,13 @@ namespace MwssClawFree
 
 open TimeM
 
-/-- **The algorithm of Theorem 4.2 with its proved linear running time.** The algorithm is
-`Cost.mwssAlphaLeThreeM` run on the certificate `cert` of Proposition 4.2 (passed as a computation
+/-- **The algorithm of Theorem 4.6 with its proved linear running time.** The algorithm is
+`Cost.mwssAlphaLeThreeM` run on the certificate `cert` of Proposition 4.5 (passed as a computation
 of cost zero, since in the pipeline the cardinality test is run, and charged, separately by
 `chooseSolve`). Its value is `mwssAlphaLeThree G cert w I.vs` (`Cost.ret_mwssAlphaLeThreeM`) and it
 takes at most `1250 (n + m + 1)` steps on a claw-free graph (`Cost.time_mwssAlphaLeThreeM_le`). -/
-def thm4_2Proved (R : Type) [AddCommGroup R] [LinearOrder R] [IsOrderedAddMonoid R] :
-    Thm4_2Cost R where
+def thm4_6Proved (R : Type) [AddCommGroup R] [LinearOrder R] [IsOrderedAddMonoid R] :
+    Thm4_6Cost R where
   alg G _ I cert w := Cost.mwssAlphaLeThreeM (G := G) (fun _ => pure cert) I w
   C := 1250
   ret_eq G _ I cert w _ _ := Cost.ret_mwssAlphaLeThreeM (G := G) (fun _ => pure cert) I w
@@ -84,31 +84,31 @@ variable {R : Type} [AddCommGroup R] [LinearOrder R] [IsOrderedAddMonoid R]
 variable {comps : CompAlg} {ns17 : GraphAlg Finset} {ns16 : MWSSAlg R}
   {ns21 : GraphAlg NS21Result} {mat : MatchAlg R} {cc c17 c16 c21 cG : ℕ}
 
-/-- **Theorem 5.1** (`thm:global-real`): for arbitrary weights, the algorithm returns a
+/-- **Theorem 5.4** (`thm:global-real`): for arbitrary weights, the algorithm returns a
 maximum-weight stable set of every claw-free graph in `O(n² + n α(G) log n)` time. Hypotheses: only
 results of the literature. -/
-theorem main_theorem5_1 (hcomps : ComponentsSpec comps cc) (h17 : NS17Spec ns17 c17)
+theorem main_theorem5_4 (hcomps : ComponentsSpec comps cc) (h17 : NS17Spec ns17 c17)
     (h16 : NS16Spec ns16 c16) (h21 : NS21.NS21AlgSpec ns21 c21) (h47 : NS21.NS21Lemma47weak)
     (h412 : NS21.NS21Lemma412weak) (hF : NS21.FouquetLemma) (hgmg : GMG86SpecAll mat cG) :
     ∃ C : ℕ, ∀ {W : Type} [Fintype W] [DecidableEq W] (G : SimpleGraph W) [DecidableRel G.Adj]
       (I : AdjList G) (w : W → R), ClawFree G →
-      IsMWSS G w (mwssClawFree comps ns17 (thm4_2Proved R) ns16 ns21 mat G I w).ret ∧
-      (mwssClawFree comps ns17 (thm4_2Proved R) ns16 ns21 mat G I w).time ≤
+      IsMWSS G w (mwssClawFree comps ns17 (thm4_6Proved R) ns16 ns21 mat G I w).ret ∧
+      (mwssClawFree comps ns17 (thm4_6Proved R) ns16 ns21 mat G I w).time ≤
         C * (Fintype.card W ^ 2 + Fintype.card W * alpha G * Nat.log 2 (Fintype.card W) + 1) :=
-  theorem5_1 hcomps h17 h16 (NS21.ns21Spec_of_algSpec_weak R h21 h47 h412 hF) hgmg
+  theorem5_4 hcomps h17 h16 (NS21.ns21Spec_of_algSpec_weak R h21 h47 h412 hF) hgmg
 
-/-- **Theorem 5.1, "in particular"**: if `α(G) ⌊log₂ n⌋ ≤ K n` (that is, `α(G) = O(n / log n)`),
+/-- **Theorem 5.4, "in particular"**: if `α(G) ⌊log₂ n⌋ ≤ K n` (that is, `α(G) = O(n / log n)`),
 the algorithm runs in `O(n²)` time. -/
-theorem main_theorem5_1_quadratic (hcomps : ComponentsSpec comps cc) (h17 : NS17Spec ns17 c17)
+theorem main_theorem5_4_quadratic (hcomps : ComponentsSpec comps cc) (h17 : NS17Spec ns17 c17)
     (h16 : NS16Spec ns16 c16) (h21 : NS21.NS21AlgSpec ns21 c21) (h47 : NS21.NS21Lemma47weak)
     (h412 : NS21.NS21Lemma412weak) (hF : NS21.FouquetLemma) (hgmg : GMG86SpecAll mat cG) (K : ℕ) :
     ∃ C : ℕ, ∀ {W : Type} [Fintype W] [DecidableEq W] (G : SimpleGraph W) [DecidableRel G.Adj]
       (I : AdjList G) (w : W → R), ClawFree G →
       alpha G * Nat.log 2 (Fintype.card W) ≤ K * Fintype.card W →
-      IsMWSS G w (mwssClawFree comps ns17 (thm4_2Proved R) ns16 ns21 mat G I w).ret ∧
-      (mwssClawFree comps ns17 (thm4_2Proved R) ns16 ns21 mat G I w).time ≤
+      IsMWSS G w (mwssClawFree comps ns17 (thm4_6Proved R) ns16 ns21 mat G I w).ret ∧
+      (mwssClawFree comps ns17 (thm4_6Proved R) ns16 ns21 mat G I w).time ≤
         C * (Fintype.card W ^ 2 + 1) :=
-  theorem5_1_quadratic hcomps h17 h16 (NS21.ns21Spec_of_algSpec_weak R h21 h47 h412 hF) hgmg K
+  theorem5_4_quadratic hcomps h17 h16 (NS21.ns21Spec_of_algSpec_weak R h21 h47 h412 hF) hgmg K
 
 /-- **Phase III in terms of `n` and `α(G)`** (Section 5.3): `O(n α(G) log n)` time with the
 algorithm of [GMG86]. -/
@@ -138,10 +138,10 @@ theorem main_corollary19 (hcomps : ComponentsSpec comps cc) (h17 : NS17Spec ns17
     (h412 : NS21.NS21Lemma412weak) (hF : NS21.FouquetLemma) (hgmg : GMG86SpecAll mat cG) :
     ∃ C : ℕ, ∀ {W : Type} [Fintype W] [DecidableEq W] (G : SimpleGraph W) [DecidableRel G.Adj]
       (I : AdjList G) (w : W → R), ClawFree G → 2 ≤ alpha G → 1 ≤ G.edgeFinset.card →
-      IsMWSS G w (mwssClawFree comps ns17 (thm4_2Proved R) ns16 ns21 mat G I w).ret ∧
-      (mwssClawFree comps ns17 (thm4_2Proved R) ns16 ns21 mat G I w).time ≤
+      IsMWSS G w (mwssClawFree comps ns17 (thm4_6Proved R) ns16 ns21 mat G I w).ret ∧
+      (mwssClawFree comps ns17 (thm4_6Proved R) ns16 ns21 mat G I w).time ≤
         C * (alpha G * Nat.log 2 (alpha G) * (Fintype.card W + G.edgeFinset.card)) :=
-  ⟨_, fun G _ I w hcf hα hm => corollary19 (thm4_2 := thm4_2Proved R) hcomps h17 h16
+  ⟨_, fun G _ I w hcf hα hm => corollary19 (thm4_6 := thm4_6Proved R) hcomps h17 h16
     (NS21.ns21Spec_of_algSpec_weak R h21 h47 h412 hF) hgmg G I w hcf hα hm⟩
 
 /-- **The remark at the end of Section 5.3, for every graph** (the form of the paper until version 23 of 23 December 2026,
@@ -152,13 +152,13 @@ theorem main_corollary19_general (hcomps : ComponentsSpec comps cc) (h17 : NS17S
     (h412 : NS21.NS21Lemma412weak) (hF : NS21.FouquetLemma) (hgmg : GMG86SpecAll mat cG) :
     ∃ C : ℕ, ∀ {W : Type} [Fintype W] [DecidableEq W] (G : SimpleGraph W) [DecidableRel G.Adj]
       (I : AdjList G) (w : W → R), ClawFree G →
-      IsMWSS G w (mwssClawFree comps ns17 (thm4_2Proved R) ns16 ns21 mat G I w).ret ∧
-      (mwssClawFree comps ns17 (thm4_2Proved R) ns16 ns21 mat G I w).time ≤
+      IsMWSS G w (mwssClawFree comps ns17 (thm4_6Proved R) ns16 ns21 mat G I w).ret ∧
+      (mwssClawFree comps ns17 (thm4_6Proved R) ns16 ns21 mat G I w).time ≤
         C * (alpha G * (Nat.log 2 (alpha G + 2) + 1) * (Fintype.card W + G.edgeFinset.card + 1) + 1) :=
-  ⟨_, fun G _ I w hcf => corollary19_general (thm4_2 := thm4_2Proved R) hcomps h17 h16 (NS21.ns21Spec_of_algSpec_weak R h21 h47 h412 hF) hgmg G I w hcf⟩
+  ⟨_, fun G _ I w hcf => corollary19_general (thm4_6 := thm4_6Proved R) hcomps h17 h16 (NS21.ns21Spec_of_algSpec_weak R h21 h47 h412 hF) hgmg G I w hcf⟩
 
 /-- **Linear time for bounded stability number** (introduction and the paragraph at the end of
-Section 5.3, from Lemma 2.2 and Theorem 5.1): for every bound `r` on the
+Section 5.3, from Lemma 2.2 and Theorem 5.4): for every bound `r` on the
 stability number, the algorithm returns a maximum-weight stable set of every claw-free graph with
 `α(G) ≤ r` in time linear in the size of the input, `O(n + m)`. -/
 theorem main_linear_time_bounded_alpha (hcomps : ComponentsSpec comps cc)
@@ -167,34 +167,34 @@ theorem main_linear_time_bounded_alpha (hcomps : ComponentsSpec comps cc)
     (hgmg : GMG86SpecAll mat cG) (r : ℕ) :
     ∃ C : ℕ, ∀ {W : Type} [Fintype W] [DecidableEq W] (G : SimpleGraph W) [DecidableRel G.Adj]
       (I : AdjList G) (w : W → R), ClawFree G → alpha G ≤ r →
-      IsMWSS G w (mwssClawFree comps ns17 (thm4_2Proved R) ns16 ns21 mat G I w).ret ∧
-      (mwssClawFree comps ns17 (thm4_2Proved R) ns16 ns21 mat G I w).time ≤
+      IsMWSS G w (mwssClawFree comps ns17 (thm4_6Proved R) ns16 ns21 mat G I w).ret ∧
+      (mwssClawFree comps ns17 (thm4_6Proved R) ns16 ns21 mat G I w).time ≤
         C * (Fintype.card W + G.edgeFinset.card + 1) :=
   corollary19_linear hcomps h17 h16 (NS21.ns21Spec_of_algSpec_weak R h21 h47 h412 hF) hgmg r
 
-/-- **Corollary 5.2** (`cor:matching-reduction`): for every matching algorithm `mat` returning a
+/-- **Corollary 5.5** (`cor:matching-reduction`): for every matching algorithm `mat` returning a
 maximum-weight matching, the algorithm `mwssClawFreeOneMatch` returns a maximum-weight stable set of
 every claw-free graph with **one** call of `mat`, on the graph `oneMatchGraph …` (the disjoint union
 of the graphs `H̄` of the components), which is simple with at most `3n` vertices and `3n` edges,
 and takes at most `C (n² + 1)` steps plus the time of that call. -/
-theorem main_corollary5_2 (hcomps : ComponentsSpec comps cc) (h17 : NS17Spec ns17 c17)
+theorem main_corollary5_5 (hcomps : ComponentsSpec comps cc) (h17 : NS17Spec ns17 c17)
     (h16 : NS16Spec ns16 c16) (h21 : NS21.NS21AlgSpec ns21 c21) (h47 : NS21.NS21Lemma47weak)
     (h412 : NS21.NS21Lemma412weak) (hF : NS21.FouquetLemma) (hmat : MatchCorrect mat) :
     ∃ C : ℕ, ∀ {W : Type} [Fintype W] [DecidableEq W] (G : SimpleGraph W) [DecidableRel G.Adj]
       (I : AdjList G) (w : W → R), ClawFree G →
-      IsMWSS G w (mwssClawFreeOneMatch comps ns17 (thm4_2Proved R) ns16 ns21 mat G I w).ret ∧
-      (oneMatchGraph comps ns17 (thm4_2Proved R) ns16 ns21 G I w).Simple ∧
-      (oneMatchGraph comps ns17 (thm4_2Proved R) ns16 ns21 G I w).nV ≤ 3 * Fintype.card W ∧
-      (oneMatchGraph comps ns17 (thm4_2Proved R) ns16 ns21 G I w).nE ≤ 3 * Fintype.card W ∧
-      (mwssClawFreeOneMatch comps ns17 (thm4_2Proved R) ns16 ns21 mat G I w).time ≤
+      IsMWSS G w (mwssClawFreeOneMatch comps ns17 (thm4_6Proved R) ns16 ns21 mat G I w).ret ∧
+      (oneMatchGraph comps ns17 (thm4_6Proved R) ns16 ns21 G I w).Simple ∧
+      (oneMatchGraph comps ns17 (thm4_6Proved R) ns16 ns21 G I w).nV ≤ 3 * Fintype.card W ∧
+      (oneMatchGraph comps ns17 (thm4_6Proved R) ns16 ns21 G I w).nE ≤ 3 * Fintype.card W ∧
+      (mwssClawFreeOneMatch comps ns17 (thm4_6Proved R) ns16 ns21 mat G I w).time ≤
         C * (Fintype.card W ^ 2 + 1) +
-          (mat (oneMatchGraph comps ns17 (thm4_2Proved R) ns16 ns21 G I w)
-            (oneMatchW comps ns17 (thm4_2Proved R) ns16 ns21 G I w)).time :=
-  corollary5_2 hcomps h17 h16 (NS21.ns21Spec_of_algSpec_weak R h21 h47 h412 hF) hmat
+          (mat (oneMatchGraph comps ns17 (thm4_6Proved R) ns16 ns21 G I w)
+            (oneMatchW comps ns17 (thm4_6Proved R) ns16 ns21 G I w)).time :=
+  corollary5_5 hcomps h17 h16 (NS21.ns21Spec_of_algSpec_weak R h21 h47 h412 hF) hmat
 
-/-- **Corollary 5.2 with a bound on the matching algorithm**: if `mat` runs in at most `f n_Γ m_Γ`
+/-- **Corollary 5.5 with a bound on the matching algorithm**: if `mat` runs in at most `f n_Γ m_Γ`
 steps on simple graphs, with `f` monotone, the algorithm takes `O(n²) + f (3n) (3n)` steps. -/
-theorem main_corollary5_2_bound (hcomps : ComponentsSpec comps cc) (h17 : NS17Spec ns17 c17)
+theorem main_corollary5_5_bound (hcomps : ComponentsSpec comps cc) (h17 : NS17Spec ns17 c17)
     (h16 : NS16Spec ns16 c16) (h21 : NS21.NS21AlgSpec ns21 c21) (h47 : NS21.NS21Lemma47weak)
     (h412 : NS21.NS21Lemma412weak) (hF : NS21.FouquetLemma) (hmat : MatchCorrect mat)
     (f : ℕ → ℕ → ℕ) (hmono : ∀ a b a' b', a ≤ a' → b ≤ b' → f a b ≤ f a' b')
@@ -202,10 +202,10 @@ theorem main_corollary5_2_bound (hcomps : ComponentsSpec comps cc) (h17 : NS17Sp
       Γ.Simple → (mat Γ c).time ≤ f Γ.nV Γ.nE) :
     ∃ C : ℕ, ∀ {W : Type} [Fintype W] [DecidableEq W] (G : SimpleGraph W) [DecidableRel G.Adj]
       (I : AdjList G) (w : W → R), ClawFree G →
-      IsMWSS G w (mwssClawFreeOneMatch comps ns17 (thm4_2Proved R) ns16 ns21 mat G I w).ret ∧
-      (mwssClawFreeOneMatch comps ns17 (thm4_2Proved R) ns16 ns21 mat G I w).time ≤
+      IsMWSS G w (mwssClawFreeOneMatch comps ns17 (thm4_6Proved R) ns16 ns21 mat G I w).ret ∧
+      (mwssClawFreeOneMatch comps ns17 (thm4_6Proved R) ns16 ns21 mat G I w).time ≤
         C * (Fintype.card W ^ 2 + 1) + f (3 * Fintype.card W) (3 * Fintype.card W) :=
-  corollary5_2_bound hcomps h17 h16 (NS21.ns21Spec_of_algSpec_weak R h21 h47 h412 hF) hmat f hmono hf
+  corollary5_5_bound hcomps h17 h16 (NS21.ns21Spec_of_algSpec_weak R h21 h47 h412 hF) hmat f hmono hf
 
 /-- **Extra: Theorem 20** (`thm:global-int`, removed from the paper on 23 December 2026): for integer weights of magnitude at most `w_max ≥ 1`, the
 algorithm with the interleaved matching computation runs in
@@ -218,8 +218,8 @@ theorem main_theorem20 {comps : CompAlg} {ns17 : GraphAlg Finset} {ns16 : MWSSAl
     (hdps : DPS18Spec dps cD) :
     ∃ C : ℕ, ∀ {W : Type} [Fintype W] [DecidableEq W] (G : SimpleGraph W) [DecidableRel G.Adj]
       (I : AdjList G) (w : W → ℤ) (Wm : ℕ), 1 ≤ Wm → (∀ v, |w v| ≤ Wm) → ClawFree G →
-      IsMWSS G w (mwssClawFree comps ns17 (thm4_2Proved ℤ) ns16 ns21 (intMatch gmg dps) G I w).ret ∧
-      (mwssClawFree comps ns17 (thm4_2Proved ℤ) ns16 ns21 (intMatch gmg dps) G I w).time ≤
+      IsMWSS G w (mwssClawFree comps ns17 (thm4_6Proved ℤ) ns16 ns21 (intMatch gmg dps) G I w).ret ∧
+      (mwssClawFree comps ns17 (thm4_6Proved ℤ) ns16 ns21 (intMatch gmg dps) G I w).time ≤
         C * (Fintype.card W ^ 2 +
           min (Fintype.card W * alpha G * Nat.log 2 (Fintype.card W))
             (Fintype.card W * Nat.sqrt (Fintype.card W) * (Nat.log 2 (Fintype.card W * Wm) + 1)) +
@@ -237,21 +237,21 @@ theorem main_theorem20_polynomial {comps : CompAlg} {ns17 : GraphAlg Finset} {ns
     ∃ C : ℕ, ∀ {W : Type} [Fintype W] [DecidableEq W] (G : SimpleGraph W) [DecidableRel G.Adj]
       (I : AdjList G) (w : W → ℤ) (Wm : ℕ), 1 ≤ Wm → Wm ≤ Fintype.card W ^ k →
       (∀ v, |w v| ≤ Wm) → ClawFree G →
-      IsMWSS G w (mwssClawFree comps ns17 (thm4_2Proved ℤ) ns16 ns21 (intMatch gmg dps) G I w).ret ∧
-      (mwssClawFree comps ns17 (thm4_2Proved ℤ) ns16 ns21 (intMatch gmg dps) G I w).time ≤
+      IsMWSS G w (mwssClawFree comps ns17 (thm4_6Proved ℤ) ns16 ns21 (intMatch gmg dps) G I w).ret ∧
+      (mwssClawFree comps ns17 (thm4_6Proved ℤ) ns16 ns21 (intMatch gmg dps) G I w).time ≤
         C * (Fintype.card W ^ 2 + 1) :=
   theorem20_polynomial hcomps h17 h16 (NS21.ns21Spec_of_algSpec_weak ℤ h21 h47 h412 hF) hgmg hdps k
 
-/-- **The remark after Theorem 4.2**: on a claw-free graph with `α(G) ≤ 3`, `n ≤ 3 + ⌊√(6m)⌋`, and
-the algorithm of Theorem 4.2 (with the cardinality test of Proposition 4.2, constant `c₀`) returns a
+/-- **The remark after Theorem 4.6**: on a claw-free graph with `α(G) ≤ 3`, `n ≤ 3 + ⌊√(6m)⌋`, and
+the algorithm of Theorem 4.6 (with the cardinality test of Proposition 4.5, constant `c₀`) returns a
 maximum-weight stable set in `O(m + 1)` time, at most `7 (1250 + c₀)(m + 1)` steps. -/
-theorem main_theorem4_2_edges {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
+theorem main_theorem4_6_edges {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
     [DecidableRel G.Adj] (hG : ClawFree G) {c₀ : ℕ} {cardTest : AdjList G → TimeM (Finset V)}
     (hT : Cost.IsNS17CardTest G c₀ cardTest) (I : AdjList G) (w : V → R) (h3 : alpha G ≤ 3) :
     Fintype.card V ≤ 3 + Nat.sqrt (6 * G.edgeFinset.card) ∧
     (∃ S, (Cost.mwssAlphaLeThreeM cardTest I w).ret = .mwss S ∧ IsMWSS G w S) ∧
     (Cost.mwssAlphaLeThreeM cardTest I w).time ≤ 7 * (1250 + c₀) * (G.edgeFinset.card + 1) :=
-  ⟨Cost.card_le_three_add_sqrt h3, (Cost.thm4_2_mwssAlphaLeThreeM hG hT I w).1 h3,
-    Cost.thm4_2_time_le_edges hG hT I w h3⟩
+  ⟨Cost.card_le_three_add_sqrt h3, (Cost.thm4_6_mwssAlphaLeThreeM hG hT I w).1 h3,
+    Cost.thm4_6_time_le_edges hG hT I w h3⟩
 
 end MwssClawFree

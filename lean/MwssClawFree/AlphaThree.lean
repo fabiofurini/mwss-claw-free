@@ -5,20 +5,20 @@ import MwssClawFree.Basic
 
 This file covers the following objects of the paper (Section 4.5, `sec:alpha3`):
 
-* **Proposition 4.2** (`prop:cardinality`, from NS17, Theorem 2.1): enters only as an explicit
+* **Proposition 4.5** (`prop:cardinality`, from NS17, Theorem 2.1): enters only as an explicit
   hypothesis on the data received by the algorithm, `IsCardinalityCertificate G C`: the set `C`
   is a stable set with exactly `min{α(G), 4}` vertices. The existence of such a set is elementary
   and is proved here (`exists_isCardinalityCertificate`); the external content of NS17,
   Theorem 2.1 is its construction in `O(n + m)` time, which enters the running-time statements of
   `MwssClawFree.Cost.AlphaThree` as the hypothesis `IsNS17CardTest`.
-* **Theorem 4.2** (`thm:alpha3`), correctness: the procedure `alphaThreeMWSS` of the proof of the
+* **Theorem 4.6** (`thm:alpha3`), correctness: the procedure `alphaThreeMWSS` of the proof of the
   theorem, written as a computable function parameterized by two solver functions (one for an
-  optimal pair, one for an optimal triple), with its correctness theorems `thm4_2_alphaThree`,
-  `thm4_2_eq_mwss`, `thm4_2_eq_stableFour` and `thm4_2_eq_mwss_iff`.
+  optimal pair, one for an optimal triple), with its correctness theorems `thm4_6_alphaThree`,
+  `thm4_6_eq_mwss`, `thm4_6_eq_stableFour` and `thm4_6_eq_mwss_iff`.
 
 ## The procedure
 
-Following the proof of Theorem 4.2, `alphaThreeMWSS pairSolver tripleSolver C w vs`
+Following the proof of Theorem 4.6, `alphaThreeMWSS pairSolver tripleSolver C w vs`
 
 1. stops with `stableFour C` if the certificate `C` has (at least) four vertices; then `C` is a
    stable set with four vertices, so `α(G) ≥ 4`;
@@ -37,7 +37,7 @@ are instantiated with Lemma 3.1 (`optPair`) and Algorithm 2 (`MaxStableTriple`) 
   (repetitions allowed), since a computable function cannot enumerate a `Fintype`.
 * The correctness of the procedure needs neither claw-freeness nor any property of `G` beyond the
   specifications of the certificate and of the two solvers; claw-freeness enters only through
-  them (NS17, Theorem 2.1, and Theorem 4.1).
+  them (NS17, Theorem 2.1, and Theorem 4.4).
 * The paper's theorem produces "a stable set of cardinality at least four" when `α(G) ≥ 4`; the
   formal statement gives exactly four vertices, which is stronger.
 -/
@@ -48,16 +48,16 @@ open Finset
 
 variable {V : Type*} {R : Type*} [AddCommGroup R] [LinearOrder R]
 
-/-! ## Proposition 4.2: the cardinality certificate -/
+/-! ## Proposition 4.5: the cardinality certificate -/
 
 section Certificate
 
 variable [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
 
 /-- **External hypothesis** (NS17, Theorem 2.1): `C` is a stable set of `G` with exactly
-`min{α(G), 4}` vertices. This is the output of the routine of **Proposition 4.2**
+`min{α(G), 4}` vertices. This is the output of the routine of **Proposition 4.5**
 (prop:cardinality), which, for a claw-free graph `G`, constructs such a set in `O(n + m)` time;
-the algorithm of Theorem 4.2 receives `C` as input. In this file only the property of the output
+the algorithm of Theorem 4.6 receives `C` as input. In this file only the property of the output
 enters the statements; the construction time is a hypothesis of `MwssClawFree.Cost.AlphaThree`. The
 mere existence of such a set is elementary (`exists_isCardinalityCertificate`), so this
 hypothesis is satisfiable and encodes no open point. -/
@@ -93,9 +93,9 @@ def IsOptimalOfCardAnswer (w : V → R) (k : ℕ) : Option (Finset V) → Prop
   | none => ∀ S : Finset V, S.card = k → ¬ IsStable G S
   | some S => IsMaxStableOfCard G w k S
 
-/-! ## The procedure of Theorem 4.2 -/
+/-! ## The procedure of Theorem 4.6 -/
 
-/-- The output of the procedure of Theorem 13. -/
+/-- The output of the procedure of Theorem 4.6. -/
 inductive AlphaThreeResult (V : Type*) where
   /-- A stable set with four vertices was produced: `α(G) ≥ 4`. -/
   | stableFour (S : Finset V)
@@ -103,17 +103,17 @@ inductive AlphaThreeResult (V : Type*) where
   | mwss (S : Finset V)
   deriving DecidableEq
 
-/-- The candidate sets of the proof of **Theorem 4.2** (thm:alpha3): the empty set, a heaviest
+/-- The candidate sets of the proof of **Theorem 4.6** (thm:alpha3): the empty set, a heaviest
 vertex (the first heaviest vertex of `vs`, if `vs ≠ []`), the optimal pair `pair` and the optimal
 triple `triple`, whenever they exist. -/
 def alphaThreeCandidates (w : V → R) (vs : List V) (pair triple : Option (Finset V)) :
     List (Finset V) :=
   ∅ :: (((vs.argmax w).map fun h => ({h} : Finset V)).toList ++ pair.toList ++ triple.toList)
 
-/-- The procedure of the proof of **Theorem 4.2** (thm:alpha3). It receives the certificate `cert`
-of Proposition 4.2 (`IsCardinalityCertificate`), the weights `w`, the list `vs` of the vertices,
+/-- The procedure of the proof of **Theorem 4.6** (thm:alpha3). It receives the certificate `cert`
+of Proposition 4.5 (`IsCardinalityCertificate`), the weights `w`, the list `vs` of the vertices,
 and two solver functions, `pairSolver` for an optimal pair (Lemma 3.1) and `tripleSolver` for an
-optimal triple (Theorem 4.1). If `cert` has four vertices, it stops and reports `α(G) ≥ 4` with the
+optimal triple (Theorem 4.4). If `cert` has four vertices, it stops and reports `α(G) ≥ 4` with the
 stable set `cert`. Otherwise it returns a heaviest among the empty set, a heaviest vertex, the
 optimal pair and the optimal triple (whenever the last two exist). The solvers are called only
 in the second case. -/
@@ -198,8 +198,8 @@ theorem isMWSS_argmax_alphaThreeCandidates (hvs : ∀ v, v ∈ vs)
 
 variable {pairSolver tripleSolver : (V → R) → List V → Option (Finset V)} {cert : Finset V}
 
-/-- **Theorem 4.2** (thm:alpha3), correctness of the procedure `alphaThreeMWSS` of its proof.
-Assume that `cert` is the output of Proposition 4.2 (`IsCardinalityCertificate`, external
+/-- **Theorem 4.6** (thm:alpha3), correctness of the procedure `alphaThreeMWSS` of its proof.
+Assume that `cert` is the output of Proposition 4.5 (`IsCardinalityCertificate`, external
 hypothesis from NS17, Theorem 2.1), that `vs` lists all vertices, and that the two solvers meet
 their specifications on `(w, vs)`. Then:
 
@@ -208,8 +208,8 @@ their specifications on `(w, vs)`. Then:
 
 Since one of the two cases always occurs, the procedure either produces a stable set with four
 vertices, or certifies `α(G) ≤ 3` and produces a maximum-weight stable set (see also
-`thm4_2_eq_mwss`, `thm4_2_eq_stableFour` and `thm4_2_eq_mwss_iff`). -/
-theorem thm4_2_alphaThree (hcert : IsCardinalityCertificate G cert) (hvs : ∀ v, v ∈ vs)
+`thm4_6_eq_mwss`, `thm4_6_eq_stableFour` and `thm4_6_eq_mwss_iff`). -/
+theorem thm4_6_alphaThree (hcert : IsCardinalityCertificate G cert) (hvs : ∀ v, v ∈ vs)
     (hpair : IsOptimalOfCardAnswer G w 2 (pairSolver w vs))
     (htriple : IsOptimalOfCardAnswer G w 3 (tripleSolver w vs)) :
     (alpha G ≤ 3 →
@@ -227,25 +227,25 @@ theorem thm4_2_alphaThree (hcert : IsCardinalityCertificate G cert) (hvs : ∀ v
     rw [hcert.2]
     omega
 
-/-- **Theorem 4.2** (thm:alpha3), soundness of the answer `mwss`: it certifies `α(G) ≤ 3`, and the
+/-- **Theorem 4.6** (thm:alpha3), soundness of the answer `mwss`: it certifies `α(G) ≤ 3`, and the
 returned set is a maximum-weight stable set. -/
-theorem thm4_2_eq_mwss (hcert : IsCardinalityCertificate G cert) (hvs : ∀ v, v ∈ vs)
+theorem thm4_6_eq_mwss (hcert : IsCardinalityCertificate G cert) (hvs : ∀ v, v ∈ vs)
     (hpair : IsOptimalOfCardAnswer G w 2 (pairSolver w vs))
     (htriple : IsOptimalOfCardAnswer G w 3 (tripleSolver w vs)) {S : Finset V}
     (h : alphaThreeMWSS pairSolver tripleSolver cert w vs = .mwss S) :
     alpha G ≤ 3 ∧ IsMWSS G w S := by
   by_cases hα : alpha G ≤ 3
-  · obtain ⟨S', hS', hmw⟩ := (thm4_2_alphaThree hcert hvs hpair htriple).1 hα
+  · obtain ⟨S', hS', hmw⟩ := (thm4_6_alphaThree hcert hvs hpair htriple).1 hα
     rw [h, AlphaThreeResult.mwss.injEq] at hS'
     exact ⟨hα, hS' ▸ hmw⟩
-  · have := ((thm4_2_alphaThree hcert hvs hpair htriple).2 (by omega)).1
+  · have := ((thm4_6_alphaThree hcert hvs hpair htriple).2 (by omega)).1
     rw [h] at this
     exact absurd this (by simp)
 
 omit [DecidableEq V] in
-/-- **Theorem 4.2** (thm:alpha3), soundness of the answer `stableFour` (which does not use the
+/-- **Theorem 4.6** (thm:alpha3), soundness of the answer `stableFour` (which does not use the
 solvers): the returned set is a stable set with four vertices, hence `α(G) ≥ 4`. -/
-theorem thm4_2_eq_stableFour (hcert : IsCardinalityCertificate G cert) {S : Finset V}
+theorem thm4_6_eq_stableFour (hcert : IsCardinalityCertificate G cert) {S : Finset V}
     (h : alphaThreeMWSS pairSolver tripleSolver cert w vs = .stableFour S) :
     IsStable G S ∧ S.card = 4 ∧ 4 ≤ alpha G := by
   unfold alphaThreeMWSS at h
@@ -258,9 +258,9 @@ theorem thm4_2_eq_stableFour (hcert : IsCardinalityCertificate G cert) {S : Fins
   omega
 
 omit [DecidableEq V] in
-/-- **Theorem 4.2** (thm:alpha3): the procedure answers `mwss` exactly when `α(G) ≤ 3` (this
+/-- **Theorem 4.6** (thm:alpha3): the procedure answers `mwss` exactly when `α(G) ≤ 3` (this
 characterization uses only the certificate). -/
-theorem thm4_2_eq_mwss_iff (hcert : IsCardinalityCertificate G cert) :
+theorem thm4_6_eq_mwss_iff (hcert : IsCardinalityCertificate G cert) :
     (∃ S, alphaThreeMWSS pairSolver tripleSolver cert w vs = .mwss S) ↔ alpha G ≤ 3 := by
   have h3 : alpha G ≤ 3 ↔ ¬ 4 ≤ alpha G := by omega
   rw [h3, ← hcert.card_eq_four_iff]

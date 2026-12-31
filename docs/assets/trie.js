@@ -802,9 +802,9 @@
       const all = calls.reduce((A, c) => A.concat(c.ver.brute.all), []), top = all.reduce((m, t) => (m === null || t.weight > m ? t.weight : m), null);
       const fam = calls.reduce((s, c) => s + c.ver.brute.count, 0);
       const zT = j => setTex([C.Z1, C.Z2][j]);
-      const intro = {title: 'The sets of the two calls', titleHTML: 'The sets of the two calls', ref: 'Algorithm 2, lines 10–15 · Lemma 3.2', lines: [],
+      const intro = {title: 'The sets of the two calls', titleHTML: 'The sets of the two calls', ref: 'Algorithm 2, lines 10–15 · Lemma 3.3', lines: [],
         caption: 'The running example of Figure S3: \\(\\Wst\\) purple, \\(\\Fs\\) orange, \\(\\Ft\\) blue; \\(s\\), \\(t\\), \\(u\\), \\(u\'\\) are faded.',
-        html: `<p>The optimal pair of the running example is \\(T=\\{s,t\\}\\), and the partition of Definition 3.1 gives \\(\\Wst=\\{a_1,a_2\\}\\), \\(\\Fs=\\{b_1,b_2,b_3\\}\\) and \\(\\Ft=\\{c_1,c_2\\}\\). Since \\(\\Wst\\ne\\emptyset\\), Algorithm 2 chooses a bound vertex \\(\\hat a=a_1\\) and splits \\(\\Fs\\) into \\(Z_1=\\Fs\\cap N(a_1)=${zT(0)}\\) and \\(Z_2=\\Fs\\setminus N(a_1)=${zT(1)}\\), which are cliques by Lemma 3.2 (line 14).</p>
+        html: `<p>The optimal pair of the running example is \\(T=\\{s,t\\}\\), and the partition of Definition 3.2 gives \\(\\Wst=\\{a_1,a_2\\}\\), \\(\\Fs=\\{b_1,b_2,b_3\\}\\) and \\(\\Ft=\\{c_1,c_2\\}\\). Since \\(\\Wst\\ne\\emptyset\\), Algorithm 2 chooses a bound vertex \\(\\hat a=a_1\\) and splits \\(\\Fs\\) into \\(Z_1=\\Fs\\cap N(a_1)=${zT(0)}\\) and \\(Z_2=\\Fs\\setminus N(a_1)=${zT(1)}\\), which are cliques by Lemma 3.3 (line 14).</p>
           <p>It then calls ComplementaryTrie on \\((\\Wst,\\Ft,Z_1)\\) and on \\((\\Wst,\\Ft,Z_2)\\) (lines 14–15): \\(X=\\Wst\\), \\(Y=\\Ft\\) and \\(Z\\) is one of the two cliques. Both calls satisfy the precondition of Algorithm 1: the three sets are pairwise disjoint, \\(Z_j\\) is a clique and \\(G\\) is claw-free.</p>`,
         siNote: 'This is Figure S3 and the beginning of Section S1.4 of the Supplementary Information.'};
       const callSteps = calls.map((c, j) => c.run.steps.map(s => ({...s, call: j,
@@ -813,7 +813,7 @@
           : `Call ${j + 1}: the trie of the strings of \\(\\Ft\\) with respect to <span class="tr-nw">\\(Z_${j + 1}\\)${j === 0 && c.layout.fromSI ? ',</span> drawn as in Figure S9.' : '.</span>'}`,
         siNote: j === 0 && s.state.phase !== 'pre' ? 'With the paper’s weights, the first call is drawn in Figure S9 of the Supplementary Information.' : ''})));
       const r1 = res[0], r2 = res[1], tri = r => (r ? `\\(${setTex([id(r.x), id(r.y), id(r.z)])}\\), of weight ${f(r.weight)}` : 'no triple');
-      const final = {title: 'The candidate C4', titleHTML: 'The candidate \\(C_4\\)', ref: 'Algorithm 2, lines 16–20 · Theorem 4.1', lines: [], final: true,
+      const final = {title: 'The candidate C4', titleHTML: 'The candidate \\(C_4\\)', ref: 'Algorithm 2, lines 16–20 · Theorem 4.4', lines: [], final: true,
         caption: 'The candidate \\(C_4\\) (rings) and its three non-edges (dashed).',
         html: `<p>The first call returns ${tri(r1)}, and the second one ${tri(r2)}. ` + (c4 ? `Hence \\(C_4=${setTex(c4.set)}\\), of weight <strong>${f(c4.weight)}</strong>, a heaviest returned triple (line 19). Since \\(\\Fs=Z_1\\cup Z_2\\) is a disjoint union, every stable triple with one vertex in each of \\(\\Wst\\), \\(\\Fs\\), \\(\\Ft\\) is found by exactly one of the two calls, so \\(C_4\\) is a heaviest such triple.</p>`
           : 'Both calls report that no triple exists, so \\(C_4\\) is not defined (line 17).</p>') +

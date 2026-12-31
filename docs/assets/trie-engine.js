@@ -269,10 +269,10 @@ window.TrieEngine = (() => {
     let best = null;
     R.forEach(r => { if (best === null || r.weight > best.weight) best = r; });
     const eXY = X.reduce((s, x) => s + Y.filter(y => has(x, y)).length, 0);
-    push(best ? 'tr:best' : 'tr:none', best ? 'Return the heaviest recorded triple' : 'No triple exists', best ? 'Algorithm 1, lines 25–28 · Proposition 4.1' : 'Algorithm 1, lines 25–26 · Proposition 4.1',
-      (best ? `The procedure returns \\(R=${triTex(best.x, best.y, best.z)}\\), of weight \\(${fmt(best.weight)}\\), which is an \\((X,Y,Z)\\)-triple of maximum weight by Proposition 10. `
-        : `No triple was recorded, so the procedure reports that no \\((X,Y,Z)\\)-triple exists, which is correct by Proposition 10. `) +
-      `The walks made ${skips} skip${skips === 1 ? '' : 's'}, against \\(e(X,Y)=${eXY}\\): as in the proof of Proposition 4.1, every edge between \\(X\\) and \\(Y\\) causes at most one skip, since the subtrees queried by a walk are pairwise disjoint.`,
+    push(best ? 'tr:best' : 'tr:none', best ? 'Return the heaviest recorded triple' : 'No triple exists', best ? 'Algorithm 1, lines 25–28 · Proposition 4.3' : 'Algorithm 1, lines 25–26 · Proposition 4.3',
+      (best ? `The procedure returns \\(R=${triTex(best.x, best.y, best.z)}\\), of weight \\(${fmt(best.weight)}\\), which is an \\((X,Y,Z)\\)-triple of maximum weight by Proposition 4.3. `
+        : `No triple was recorded, so the procedure reports that no \\((X,Y,Z)\\)-triple exists, which is correct by Proposition 4.3. `) +
+      `The walks made ${skips} skip${skips === 1 ? '' : 's'}, against \\(e(X,Y)=${eXY}\\): as in the proof of Proposition 4.3, every edge between \\(X\\) and \\(Y\\) causes at most one skip, since the subtrees queried by a walk are pairwise disjoint.`,
       {phase: 'end', trie: trieFinal, R: R.map(r => ({...r})), best}, [LINE['tr:out'], LINE['tr:endwalks']]);
 
     return {ell, Zs, Ys, pos, chi, nodes, order, entries, trie: trieFinal, R, best, walks, rows, skips, eXY, steps};

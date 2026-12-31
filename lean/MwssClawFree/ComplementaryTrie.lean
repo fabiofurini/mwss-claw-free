@@ -6,7 +6,7 @@ import MwssClawFree.Basic
 Formalization of Sections 4.1–4.3 of the paper (labels `sec:subproblem`, `sec:prefix`,
 `sec:trie`): adjacency strings, Eq. (2) (`eq:disjoint`, from NS17), Lemma 4.1 (`lem:prefix`),
 Algorithm 1 `ComplementaryTrie` (`alg:trie`), Lemma 4.2 (`lem:walk`) and the correctness part of
-Proposition 4.1 (`prop:trie`). The running times, with the trie as a data structure, are proved in
+Proposition 4.3 (`prop:trie`). The running times, with the trie as a data structure, are proved in
 `MwssClawFree.Cost.Trie`.
 
 ## Setting
@@ -34,7 +34,7 @@ Positions are 0-based in Lean: the paper's position `i ∈ {1, …, ℓ}` is the
 * Algorithm 1 : `CTrie.build` (lines `tr:root`–`tr:lists`), `trieWalk` (lines `tr:start`–`tr:stop`),
   `trieRecords` (lines `tr:R`–`tr:endwalks`), `complementaryTrie` (lines `tr:out`–`tr:end`);
 * Lemma 4.2 : `lemma4_2_recorded`, `lemma4_2_heaviest`, `lemma4_2_walk`;
-* Proposition 4.1 (correctness) : `prop4_1_trie`.
+* Proposition 4.3 (correctness) : `prop4_3_trie`.
 
 ## What is modelled and what is abstracted
 
@@ -57,11 +57,11 @@ The sorting of line `tr:sort` is the responsibility of the caller (the lists `zs
 ## API (for Algorithm 2, `MaxStableTriple`)
 
 * `complementaryTrie G w xs ys zs : Option (V × V × V)`, computable;
-* `prop4_1_trie` : under `ClawFree G`, `XYZHyp G X Y Z`, `∀ v, v ∈ xs ↔ v ∈ X`,
+* `prop4_3_trie` : under `ClawFree G`, `XYZHyp G X Y Z`, `∀ v, v ∈ xs ↔ v ∈ X`,
   `IsWeightOrder w Y ys`, `IsWeightOrder w Z zs`, the result is `none` iff no `(X,Y,Z)`-triple
   exists, and `some (x, y, z)` implies `IsMaxXYZTriple G w X Y Z x y z`;
-* `prop4_1_trie_eq_none_iff`, `prop4_1_trie_eq_some` : the two halves of `prop4_1_trie`;
-* `complementaryTrieFinset G w X Y Z` (needs `[LinearOrder V]`) with `prop4_1_trieFinset`;
+* `prop4_3_trie_eq_none_iff`, `prop4_3_trie_eq_some` : the two halves of `prop4_3_trie`;
+* `complementaryTrieFinset G w X Y Z` (needs `[LinearOrder V]`) with `prop4_3_trieFinset`;
 * `IsXYZTriple.wt_eq` : the weight of an `(X,Y,Z)`-triple is `w x + w y + w z`.
 
 The 12-vertex example of SI Section S1.3 is checked in `MwssClawFree.ComplementaryTrieExample`.
@@ -739,7 +739,7 @@ theorem lemma4_2_walk [DecidableEq V] (hG : ClawFree G) {X Y Z : Finset V}
       ⟨(lemma4_2_recorded (fun v hv => (hys.mem_iff v).mp hv) h).1,
         (lemma4_2_heaviest hG hXYZ hys hzs hx hne).2 yh z h⟩⟩⟩
 
-/-! ## Proposition 4.1 (`prop:trie`), correctness -/
+/-! ## Proposition 4.3 (`prop:trie`), correctness -/
 
 omit [DecidableRel G.Adj] in
 /-- The three vertices of an `(X,Y,Z)`-triple are distinct. -/
@@ -761,7 +761,7 @@ theorem IsXYZTriple.wt_eq [DecidableEq V] {X Y Z : Finset V} (hXYZ : XYZHyp G X 
   rw [Finset.sum_insert (by simp [hxy, hxz]), Finset.sum_insert (by simp [hyz]),
     Finset.sum_singleton, add_assoc]
 
-/-- Validity part of the proof of Proposition 4.1: every recorded triple is an `(X,Y,Z)`-triple.
+/-- Validity part of the proof of Proposition 4.3: every recorded triple is an `(X,Y,Z)`-triple.
 This uses neither claw-freeness nor the orders (only that the lists enumerate subsets of
 `X`, `Y`, `Z`). -/
 theorem trieRecords_valid [DecidableEq V] {X Y Z : Finset V} {xs ys zs : List V}
@@ -777,7 +777,7 @@ theorem trieRecords_valid [DecidableEq V] {X Y Z : Finset V} {xs ys zs : List V}
   exact ⟨hxs x hx, hyY, hzs _ (List.getElem_mem hk),
     isStable_triple_iff.mpr ⟨he.1, hxk, hyk⟩⟩
 
-/-- Optimality part of the proof of Proposition 4.1: for every `(X,Y,Z)`-triple `(x, y, z)` some
+/-- Optimality part of the proof of Proposition 4.3: for every `(X,Y,Z)`-triple `(x, y, z)` some
 recorded triple weighs at least as much. -/
 theorem trieRecords_complete [DecidableEq V] (hG : ClawFree G) {X Y Z : Finset V}
     (hXYZ : XYZHyp G X Y Z) {w : V → R} {xs ys zs : List V} (hxs : ∀ v, v ∈ xs ↔ v ∈ X)
@@ -813,9 +813,9 @@ theorem trieRecords_complete [DecidableEq V] (hG : ClawFree G) {X Y Z : Finset V
     rw [← hz']
     exact add_le_add (add_le_add le_rfl (hheavy yh z' hrec y hyk)) hwz
 
-/-- **Proposition 4.1** (prop:trie), first half: `ComplementaryTrie` reports that no
+/-- **Proposition 4.3** (prop:trie), first half: `ComplementaryTrie` reports that no
 `(X,Y,Z)`-triple exists (returns `none`) iff no `(X,Y,Z)`-triple exists. -/
-theorem prop4_1_trie_eq_none_iff [DecidableEq V] (hG : ClawFree G) {X Y Z : Finset V}
+theorem prop4_3_trie_eq_none_iff [DecidableEq V] (hG : ClawFree G) {X Y Z : Finset V}
     (hXYZ : XYZHyp G X Y Z) {w : V → R} {xs ys zs : List V} (hxs : ∀ v, v ∈ xs ↔ v ∈ X)
     (hys : IsWeightOrder w Y ys) (hzs : IsWeightOrder w Z zs) :
     complementaryTrie G w xs ys zs = none ↔ ¬∃ x y z, IsXYZTriple G X Y Z x y z := by
@@ -832,9 +832,9 @@ theorem prop4_1_trie_eq_none_iff [DecidableEq V] (hG : ClawFree G) {X Y Z : Fins
     exact hno ⟨_, _, _, trieRecords_valid (fun v hv => (hxs v).mp hv)
       (fun v hv => (hys.mem_iff v).mp hv) (fun v hv => (hzs.mem_iff v).mp hv) ht⟩
 
-/-- **Proposition 4.1** (prop:trie), second half: if `ComplementaryTrie` returns `(x, y, z)`, then
+/-- **Proposition 4.3** (prop:trie), second half: if `ComplementaryTrie` returns `(x, y, z)`, then
 `{x, y, z}` is an `(X,Y,Z)`-triple of maximum weight. -/
-theorem prop4_1_trie_eq_some [DecidableEq V] (hG : ClawFree G) {X Y Z : Finset V}
+theorem prop4_3_trie_eq_some [DecidableEq V] (hG : ClawFree G) {X Y Z : Finset V}
     (hXYZ : XYZHyp G X Y Z) {w : V → R} {xs ys zs : List V} (hxs : ∀ v, v ∈ xs ↔ v ∈ X)
     (hys : IsWeightOrder w Y ys) (hzs : IsWeightOrder w Z zs) {x y z : V}
     (h : complementaryTrie G w xs ys zs = some (x, y, z)) :
@@ -847,19 +847,19 @@ theorem prop4_1_trie_eq_some [DecidableEq V] (hG : ClawFree G) {X Y Z : Finset V
   rw [h'.wt_eq hXYZ, hv.wt_eq hXYZ]
   exact hle.trans (List.le_of_mem_argmax ht h)
 
-/-- **Proposition 4.1** (prop:trie), correctness. Let `G` be claw-free and let `X`, `Y`, `Z` be
+/-- **Proposition 4.3** (prop:trie), correctness. Let `G` be claw-free and let `X`, `Y`, `Z` be
 pairwise disjoint sets of vertices with `Z` a clique (locality is not needed for correctness).
 For every enumeration `xs` of `X` and every ordering `ys` of `Y` and `zs` of `Z` by non-increasing
 weight (ties broken arbitrarily), Algorithm 1 returns `none` iff no `(X,Y,Z)`-triple exists, and
 otherwise returns an `(X,Y,Z)`-triple of maximum weight. -/
-theorem prop4_1_trie [DecidableEq V] (hG : ClawFree G) {X Y Z : Finset V}
+theorem prop4_3_trie [DecidableEq V] (hG : ClawFree G) {X Y Z : Finset V}
     (hXYZ : XYZHyp G X Y Z) {w : V → R} {xs ys zs : List V} (hxs : ∀ v, v ∈ xs ↔ v ∈ X)
     (hys : IsWeightOrder w Y ys) (hzs : IsWeightOrder w Z zs) :
     (complementaryTrie G w xs ys zs = none ↔ ¬∃ x y z, IsXYZTriple G X Y Z x y z) ∧
       ∀ x y z, complementaryTrie G w xs ys zs = some (x, y, z) →
         IsMaxXYZTriple G w X Y Z x y z :=
-  ⟨prop4_1_trie_eq_none_iff hG hXYZ hxs hys hzs,
-    fun _ _ _ h => prop4_1_trie_eq_some hG hXYZ hxs hys hzs h⟩
+  ⟨prop4_3_trie_eq_none_iff hG hXYZ hxs hys hzs,
+    fun _ _ _ h => prop4_3_trie_eq_some hG hXYZ hxs hys hzs h⟩
 
 /-! ## A wrapper that sorts the three sets (line `tr:sort`) -/
 
@@ -870,7 +870,7 @@ variable [LinearOrder V]
 variable (G) in
 /-- `S` sorted by non-increasing weight (a stable merge sort of `S` listed increasingly for the
 linear order of `V`; this fixes the tie-breaking, but any tie-breaking is covered by
-`prop4_1_trie`). -/
+`prop4_3_trie`). -/
 def sortByWeight (w : V → R) (S : Finset V) : List V :=
   (S.sort (· ≤ ·)).mergeSort fun a b => decide (w b ≤ w a)
 
@@ -891,13 +891,13 @@ variable (G) in
 def complementaryTrieFinset (w : V → R) (X Y Z : Finset V) : Option (V × V × V) :=
   complementaryTrie G w (X.sort (· ≤ ·)) (sortByWeight w Y) (sortByWeight w Z)
 
-/-- **Proposition 4.1** (prop:trie), correctness, for `complementaryTrieFinset`. -/
-theorem prop4_1_trieFinset [DecidableEq V] (hG : ClawFree G) {X Y Z : Finset V}
+/-- **Proposition 4.3** (prop:trie), correctness, for `complementaryTrieFinset`. -/
+theorem prop4_3_trieFinset [DecidableEq V] (hG : ClawFree G) {X Y Z : Finset V}
     (hXYZ : XYZHyp G X Y Z) (w : V → R) :
     (complementaryTrieFinset G w X Y Z = none ↔ ¬∃ x y z, IsXYZTriple G X Y Z x y z) ∧
       ∀ x y z, complementaryTrieFinset G w X Y Z = some (x, y, z) →
         IsMaxXYZTriple G w X Y Z x y z :=
-  prop4_1_trie hG hXYZ (fun _ => Finset.mem_sort _) (isWeightOrder_sortByWeight w Y)
+  prop4_3_trie hG hXYZ (fun _ => Finset.mem_sort _) (isWeightOrder_sortByWeight w Y)
     (isWeightOrder_sortByWeight w Z)
 
 end Sorting

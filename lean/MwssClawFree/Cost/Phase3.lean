@@ -4,19 +4,19 @@ import MwssClawFree.CompositionIdentityProof
 /-!
 # Phase III: the recombination matching and the reconstruction, in the cost model
 
-Paper objects covered (Section 5, proofs of Lemma 5.1 and of Theorem 5.1, `thm:global-real`):
+Paper objects covered (Section 5, proofs of Lemma 5.2 and of Theorem 5.4, `thm:global-real`):
 
 * the replacement weights `w*`, computed from the optimal values of the boundary variants in
-  constant time per replacement vertex (`NS21Output.weightsM`, Proposition 5.1 (iii), Lemma 5.1);
+  constant time per replacement vertex (`NS21Output.weightsM`, Proposition 5.1 (iii), Lemma 5.2);
 * "we discard the vertices of `G*` of weight zero": the root edges of weight zero are filtered out
   (`filterRevM`), and the vertices that become isolated are deleted (`NS21Output.nonIsolatedM`),
   which gives the positive root `H⁺`;
 * "we then remove the parallel edges of `H⁺`" (`Multigraph.removeParallelM` of
   `MwssClawFree.Cost.Matching`), giving the simple graph `H̄`;
 * one call of a maximum-weight matching algorithm on `H̄` (any algorithm `mat : MatchAlg R`; for
-  Theorem 5.1 it is the algorithm of [GMG86], `GMG86Spec`); the construction of `H̄` and the
+  Theorem 5.4 it is the algorithm of [GMG86], `GMG86Spec`); the construction of `H̄` and the
   reconstruction are also available separately (`NS21Output.phase3PrepM`,
-  `NS21Output.phase3FinishM`), for the algorithm of Corollary 5.2, which makes one matching call
+  `NS21Output.phase3FinishM`), for the algorithm of Corollary 5.5, which makes one matching call
   for all the components;
 * the reconstruction: the variant selected for every strip (`NS21Output.selectM`) and the union of
   the stored maximum-weight stable sets of the selected variants (`NS21Output.unionM`).
@@ -27,7 +27,7 @@ Results:
   matching algorithm returns maximum-weight matchings of simple graphs (P3), the result is a
   maximum-weight stable set of `G`. The reconstruction is proved (`StripComposition.recon_isMWSS`);
 * `NS21Output.cardBound`: every maximum-weight matching of `H̄` has at most `α(G)` edges (Corollary
-  17, proved in `MwssClawFree.Composition`, applied to `H̄`, whose edges are edges of `H⁺`);
+  5.3, proved in `MwssClawFree.CompositionIdentityProof`, applied to `H̄`, whose edges are edges of `H⁺`);
 * `NS21Output.simple_bar`, `NS21Output.nV_bar_le`, `NS21Output.nE_bar_le`: `H̄` is simple, with at
   most `3n` vertices and `3n` edges;
 * `NS21Output.time_phase3M_le`: Phase III takes `O(n)` steps plus the time of the matching call.
@@ -205,7 +205,7 @@ def weightsM (es : List (ReplVertex o.C.strip)) : TimeM (ReplVertex o.C.strip �
     let a ← steps 6 (o.replW T x)
     Arr.write A x a) A
 
-/-- **Deletion of the isolated vertices of `H⁺`** (proof of Theorem 5.1: "a root graph `H⁺` … is
+/-- **Deletion of the isolated vertices of `H⁺`** (proof of Theorem 5.4: "a root graph `H⁺` … is
 obtained from `H` by deleting the edges of weight zero and the vertices that become isolated, in
 linear time"): a Boolean array on the vertices `xs` of `H`, the two ends of every edge of `pos`
 marked (one step to read each stored end, one write), then the marked vertices are listed by one
@@ -246,7 +246,7 @@ def unionM (idx : Fin o.k → ℕ) : TimeM (Finset V) :=
     let S ← steps 5 ((T i).getD (idx i) (0, ∅)).2
     steps S.card (acc ∪ S)) ∅
 
-/-- **Phase III, the construction of `H̄`** (proof of Theorem 5.1): the replacement weights, the
+/-- **Phase III, the construction of `H̄`** (proof of Theorem 5.4): the replacement weights, the
 positive root `H⁺` (edges of weight zero discarded, then the vertices that become isolated
 deleted), and the simple graph `H̄` (parallel edges removed). Returns the vertex list and the edge
 list of `H̄` and the array of the weights.
@@ -271,7 +271,7 @@ def phase3PrepM : TimeM (List (Fin o.kc ⊕ Fin o.k) × List (ReplVertex o.C.str
   let es' ← o.C.root.removeParallelM o.rootKey wts xsH pos
   pure (vsH, es', wts)
 
-/-- **Phase III, the reconstruction** (proof of Theorem 5.1), from a matching `M` of `H̄` whose edge
+/-- **Phase III, the reconstruction** (proof of Theorem 5.4), from a matching `M` of `H̄` whose edge
 list is `es`: the variant selected for every strip, and the union of the stored maximum-weight
 stable sets of the selected variants. -/
 def phase3FinishM (es : List (ReplVertex o.C.strip)) (M : Finset (ReplVertex o.C.strip)) :
@@ -279,7 +279,7 @@ def phase3FinishM (es : List (ReplVertex o.C.strip)) (M : Finset (ReplVertex o.C
   let idx ← o.selectM T es M
   o.unionM T idx
 
-/-- **Phase III** (proof of Theorem 5.1): the construction of `H̄` (`phase3PrepM`), one call of the
+/-- **Phase III** (proof of Theorem 5.4): the construction of `H̄` (`phase3PrepM`), one call of the
 matching algorithm on `H̄`, given as an edge list whose ends are stored, and the reconstruction
 (`phase3FinishM`). `T i` lists, for every boundary variant of strip `i`, its optimal value and a
 maximum-weight stable set (the output of Phase II). -/
@@ -490,7 +490,7 @@ theorem posList_toFinset {w : V → R} (hT : Phase2OK o w T) :
   ext x
   simp [posList, posVerts, o.mem_allRepl, hT.replW_eq]
 
-/-- **Corollary 5.1 for `H̄`**: every maximum-weight matching of `H̄` (indeed every matching) has at
+/-- **Corollary 5.3 for `H̄`**: every maximum-weight matching of `H̄` (indeed every matching) has at
 most `α(G)` edges, because its edges are edges of `H⁺`. -/
 theorem cardBound (hV : o.Valid R G) {w : V → R} (hT : Phase2OK o w T)
     (M : Finset (ReplVertex o.C.strip))

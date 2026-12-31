@@ -2,7 +2,7 @@
    Part 1: house style (palette, typography, header, sections, explorer, status, footer).
    Part 2: framework of the interactive examples (graph view, vertex classes, step player). See docs/README.md. */
 :root{--bg:#faf8f4;--paper:#fffefa;--ink:#222923;--muted:#686d65;--line:#dfdfd4;--red:#992d43;--red-soft:#f4e7e9;--blue:#416b91;--green:#3a6651;--green-soft:#eaf0e9;--serif:Georgia,'Times New Roman',serif;--sans:Inter,'Helvetica Neue',Arial,sans-serif;--mono:'Courier New',monospace;--max:1200px;
-/* vertex classes of the partition induced by an optimal pair T={s,t} (Definition 4). The hues follow the colour
+/* vertex classes of the partition induced by an optimal pair T={s,t} (Definition 3.2). The hues follow the colour
    figures of the earlier drafts of the paper: s and F_T(s) orange, t and F_T(t) blue, W_T(s,t) purple, SF_T grey. */
 --c-s:#b5602a;--c-s-soft:#f7e4d3;--c-t:#416b91;--c-t-soft:#dde7f1;--c-w:#6e3f93;--c-w-soft:#ece3f4;--c-sf:#6f706a;--c-sf-soft:#e7e6df;
 --c-focus:#a8741a;--c-focus-soft:#f6ead0;--c-sel:#3a6651;--c-conf:#992d43;--edge:#b9b5a6}

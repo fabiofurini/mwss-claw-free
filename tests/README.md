@@ -32,7 +32,7 @@ manuscript), not from the engines; each check cites its table, figure or section
   cases, every entry of Table S4 (optimal values, δᵢ, w*), the baselines summing to 27, the 7 vertices and 8 weighted
   edges of H⁺, the edges of G*, the maximum-weight matching {P₁y₁, P₂P₃} of H⁺ (30), the identity 27 + 30 = 57, the unique
   S⁺ = {g¹₁, g³₃}, the local sets and the reconstructed set {v₂, v₅, v₇, v₁₀, v₁₂} of weight α_w(G) = 57,
-  |S⁺| = 2 ≤ |S| = 5 ≤ α(G) = 7, the 3-edge matching of H⁺, and the perfect matching of weight 60 of Section S2.3 (in the SI until 23 December 2026).
+  |S⁺| = 2 ≤ |S| = 5 ≤ α(G) = 7, the 3-edge matching of H⁺, the baselines and replacement weights for unit weights of the proof of Corollary 5.3, and the perfect matching of weight 60 of Section S2.3 (in the SI until 23 December 2026).
 
 The built-in self-checks of `TrieEngine.verify` and `GeneralEngine.run` must also pass.
 

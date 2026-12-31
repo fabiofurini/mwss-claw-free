@@ -501,7 +501,7 @@ theorem time_unmarksM_le (A : V → Bool) (l : List V) : (unmarksM A l).time ≤
   have := time_foldlM_le (fun A u => Arr.write A u false) A l 1 (fun _ _ _ => le_of_eq rfl)
   simpa [unmarksM] using this
 
-/-- **Neighbourhood marks** (the proofs of Lemma 3.1 and Theorem 4.1): the Boolean
+/-- **Neighbourhood marks** (the proofs of Lemma 3.1 and Theorem 4.4): the Boolean
 array of `N(v)`, built by allocating an all-false array on the vertices (`n` steps) and scanning
 the adjacency list of `v` (one write per neighbour). Afterwards each test `u ∈ N(v)` is one read. -/
 def nbrMarksM (I : AdjList G) (v : V) : TimeM (V → Bool) := do

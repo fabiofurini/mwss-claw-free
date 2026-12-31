@@ -4,10 +4,11 @@
 //   - the optimal values of the boundary variants of the five strips;
 //   - the baselines delta_i and the replacement weights w*, by the formulas of FOS14 (Section 2.1), which give them
 //     in three cases according to the extremities of the strip and their classes (Proposition 5.1(i)-(ii));
-//   - the replacement line graph G*, G+ and its root multigraph H+ (Section 5.1, Corollary 5.1); the multigraph H of
+//   - the replacement line graph G*, G+ and its root multigraph H+ (Section 5.1, Corollary 5.3); the multigraph H of
 //     all the replacement vertices (H+ plus the edges of weight zero) is only a drawing aid of this page: the paper
 //     builds H+ directly from G+ since version 23 (23 December 2026);
-//   - the vertices v_g of U_i \ U_i(g) of the proof of Corollary 5.1, for every matching of H+;
+//   - the baselines and the replacement weights for unit vertex weights, used in the proof of Corollary 5.3, and the
+//     inequality of that proof for every matching of H+;
 //   - a maximum-weight matching of H+ (equivalently a maximum-weight stable set of G+, and of G*);
 //   - the reconstruction of a maximum-weight stable set of G (FOS14, Lemma 2.8);
 //   - the reduction to perfect matching (Section 5.4; SI Section S2.3 until 23 December 2026).
@@ -16,7 +17,7 @@
 //
 // HOW the optimisation steps are done here (this is not how the paper's algorithm does them):
 //   - boundary variants of a strip: exhaustive enumeration of the stable sets of the (at most 4-vertex) strip. The
-//     paper solves them with Theorem 4.2 (stability number at most three) or the claw/net-free algorithm of NS16.
+//     paper solves them with Theorem 4.6 (stability number at most three) or the claw/net-free algorithm of NS16.
 //   - the maximum-weight matching of H+: exhaustive enumeration of all matchings (at most 9 edges). The paper uses
 //     the algorithm of Galil, Micali and Gabow (GMG86), or the perfect-matching algorithm of DPS18 for integers.
 //   - the global check alpha_w(G) = sum_i delta_i + alpha_w*(G*): exhaustive enumeration of all the stable sets of G.
@@ -275,7 +276,7 @@
     const bm = best(mH, M => M.reduce((t, j) => t + R.hEdges[j].w, 0));
     R.maxMatchingH = bm.val; R.optMatchingsH = bm.sets;     // edge j of H is gadget vertex j of G*
 
-    // (5) G+ and H+ (Section 5.1, Corollary 5.1)
+    // (5) G+ and H+ (Section 5.1, Corollary 5.3)
     const plus = gidx.filter(k => gv[k].w > 0);
     R.zeroVerts = gidx.filter(k => gv[k].w === 0);
     R.plus = plus;
@@ -294,17 +295,17 @@
     R.maxCardHPlus = Math.max(...mPlus.map(M => M.length));
     R.maxCardHPlusAll = mPlus.filter(M => M.length === R.maxCardHPlus).map(M => M.map(j => R.hPlusEdges[j].g));
     R.maxCardHPlusExample = R.maxCardHPlusAll[0];
-    // proof of Corollary 5.1: for g of the strip G_i, v_g is a vertex of U_i \ U_i(g) (here the smallest one); for every
-    // matching of H+, the vertices v_g are distinct and pairwise non-adjacent in G
-    gv.forEach(x => {
-      const s = E.STRIPS[x.strip], U = union(s.ext[0], s.ext[1] || []);
-      x.witness = U.find(v => !x.otherExt.includes(v));
-    });
-    R.witnessMatchings = mPlus.length;
-    R.witnessOk = mPlus.every(M => {
-      const W = M.map(j => gv[R.hPlusEdges[j].g].witness);
-      return W.every(v => v !== undefined) && new Set(W).size === W.length && isStable(G.adj, W);
-    });
+    // proof of Corollary 5.3: Proposition 5.1 with all the vertex weights equal to one. unitDeltas and unitW are the
+    // baselines and the replacement weights for unit weights. For every g of G+ (w*(g) > 0 with the given weights),
+    // unitDelta_i + unitW(g) >= 1; for every matching M of H+, |M| <= sum_i unitDelta_i + sum_{g in M} unitW(g) <= alpha(G)
+    const one = w.map(() => 1), unit = E.STRIPS.map(s => gadget(s, one));
+    R.unitDeltas = unit.map(g => g.delta);
+    R.sumUnitDelta = R.unitDeltas.reduce((a, b) => a + b, 0);
+    gv.forEach(x => { x.unitW = unit[x.strip].gv.find(y => y.j === x.j).w; });
+    R.unitValue = ks => R.sumUnitDelta + ks.reduce((t, k) => t + gv[k].unitW, 0);
+    R.unitMatchings = mPlus.length;
+    R.unitOk = R.unitDeltas.every(d => d >= 0) && plus.every(k => R.unitDeltas[gv[k].strip] + gv[k].unitW >= 1) &&
+      mPlus.every(M => { const v = R.unitValue(M.map(j => R.hPlusEdges[j].g)); return M.length <= v && v <= R.alpha; });
     // w_k: maximum weight of a matching of H+ with exactly k edges (enumeration; not used by the algorithm)
     R.profile = [];
     mPlus.forEach(M => { const x = M.reduce((t, j) => t + R.hPlusEdges[j].w, 0); if (R.profile[M.length] === undefined || x > R.profile[M.length]) R.profile[M.length] = x; });
@@ -371,8 +372,8 @@
     check('lemma16', R.alphaPlus === R.alphaWstar, 'every maximum-weight stable set of G+ is one of G*: same optimum (Section 5.1)');
     check('recon', isStable(G.adj, R.S) && R.weightS === R.alphaW, 'the reconstructed set S is stable in G and has maximum weight (FOS14, Lemma 2.8)');
     check('reconall', lemmaOk, `every reconstruction is a maximum-weight stable set of G, with non-empty local sets and |S+| <= |S| <= alpha(G), for all ${R.optPlus.length} optimal S+ and ${combos} reconstructions (Proposition 5.1(iv); SI Section S2.2)`);
-    check('witness', R.witnessOk, `for all ${R.witnessMatchings} matchings of H+, the vertices v_g of U_i \\ U_i(g) are distinct and pairwise non-adjacent in G (proof of Corollary 5.1)`);
-    check('cor5_1', R.maxCardHPlus <= R.alpha && R.optPlus.every(sp => sp.length <= R.alpha), 'every matching of H+ has at most alpha(G) edges (Corollary 5.1)');
+    check('unit', R.unitOk, `with unit weights, |M| <= sum of the baselines + sum of the replacement weights of M <= alpha(G) for all ${R.unitMatchings} matchings M of H+ (proof of Corollary 5.3)`);
+    check('cor5_3', R.maxCardHPlus <= R.alpha && R.optPlus.every(sp => sp.length <= R.alpha), 'every matching of H+ has at most alpha(G) edges (Corollary 5.3)');
     check('double', R.double.val === 2 * R.alphaPlus, 'the doubled graph has a perfect matching of weight 2 alpha_w*(G*) (Section 5.4)');
     R.allOk = R.checks.every(c => c.ok);
     return R;

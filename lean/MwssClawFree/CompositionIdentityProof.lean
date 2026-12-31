@@ -2,20 +2,33 @@ import MwssClawFree.Composition
 import MwssClawFree.Recombination
 
 /-!
-# The composition identity of FOS14, proved
+# The composition identity of FOS14 and the cardinality of recombination matchings, proved
 
-Paper object covered: Proposition 5.1 (iv), the composition identity
+Paper objects covered (Proposition 5.1 (iv) and Section 5.2, `sec:charging`):
+
+* Proposition 5.1 (iv), the composition identity
 `α_w(G) = ∑_i δ_i + α_{w*}(G*)` of FOS14 (Lemma 2.8, iterated over all the strips as on
 p. 20:10), for the constructed composition `G = C.graph` and replacement graph `G* = C.replGraph`
 of `MwssClawFree.Composition` and for weights in an arbitrary linearly ordered additive commutative
-group (`StripComposition.compositionIdentity`). FOS14 states it for real weights.
+group (`StripComposition.compositionIdentity`). FOS14 states it for real weights;
+* **Corollary 5.3** (`cor:matching-cardinality`): every stable set of `G*` made of replacement
+  vertices of positive weight, that is, every stable set of `G⁺` and not only the maximum-weight
+  ones, has at most `α(G)` vertices (`StripComposition.card_le_alpha_of_isStable`); equivalently,
+  every matching of `H⁺` has at most `α(G)` edges (`StripComposition.card_le_alpha_of_isMatching`).
+  As in version 24 of the paper, it is Proposition 5.1 (ii) and (iv) with all the vertex weights
+  equal to one. Until version 23 the paper, and this formalization, built a stable set of `G`
+  directly, with one vertex for each edge of the matching;
+* the clause "in particular" of Corollary 5.3 until version 22 (a Lean extra since version 23), for
+  the maximum-weight matchings of `H⁺` and of `H` after their edges of weight zero are discarded
+  (`StripComposition.cor5_3_matching_cardinality`,
+  `StripComposition.cor5_3_filter_of_isMaxWeightMatching`).
 
 Everything in this file is proved; no external result is used. Of the conditions of
-`StripComposition`, the proof uses `verts_disjoint`, `verts_cover`, `ext_subset`, `ext_clique` and
+`StripComposition`, the proof of the identity uses `verts_disjoint`, `verts_cover`, `ext_subset`, `ext_clique` and
 `cls_consistent` (not `ext_nonempty`); no further hypothesis (such as every class containing an
 extremity) is needed.
 
-## Proof
+## Proof of the composition identity
 
 The proof is global, via traces (FOS14, Section 2.1).
 
@@ -468,5 +481,116 @@ theorem StripComposition.compositionIdentity {ι κ : Type*} [Fintype V] [Fintyp
       _ = ∑ i, wt w (X i) := Finset.sum_congr rfl fun i _ => (hXw i).symm
       _ = wt w (univ.biUnion X) := (hdecomp X hXV).symm
       _ ≤ _ := wt_le_alphaW (subset_univ _) hY
+
+/-! ## Corollary 5.3: every matching of `H⁺` has at most `α(G)` edges -/
+
+namespace StripComposition
+
+variable {ι κ : Type*} [DecidableEq ι] [DecidableEq κ] (C : StripComposition V ι κ)
+variable [Fintype V] [Fintype ι] [∀ i, DecidableRel (C.strip i).graph.Adj] (w : V → R)
+
+omit [DecidableEq ι] in
+/-- **Every stable set of `G⁺` has at most `α(G)` vertices** (Corollary 5.3 of the paper, in the
+form of its stable sets). Let `S⁺` be any stable set of the replacement graph `G*` all of whose
+vertices have positive replacement weight `w*`. Then `|S⁺| ≤ α(G)`.
+
+The proof is that of the paper (version 24): the gadgets and the graph `G*` do not depend on the
+vertex weights, so Proposition 5.1 applies with all the vertex weights equal to one, with baselines
+`δ̄_i` and replacement weights `w̄*`. By item (iv) (`compositionIdentity`),
+`α(G) ≥ ∑_i δ̄_i + ∑_{g ∈ S⁺} w̄*(g)`. For `g ∈ S⁺` of the strip `G_i`, `w*(g) > 0` with the
+original weights and item (ii) (`prop5_1_ii`) give a stable set of positive weight, hence a vertex,
+in `V(G_i) \ U_i(g)`; item (ii) with unit weights gives `δ̄_i + w̄*(g) ≥ 1`. The baselines are
+nonnegative and `S⁺` has at most one vertex per gadget, so the sum is at least `|S⁺|`. No optimality
+of `S⁺` is used. -/
+theorem card_le_alpha_of_isStable {S : Finset (ReplVertex C.strip)} (hS : IsStable C.replGraph S)
+    (hpos : ∀ x ∈ S, 0 < wstarFn C.strip w x) : S.card ≤ alpha C.graph := by
+  classical
+  -- all the vertex weights equal to one
+  set one : V → ℤ := fun _ => 1 with hone
+  have hwt : ∀ T : Finset V, wt one T = T.card := fun T => by simp [wt, hone]
+  have hα : alphaW C.graph one univ ≤ alpha C.graph :=
+    alphaW_le_iff.2 fun T _ hT => by
+      rw [hwt]; exact_mod_cast card_le_alpha C.graph hT
+  -- Proposition 5.1 (iv)
+  have hid : alphaW C.graph one univ = ∑ i, (C.strip i).delta one +
+      alphaW C.replGraph (wstarFn C.strip one) univ := C.compositionIdentity one
+  have hSle : ∑ x ∈ S, wstarFn C.strip one x ≤ alphaW C.replGraph (wstarFn C.strip one) univ :=
+    wt_le_alphaW (subset_univ _) hS
+  -- Proposition 5.1 (ii), with the original weights and with unit weights
+  have hge : ∀ x ∈ S, 1 ≤ (C.strip x.1).delta one + wstarFn C.strip one x := by
+    intro x hx
+    obtain ⟨T, hTU, -, hTw⟩ := exists_wt_eq_alphaW C.graph w
+      ((C.strip x.1).verts \ (C.strip x.1).kind.otherExt x.2)
+    have hTpos : 0 < wt w T := by
+      rw [hTw, ← (C.prop5_1_ii w x.1 x.2).2]
+      exact add_pos_of_nonneg_of_pos ((C.strip x.1).delta_nonneg w) (hpos x hx)
+    have hTne : T.Nonempty := by
+      rw [nonempty_iff_ne_empty]
+      rintro rfl
+      simp [wt] at hTpos
+    obtain ⟨v, hv⟩ := hTne
+    have h1 := wt_le_alphaW (G := C.graph) (w := one) (singleton_subset_iff.2 (hTU hv))
+      (by simp [IsStable])
+    rw [← (C.prop5_1_ii one x.1 x.2).2, hwt] at h1
+    simpa [wstarFn] using h1
+  -- `S⁺` contains at most one vertex of each gadget, and the baselines are nonnegative
+  have hinj : Set.InjOn (Sigma.fst : ReplVertex C.strip → ι) S := by
+    intro x hx y hy h
+    by_contra hne
+    exact hS hx hy (C.replGraph_adj_of_fst_eq hne h)
+  have hδ : ∑ x ∈ S, (C.strip x.1).delta one ≤ ∑ i, (C.strip i).delta one := by
+    rw [← Finset.sum_image (f := fun i => (C.strip i).delta one) hinj]
+    exact Finset.sum_le_sum_of_subset_of_nonneg (subset_univ _)
+      fun i _ _ => (C.strip i).delta_nonneg one
+  have hcard : (S.card : ℤ) ≤ ∑ x ∈ S, ((C.strip x.1).delta one + wstarFn C.strip one x) := by
+    simpa using Finset.sum_le_sum hge
+  rw [Finset.sum_add_distrib] at hcard
+  have : (S.card : ℤ) ≤ alpha C.graph := by linarith
+  exact_mod_cast this
+
+omit [DecidableEq ι] in
+/-- **Every stable set of `G⁺` has at most `α(G)` vertices**, with `G⁺` the subgraph of `G*`
+induced by `posVerts`, the replacement vertices of nonzero weight (Corollary 5.3 of the paper; no
+optimality is required). -/
+theorem card_le_alpha_of_isStable_posVerts {S : Finset (ReplVertex C.strip)}
+    (hS : IsStable C.replGraph S) (hSpos : S ⊆ posVerts C.strip w) : S.card ≤ alpha C.graph :=
+  C.card_le_alpha_of_isStable w hS fun _ hx => (mem_posVerts_iff C.strip w).1 (hSpos hx)
+
+/-- **Every matching of `H⁺` has at most `α(G)` edges** (Corollary 5.3 of the paper; the matching
+need not have maximum weight): every matching of the root
+multigraph `H` all of whose edges have nonzero weight has at most `α(G)` edges. -/
+theorem card_le_alpha_of_isMatching {M : Finset (ReplVertex C.strip)} (hM : C.root.IsMatching M)
+    (hMpos : M ⊆ posEdges C.strip w (Equiv.refl _)) : M.card ≤ alpha C.graph := by
+  refine C.card_le_alpha_of_isStable_posVerts w ?_ hMpos
+  rw [C.replGraph_eq_lineGraph, Multigraph.isStable_lineGraph_iff]
+  exact hM
+
+/-- **The edges of nonzero weight of any matching of `H`** are at most `α(G)` (Corollary 5.3 of
+the paper: the matching need not have maximum weight). -/
+theorem card_filter_le_alpha_of_isMatching {M : Finset (ReplVertex C.strip)}
+    (hM : C.root.IsMatching M) :
+    (M.filter fun e => rootWeight C.strip w (Equiv.refl _) e ≠ 0).card ≤ alpha C.graph := by
+  refine C.card_le_alpha_of_isMatching w
+    (fun e he f hf hef => hM (mem_of_mem_filter e he) (mem_of_mem_filter f hf) hef) ?_
+  exact filter_subset_filter _ (subset_univ _)
+
+/-- **Corollary 5.3** (cor:matching-cardinality) for the constructed composition `G`, replacement
+graph `G*` and root multigraph `H`, without any external hypothesis: every maximum-weight matching
+of the positive root `H⁺` has at most `α(G)` edges. -/
+theorem cor5_3_matching_cardinality {M : Finset (ReplVertex C.strip)}
+    (hM : C.root.IsMaxWeightMatchingOn (rootWeight C.strip w (Equiv.refl _))
+      (posEdges C.strip w (Equiv.refl _)) M) :
+    M.card ≤ alpha C.graph :=
+  C.card_le_alpha_of_isMatching w hM.2.1 hM.1
+
+/-- **Corollary 5.3, for the maximum-weight matchings of `H`** (cor:matching-cardinality; the clause on `H` until version 22, a Lean extra since version 23), for the
+constructed `G`, `G*`, `H`, without any external hypothesis: discarding the edges of weight zero
+of a maximum-weight matching of `H` leaves at most `α(G)` edges. -/
+theorem cor5_3_filter_of_isMaxWeightMatching {M : Finset (ReplVertex C.strip)}
+    (hM : C.root.IsMaxWeightMatchingOn (rootWeight C.strip w (Equiv.refl _)) univ M) :
+    (M.filter fun e => rootWeight C.strip w (Equiv.refl _) e ≠ 0).card ≤ alpha C.graph :=
+  C.card_filter_le_alpha_of_isMatching w hM.2.1
+
+end StripComposition
 
 end MwssClawFree

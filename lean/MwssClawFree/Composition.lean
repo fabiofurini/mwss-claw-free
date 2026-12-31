@@ -3,7 +3,8 @@ import MwssClawFree.Recombination
 /-!
 # The composition of strips, the replacement graph and the root multigraph, constructed
 
-Paper objects covered (Section 5.1, `sec:fos`, and Section 5.2, `sec:charging`):
+Paper objects covered (Section 5.1, `sec:fos`; Corollary 5.3, of Section 5.2, is proved from them in
+`MwssClawFree.CompositionIdentityProof`):
 
 * the composition `G` of a family of vertex-disjoint strips with respect to a partition of their
   extremities (FOS14, Definitions 2.2 and 2.3, recalled in the second paragraph of Section 5.1):
@@ -25,17 +26,6 @@ Paper objects covered (Section 5.1, `sec:fos`, and Section 5.2, `sec:charging`):
   `StripComposition.prop5_1_ii`; the root multigraph (`G*` is the line graph of `H`; Proposition 14 (iv) until version 22, while version 23 builds `H⁺` directly in Section 5.1):
   `StripComposition.isLineGraphRoot`; all proved from the construction, for every composition of
   strips;
-* **Corollary 5.1** (`cor:matching-cardinality`): every stable set of `G*` made of
-  replacement vertices of positive weight, that is, every stable set of `G⁺` and not only the
-  maximum-weight ones, has at most `α(G)` vertices
-  (`StripComposition.card_le_alpha_of_isStable`); equivalently, every matching of `H⁺` has at most
-  `α(G)` edges (`StripComposition.card_le_alpha_of_isMatching`). As in the paper, the proof uses
-  only the composition rule and items (i) and (ii) of Proposition 5.1, neither the optimality of
-  the stable set nor the reconstruction of FOS14, Lemma 2.8;
-* the clause "in particular" of Corollary 5.1 until version 22 (a Lean extra since version 23), for the
-  maximum-weight matchings of `H⁺` and of `H`
-  after their edges of weight zero are discarded, without any external hypothesis (`StripComposition.cor5_1_matching_cardinality`,
-  `StripComposition.cor5_1_filter_of_isMaxWeightMatching`);
 * **The remark on `G⁺` in Section 5.1** (Lemma 16, `lem:positive-charge`, until version 22) for the constructed `G*`, without any hypothesis
   (`StripComposition.lemma16`);
 * a Lean extra, not in the paper since version 22 (15 December 2026), where it was Lemma 16 (ii):
@@ -92,14 +82,6 @@ open scoped symmDiff
 
 variable {V : Type*} [DecidableEq V]
 variable {R : Type*} [AddCommGroup R] [LinearOrder R] [IsOrderedAddMonoid R]
-
-omit [DecidableEq V] [IsOrderedAddMonoid R] in
-/-- If `α_w(G[U]) < α_w(G[U'])`, then `U'` is not contained in `U`. -/
-theorem exists_mem_not_mem_of_alphaW_lt {G : SimpleGraph V} [DecidableRel G.Adj] {w : V → R}
-    {U U' : Finset V} (h : alphaW G w U < alphaW G w U') : ∃ v ∈ U', v ∉ U := by
-  by_contra hc
-  push_neg at hc
-  exact absurd h (not_lt.2 (alphaW_mono hc))
 
 omit [DecidableEq V] [IsOrderedAddMonoid R] in
 /-- Two graphs that agree on `U` have the same optimal value on `U`. -/
@@ -284,22 +266,6 @@ theorem otherExt_spec {c₁ c₂ : κ} :
           rfl⟩⟩
       · exact Or.inl ⟨A₁, A₂, rfl, Or.inr ⟨by simp [gadgetClasses], by simp [gadgetClasses, h], rfl⟩⟩
       · exact Or.inr ⟨by simp [extCls, gadgetClasses], rfl⟩
-
-omit [DecidableEq V] in
-/-- **Every extremity of the strip that contains a vertex outside `U_i(g)` lies in a class to which
-`g` belongs** (proof of Corollary 5.1). -/
-theorem mem_gadgetClasses_of_not_mem_otherExt {c₁ c₂ : κ} :
-    ∀ {k : StripKind V}, k.ClassConsistent c₁ c₂ → ∀ {g : Fin k.gadgetCard} {v : V},
-      v ∉ k.otherExt g → ∀ p ∈ k.extCls c₁ c₂, v ∈ p.1 → p.2 ∈ k.gadgetClasses c₁ c₂ g
-  | .one _, _, _, _, _, p, hp, _ => by
-      simp only [extCls, List.mem_singleton] at hp; subst hp; simp [gadgetClasses]
-  | .sameClass _ _, h, _, _, _, p, hp, _ => by
-      simp only [ClassConsistent] at h
-      simp only [extCls, List.mem_cons, List.mem_singleton, List.not_mem_nil, or_false] at hp
-      rcases hp with rfl | rfl <;> simp [gadgetClasses, h]
-  | .diffClass _ _, _, g, _, hv, p, hp, hvp => by
-      simp only [extCls, List.mem_cons, List.mem_singleton, List.not_mem_nil, or_false] at hp
-      rcases hp with rfl | rfl <;> fin_cases g <;> simp_all [otherExt, gadgetClasses]
 
 /-- The adjacency of a graph `G` on the vertex set `Vi` of a strip with extremities `k` in the
 classes `c₁`, `c₂` is that of a composition: two distinct vertices of `Vi` are adjacent in `G` if
@@ -577,7 +543,7 @@ theorem replGraph_eq_lineGraph : C.replGraph = C.root.lineGraph := by
   simp only [replGraph, Multigraph.lineGraph, C.not_disjoint_ends_iff]
 
 omit [DecidableEq V] in
-/-- **`G*` is the line graph of `H`**, as the hypothesis `IsLineGraphRoot` of Corollary 5.1, with
+/-- **`G*` is the line graph of `H`**, as the hypothesis `IsLineGraphRoot` of Corollary 5.3, with
 the identity as the bijection between replacement vertices and root edges. -/
 theorem isLineGraphRoot : IsLineGraphRoot C.replGraph C.root (Equiv.refl _) :=
   ⟨fun x y => by rw [C.replGraph_eq_lineGraph]; rfl⟩
@@ -650,7 +616,7 @@ theorem composedOn (i : ι) :
     · exact ⟨huv, Or.inl ⟨i, hu, hv, ha⟩⟩
     · exact ⟨huv, Or.inr ⟨i, i, p, hp, q, hq, hpq, hup, hvq⟩⟩
 
-/-! ## Stable sets of `G⁺` have at most `α(G)` vertices -/
+/-! ## Proposition 5.1 (ii): baselines and replacement weights as optimal values -/
 
 variable [Fintype V] [Fintype ι] [∀ i, DecidableRel (C.strip i).graph.Adj] (w : V → R)
 
@@ -666,111 +632,6 @@ theorem prop5_1_ii (i : ι) (g : Fin (C.strip i).kind.gadgetCard) :
   have h := StripKind.delta_localValue_eq (w := w) (C.strip i).kind (C.composedOn i)
     (C.cls_consistent i) (C.ext_clique i)
   exact ⟨h.1, ((C.strip i).delta_add_wstar w g).trans (h.2 g)⟩
-
-omit [DecidableEq ι] in
-/-- **Every stable set of `G⁺` has at most `α(G)` vertices** (Corollary 5.1 of the paper, in the
-form of its stable sets). Let `S⁺` be any stable set of the replacement graph `G*` all of whose
-vertices have positive replacement weight `w*`. Then `|S⁺| ≤ α(G)`.
-
-No optimality of `S⁺`, no reconstruction (FOS14, Lemma 2.8) and no composition identity is used.
-The proof is that of the paper: for every `g ∈ S⁺` of strip `i`, `w*(g) > 0` and Proposition 5.1 (ii)
-(`prop5_1_ii`) give `α_w(G[V(G_i) \ U_i]) < α_w(G[V(G_i) \ U_i(g)])`, so `U_i \ U_i(g)` contains a
-vertex `v_g` of `G_i` (`exists_mem_not_mem_of_alphaW_lt`); every extremity containing `v_g` lies in a
-class to which `g` belongs (`StripKind.mem_gadgetClasses_of_not_mem_otherExt`, the two cases of the
-definition of `U_i(g)`). Gadgets are cliques of `G*`, so `S⁺` has at most one vertex per strip and
-`g ↦ v_g` is injective. If `v_g` and `v_{g'}` were adjacent in `G`, they would lie in extremities
-of a common class (they lie in different strips), so `g` and `g'` would be adjacent in `G*`. Hence
-`{v_g}` is a stable set of `G` with `|S⁺|` vertices. -/
-theorem card_le_alpha_of_isStable {S : Finset (ReplVertex C.strip)} (hS : IsStable C.replGraph S)
-    (hpos : ∀ x ∈ S, 0 < wstarFn C.strip w x) : S.card ≤ alpha C.graph := by
-  have hw : ∀ x ∈ S, ∃ v ∈ (C.strip x.1).verts,
-      v ∈ (C.strip x.1).kind.extUnion \ (C.strip x.1).kind.otherExt x.2 := by
-    intro x hx
-    obtain ⟨h1, h2⟩ := C.prop5_1_ii w x.1 x.2
-    have hlt : alphaW C.graph w ((C.strip x.1).verts \ (C.strip x.1).kind.extUnion) <
-        alphaW C.graph w ((C.strip x.1).verts \ (C.strip x.1).kind.otherExt x.2) := by
-      rw [← h1, ← h2]
-      exact lt_add_of_pos_right _ (hpos x hx)
-    obtain ⟨v, hv, hv'⟩ := exists_mem_not_mem_of_alphaW_lt hlt
-    exact ⟨v, (mem_sdiff.1 hv).1, mem_sdiff.2 ⟨by_contra fun h => hv' (mem_sdiff.2
-      ⟨(mem_sdiff.1 hv).1, h⟩), (mem_sdiff.1 hv).2⟩⟩
-  choose f hfV hfW using hw
-  set F : {x // x ∈ S} → V := fun x => f x.1 x.2 with hF
-  -- vertices of `S⁺` in the same strip coincide
-  have hfst : ∀ x ∈ S, ∀ y ∈ S, x.1 = y.1 → x = y := by
-    intro x hx y hy h
-    by_contra hne
-    exact hS hx hy (C.replGraph_adj_of_fst_eq hne h)
-  -- the class of an extremity containing `v_x` is a class to which `x` belongs
-  have hcls : ∀ (x : {x // x ∈ S}) (i : ι) (p : Finset V × κ), p ∈ C.extCls i → F x ∈ p.1 →
-      p.2 ∈ C.gadgetClasses x.1 := by
-    rintro ⟨x, hx⟩ i p hp hvp
-    have hi : i = x.1 := C.eq_of_mem_verts
-      (C.ext_subset i p.1 (StripKind.fst_mem_exts_of_mem_extCls hp) hvp) (hfV x hx)
-    subst hi
-    exact StripKind.mem_gadgetClasses_of_not_mem_otherExt (C.cls_consistent _)
-      (mem_sdiff.1 (hfW x hx)).2 p hp hvp
-  have hinj : Function.Injective F := by
-    rintro ⟨x, hx⟩ ⟨y, hy⟩ hxy
-    have hxy' : f x hx = f y hy := hxy
-    have h : x.1 = y.1 := C.eq_of_mem_verts (hfV x hx) (hxy' ▸ hfV y hy)
-    exact Subtype.ext (hfst x hx y hy h)
-  have hstab : IsStable C.graph (S.attach.image F) := by
-    intro u hu v hv huv
-    obtain ⟨x, -, rfl⟩ := mem_image.1 hu
-    obtain ⟨y, -, rfl⟩ := mem_image.1 hv
-    obtain ⟨hne, ⟨i, hxi, hyi, -⟩ | ⟨i, j, p, hp, q, hq, hpq, hxp, hyq⟩⟩ := huv
-    · have h1 : x.1.1 = i := C.eq_of_mem_verts (hfV x.1 x.2) hxi
-      have h2 : y.1.1 = i := C.eq_of_mem_verts (hfV y.1 y.2) hyi
-      exact hne (congrArg F (Subtype.ext (hfst _ x.2 _ y.2 (h1.trans h2.symm))))
-    · have hxy : x.1 ≠ y.1 := fun h => hne (congrArg F (Subtype.ext h))
-      exact hS x.2 y.2 ⟨hxy, Or.inl ⟨p.2, hcls x i p hp hxp, hpq ▸ hcls y j q hq hyq⟩⟩
-  calc S.card = S.attach.card := (card_attach).symm
-    _ = (S.attach.image F).card := (card_image_of_injective _ hinj).symm
-    _ ≤ alpha C.graph := card_le_alpha C.graph hstab
-
-omit [DecidableEq ι] in
-/-- **Every stable set of `G⁺` has at most `α(G)` vertices**, with `G⁺` the subgraph of `G*`
-induced by `posVerts`, the replacement vertices of nonzero weight (Corollary 5.1 of the paper; no
-optimality is required). -/
-theorem card_le_alpha_of_isStable_posVerts {S : Finset (ReplVertex C.strip)}
-    (hS : IsStable C.replGraph S) (hSpos : S ⊆ posVerts C.strip w) : S.card ≤ alpha C.graph :=
-  C.card_le_alpha_of_isStable w hS fun _ hx => (mem_posVerts_iff C.strip w).1 (hSpos hx)
-
-/-- **Every matching of `H⁺` has at most `α(G)` edges** (Corollary 5.1 of the paper; the matching
-need not have maximum weight): every matching of the root
-multigraph `H` all of whose edges have nonzero weight has at most `α(G)` edges. -/
-theorem card_le_alpha_of_isMatching {M : Finset (ReplVertex C.strip)} (hM : C.root.IsMatching M)
-    (hMpos : M ⊆ posEdges C.strip w (Equiv.refl _)) : M.card ≤ alpha C.graph := by
-  refine C.card_le_alpha_of_isStable_posVerts w ?_ hMpos
-  rw [C.replGraph_eq_lineGraph, Multigraph.isStable_lineGraph_iff]
-  exact hM
-
-/-- **The edges of nonzero weight of any matching of `H`** are at most `α(G)` (Corollary 5.1 of
-the paper: the matching need not have maximum weight). -/
-theorem card_filter_le_alpha_of_isMatching {M : Finset (ReplVertex C.strip)}
-    (hM : C.root.IsMatching M) :
-    (M.filter fun e => rootWeight C.strip w (Equiv.refl _) e ≠ 0).card ≤ alpha C.graph := by
-  refine C.card_le_alpha_of_isMatching w
-    (fun e he f hf hef => hM (mem_of_mem_filter e he) (mem_of_mem_filter f hf) hef) ?_
-  exact filter_subset_filter _ (subset_univ _)
-
-/-- **Corollary 5.1** (cor:matching-cardinality) for the constructed composition `G`, replacement
-graph `G*` and root multigraph `H`, without any external hypothesis: every maximum-weight matching
-of the positive root `H⁺` has at most `α(G)` edges. -/
-theorem cor5_1_matching_cardinality {M : Finset (ReplVertex C.strip)}
-    (hM : C.root.IsMaxWeightMatchingOn (rootWeight C.strip w (Equiv.refl _))
-      (posEdges C.strip w (Equiv.refl _)) M) :
-    M.card ≤ alpha C.graph :=
-  C.card_le_alpha_of_isMatching w hM.2.1 hM.1
-
-/-- **Corollary 5.1, for the maximum-weight matchings of `H`** (cor:matching-cardinality; the clause on `H` until version 22, a Lean extra since version 23), for the
-constructed `G`, `G*`, `H`, without any external hypothesis: discarding the edges of weight zero
-of a maximum-weight matching of `H` leaves at most `α(G)` edges. -/
-theorem cor5_1_filter_of_isMaxWeightMatching {M : Finset (ReplVertex C.strip)}
-    (hM : C.root.IsMaxWeightMatchingOn (rootWeight C.strip w (Equiv.refl _)) univ M) :
-    (M.filter fun e => rootWeight C.strip w (Equiv.refl _) e ≠ 0).card ≤ alpha C.graph :=
-  C.card_filter_le_alpha_of_isMatching w hM.2.1
 
 /-! ## The remark on `G⁺` (former Lemma 16) for the constructed `G*`, and the former Lemma 16 (ii) -/
 
@@ -802,8 +663,8 @@ theorem fos14Replacement
 of 15 December 2026) for the constructed `G` and `G*`, conditional only on the reconstruction of
 FOS14, Lemma 2.8 (which provides that `S` is a maximum-weight stable set of `G`). For the
 reconstruction used by the algorithm it is proved without hypothesis
-(`StripComposition.recon_card_bound`); the bound `|S⁺| ≤ α(G)` alone is Corollary 5.1,
-`card_le_alpha_of_isStable`. -/
+(`StripComposition.recon_card_bound`); the bound `|S⁺| ≤ α(G)` alone is Corollary 5.3,
+`card_le_alpha_of_isStable` of `MwssClawFree.CompositionIdentityProof`. -/
 theorem reconstruction_card_bound
     (hrec : ∀ Sstar, IsMWSS C.replGraph (wstarFn C.strip w) Sstar →
       ∃ S, IsReconstruction C.strip w C.graph Sstar S) :
@@ -816,20 +677,20 @@ theorem reconstruction_card_bound
 
 end StripComposition
 
-/-! ## Example: the instance of `Cor5_1Example` as a constructed composition
+/-! ## Example: the instance of `Cor5_3Example` as a constructed composition
 
-The two strips of `Cor5_1Example`: strip `0` is the single vertex `v = 1` whose extremity `{v}` is
+The two strips of `Cor5_3Example`: strip `0` is the single vertex `v = 1` whose extremity `{v}` is
 listed twice, in the classes `P = 0` and `P' = 1` (case (iii)); strip `1` is the single vertex
 `u = 0` with extremity `{u}` in the class `P'` (case (i)). The constructed composition is the edge
 `uv`, so `α(G) = 1`. The strong bound applies to it, and the root multigraph constructed here still
 has a maximum-weight matching with two edges, one of weight zero: the discarding of the edges of
-weight zero in Corollary 5.1 cannot be dropped, also for the constructed `H`. -/
+weight zero in Corollary 5.3 cannot be dropped, also for the constructed `H`. -/
 
 namespace CompositionExample
 
-/-- The composition of the two strips of `Cor5_1Example`, with classes `P = 0`, `P' = 1`. -/
+/-- The composition of the two strips of `Cor5_3Example`, with classes `P = 0`, `P' = 1`. -/
 def C : StripComposition (Fin 2) (Fin 2) (Fin 2) where
-  strip := Cor5_1Example.strips
+  strip := Cor5_3Example.strips
   cls₁ := ![0, 1]
   cls₂ := ![1, 1]
   verts_disjoint := by unfold Pairwise; decide
@@ -838,13 +699,13 @@ def C : StripComposition (Fin 2) (Fin 2) (Fin 2) where
   ext_nonempty := by decide
   ext_clique := by decide
   cls_consistent := by
-    intro i; fin_cases i <;> simp [Cor5_1Example.strips, StripKind.ClassConsistent]
+    intro i; fin_cases i <;> simp [Cor5_3Example.strips, StripKind.ClassConsistent]
 
 instance : ∀ i, DecidableRel (C.strip i).graph.Adj := inferInstanceAs
-  (∀ i, DecidableRel (Cor5_1Example.strips i).graph.Adj)
+  (∀ i, DecidableRel (Cor5_3Example.strips i).graph.Adj)
 
-/-- The constructed composition is the edge `uv`, the graph `G` of `Cor5_1Example`. -/
-theorem graph_eq : C.graph = Cor5_1Example.G := by
+/-- The constructed composition is the edge `uv`, the graph `G` of `Cor5_3Example`. -/
+theorem graph_eq : C.graph = Cor5_3Example.G := by
   ext u v; revert u v; decide
 
 /-- `α(G) = 1`. -/
@@ -853,7 +714,7 @@ theorem alpha_eq : alpha C.graph = 1 := by decide
 /-- The maximum-weight matching `{g_1, g} = {Px, P'y}` of the constructed root `H`: it has two
 edges, more than `α(G) = 1`; its edge `g_1` has weight zero. -/
 theorem maxWeightMatching_exceeds_alpha :
-    C.root.IsMaxWeightMatchingOn (rootWeight C.strip Cor5_1Example.w (Equiv.refl _)) univ
+    C.root.IsMaxWeightMatchingOn (rootWeight C.strip Cor5_3Example.w (Equiv.refl _)) univ
       {⟨0, (0 : Fin 3)⟩, ⟨1, (0 : Fin 1)⟩} ∧
     alpha C.graph < ({⟨0, (0 : Fin 3)⟩, ⟨1, (0 : Fin 1)⟩} : Finset (ReplVertex C.strip)).card := by
   unfold Multigraph.IsMaxWeightMatchingOn Multigraph.IsMatching

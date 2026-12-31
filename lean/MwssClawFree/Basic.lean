@@ -4,8 +4,7 @@ import Mathlib
 # Basic definitions
 
 Shared definitions for the formalization of the paper
-*An O(n²) algorithm for the maximum-weight stable set problem in claw-free graphs with bounded
-stability number*
+*An O(n² + n α(G) log n) algorithm for the maximum-weight stable set problem in claw-free graphs*
 (Section 2).
 
 * `IsStable G S`: `S` is a stable set of `G`.
