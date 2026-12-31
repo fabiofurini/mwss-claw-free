@@ -53,7 +53,7 @@ instructions is checked by reading the programs, not by Lean ([cost model](FORMA
 theorem that uses them as explicit hypotheses, and each hypothesis is the published statement, cited with theorem and
 page. No hypothesis contains a result of this paper.
 
-**Trusted base.** Lean v4.19.0 and Mathlib (both pinned). All 3020 declarations depend only on the three standard
+**Trusted base.** Lean v4.19.0 and Mathlib (both pinned). All 3014 declarations depend only on the three standard
 axioms `propext`, `Classical.choice` and `Quot.sound`. There is no `sorry`, `admit`, `native_decide`, added axiom,
 `unsafe`, `opaque` or `partial` definition.
 
